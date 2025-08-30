@@ -1,0 +1,53 @@
+import { storage } from '#imports';
+import { Configuration, DefaultApi } from "@/utils/openapi/feishu";
+
+export const BaseUrl = "https://open.feishu.cn";
+export const FeishuApi = new DefaultApi(new Configuration({ basePath: BaseUrl }));
+
+// 从环境变量中获取
+// 仅用于测试和调试
+const LarkAppId: string = import.meta.env.WXT_LARK_APP_ID;
+const LarkAppSecret: string = import.meta.env.WXT_LARK_APP_SECRET;
+const LarkAccessToken: string = import.meta.env.WXT_LARK_ACCESS_TOKEN;
+
+// 获取飞书 Access Token
+export async function GetAccessToken(): Promise<string> {
+  if (LarkAccessToken) {
+    // 优先使用环境变量中的 Token，适用于测试和调试
+    console.log("Using Lark Access Token from environment variable");
+    return LarkAccessToken;
+  }
+  const expiredAt = await storage.getItem<number>("local:lark_access_token_expired_at");
+  const expired = !expiredAt || (Date.now() > expiredAt);
+  const token = await storage.getItem<string>("local:lark_access_token");
+  if (!expired && token) {
+    // Token 未过期且存在，直接返回
+    console.log("Using cached Lark Access Token");
+    return token;
+  }
+
+  // Token 过期或不存在，重新获取
+  console.log("Fetching new Lark Access Token");
+  const response = await FeishuApi.openApisAuthV3TenantAccessTokenInternalPost(
+    "",
+    "application/json",
+    {
+      app_id: LarkAppId,
+      app_secret: LarkAppSecret
+    });
+  if (response.data.code === 0) {
+    const token = response.data.tenant_access_token;
+    const expire = response.data.expire;
+    await SetAccessToken(token, expire);
+    return token;
+  } else {
+    throw new Error(`获取飞书 Access Token 失败: ${response.data.msg}`);
+  }
+}
+
+// 设置飞书 Access Token
+export async function SetAccessToken(token: string, expire: number): Promise<void> {
+  await storage.setItem("local:lark_access_token", token);
+  const expiredAt = Date.now() + (expire - 600) * 1000; // 提前10分钟过期
+  await storage.setItem("local:lark_access_token_expired_at", expiredAt);
+}
