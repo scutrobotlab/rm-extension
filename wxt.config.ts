@@ -1,4 +1,5 @@
 import { defineConfig } from 'wxt';
+import commonjs from 'vite-plugin-commonjs';
 
 // See https://wxt.dev/api/config.html
 export default defineConfig({
@@ -12,5 +13,17 @@ export default defineConfig({
       "https://open.feishu.cn/*",
       "https://*.robomaster.com/*",
     ],
-  }
+  },
+  vite: () => ({
+    plugins: [
+      commonjs({}), // 使用 CommonJS 插件
+    ],
+    build: {
+      // 增强 CommonJS 转换支持
+      commonjsOptions: {
+        transformMixedEsModules: true, // 处理混合 ES 和 CommonJS 的模块
+        strictRequires: true, // 启用严格的 require 解析
+      },
+    },
+  }),
 });
