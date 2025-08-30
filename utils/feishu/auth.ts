@@ -10,6 +10,12 @@ const LarkAppId: string = import.meta.env.WXT_LARK_APP_ID;
 const LarkAppSecret: string = import.meta.env.WXT_LARK_APP_SECRET;
 const LarkAccessToken: string = import.meta.env.WXT_LARK_ACCESS_TOKEN;
 
+// 获取 Authorization Header
+export async function GetAuthorization(): Promise<string> {
+  const token = await GetAccessToken();
+  return `Bearer ${token}`;
+}
+
 // 获取飞书 Access Token
 export async function GetAccessToken(): Promise<string> {
   if (LarkAccessToken) {
