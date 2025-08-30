@@ -1,5 +1,5 @@
 import { storage } from '#imports';
-import { Configuration, DefaultApi } from "@/utils/openapi/feishu";
+import { Configuration, DefaultApi } from "./openapi";
 
 export const BaseUrl = "https://open.feishu.cn";
 export const FeishuApi = new DefaultApi(new Configuration({ basePath: BaseUrl }));

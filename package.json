@@ -13,7 +13,7 @@
     "zip:firefox": "wxt zip -b firefox",
     "compile": "vue-tsc --noEmit",
     "postinstall": "wxt prepare",
-    "api:feishu": "cd utils/openapi && openapi-generator generate -i feishu.openapi.json -g typescript-axios -o feishu"
+    "api:feishu": "cd utils/feishu && openapi-generator generate -i feishu.openapi.json -g typescript-axios -o openapi"
   },
   "dependencies": {
     "axios": "^1.11.0",
