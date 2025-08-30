@@ -4,7 +4,13 @@ import { defineConfig } from 'wxt';
 export default defineConfig({
   modules: ['@wxt-dev/module-vue'],
   manifest: {
-    permissions: ["storage"],
-    host_permissions: ["https://open.feishu.cn/*"],
+    permissions: [
+      "storage",
+      "cookies",
+    ],
+    host_permissions: [
+      "https://open.feishu.cn/*",
+      "https://*.robomaster.com/*",
+    ],
   }
 });
