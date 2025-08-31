@@ -2,7 +2,7 @@ import { storage } from '#imports';
 import { Configuration, DefaultApi } from "@/utils/lark/openapi";
 
 export const BaseUrl = "https://open.feishu.cn";
-export const FeishuApi = new DefaultApi(new Configuration({ basePath: BaseUrl }));
+export const LarkApi = new DefaultApi(new Configuration({ basePath: BaseUrl }));
 
 // 从环境变量中获取
 // 仅用于测试和调试
@@ -34,7 +34,7 @@ export async function GetAccessToken(): Promise<string> {
 
   // Token 过期或不存在，重新获取
   console.log("Fetching new Lark Access Token");
-  const response = await FeishuApi.openApisAuthV3TenantAccessTokenInternalPost(
+  const response = await LarkApi.openApisAuthV3TenantAccessTokenInternalPost(
     "",
     "application/json",
     {
