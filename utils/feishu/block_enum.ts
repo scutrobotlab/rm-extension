@@ -1,0 +1,234 @@
+// 块的排版方式
+export enum Align {
+  LEFT = 1, // 居左排版
+  CENTER = 2, // 居中排版
+  RIGHT = 3, // 居右排版
+}
+
+// 块的类型
+export enum BlockType {
+  Page = 1, // 页面 Block
+  Text = 2, // 文本 Block
+  Heading1 = 3, // 标题 1 Block
+  Heading2 = 4, // 标题 2 Block
+  Heading3 = 5, // 标题 3 Block
+  Heading4 = 6, // 标题 4 Block
+  Heading5 = 7, // 标题 5 Block
+  Heading6 = 8, // 标题 6 Block
+  Heading7 = 9, // 标题 7 Block
+  Heading8 = 10, // 标题 8 Block
+  Heading9 = 11, // 标题 9 Block
+  Bullet = 12, // 无序列表 Block
+  Ordered = 13, // 有序列表 Block
+  Code = 14, // 代码块 Block
+  Quote = 15, // 引用 Block
+  Todo = 17, // 待办事项 Block
+  Bitable = 18, // 多维表格 Block
+  Callout = 19, // 高亮块 Block
+  ChatCard = 20, // 会话卡片 Block
+  Diagram = 21, // 流程图 & UML Block
+  Divider = 22, // 分割线 Block
+  File = 23, // 文件 Block
+  Grid = 24, // 分栏 Block
+  GridColumn = 25, // 分栏列 Block
+  Iframe = 26, // 内嵌 Block Block
+  Image = 27, // 图片 Block
+  Isv = 28, // 开放平台小组件 Block
+  Mindnote = 29, // 思维笔记 Block
+  Sheet = 30, // 云表格 Block
+  Table = 31, // 表格 Block
+  TableCell = 32, // 表格单元格 Block
+  View = 33, // View Block
+  QuoteContainer = 34, // 引用容器 Block
+  Task = 35, // Task Block
+  Okr = 36, // OKR Block
+  OkrObjective = 37, // OKR Objective Block
+  OkrKeyResult = 38, // OKR Key Result Block
+  OkrProgress = 39, // OKR Progress Block
+  AddOns = 40, // 新版文档小组件 Block
+  JiraIssue = 41, // Jira 问题 Block
+  WikiCatalog = 42, // Wiki 子页面列表 Block（旧版）
+  Board = 43, // 画板 Block
+  Agenda = 44, // 议程 Block
+  AgendaItem = 45, // 议程项 Block
+  AgendaItemTitle = 46, // 议程项标题 Block
+  AgendaItemContent = 47, // 议程项内容 Block
+  LinkPreview = 48, // 链接预览 Block
+  SourceSynced = 49, // 源同步块
+  ReferenceSynced = 50, // 引用同步块
+  SubPageList = 51, // Wiki 子页面列表 Block（新版）
+  AITemplate = 52, // AI 模板 Block
+  Undefined = 999, // 未支持 Block
+}
+
+// 高亮块的背景色
+export enum CalloutBackgroundColor {
+  LightRedBackground = 1, // 浅红色
+  LightOrangeBackground = 2, // 浅橙色
+  LightYellowBackground = 3, // 浅黄色
+  LightGreenBackground = 4, // 浅绿色
+  LightBlueBackground = 5, // 浅蓝色
+  LightPurpleBackground = 6, // 浅紫色
+  PaleGrayBackground = 7, // 中灰色
+  MediumRedBackground = 8, // 中红色
+  MediumOrangeBackground = 9, // 中橙色
+  MediumYellowBackground = 10, // 中黄色
+  MediumGreenBackground = 11, // 中绿色
+  MediumBlueBackground = 12, // 中蓝色
+  MediumPurpleBackground = 13, // 中紫色
+  GrayBackground = 14, // 灰色
+  LightGrayBackground = 15, // 浅灰色
+}
+
+// 高亮块的边框色（色系与高亮块背景色色系一致）
+export enum CalloutBorderColor {
+  RedBorder = 1, // 红色
+  OrangeBorder = 2, // 橙色
+  YellowBorder = 3, // 黄色
+  GreenBorder = 4, // 绿色
+  BlueBorder = 5, // 蓝色
+  PurpleBorder = 6, // 紫色
+  GrayBorder = 7, // 灰色
+}
+
+// 代码块语言
+export enum CodeLanguage {
+  PlainText = 1,
+  ABAP = 2,
+  Ada = 3,
+  Apache = 4,
+  Apex = 5,
+  Assembly = 6,
+  Bash = 7,
+  CSharp = 8,
+  CPlusPlus = 9,
+  C = 10,
+  COBOL = 11,
+  CSS = 12,
+  CoffeeScript = 13,
+  D = 14,
+  Dart = 15,
+  Delphi = 16,
+  Django = 17,
+  Dockerfile = 18,
+  Erlang = 19,
+  Fortran = 20,
+  FoxPro = 21,
+  Go = 22,
+  Groovy = 23,
+  HTML = 24,
+  HTMLBars = 25,
+  HTTP = 26,
+  Haskell = 27,
+  JSON = 28,
+  Java = 29,
+  JavaScript = 30,
+  Julia = 31,
+  Kotlin = 32,
+  LateX = 33,
+  Lisp = 34,
+  Logo = 35,
+  Lua = 36,
+  MATLAB = 37,
+  Makefile = 38,
+  Markdown = 39,
+  Nginx = 40,
+  Objective = 41,
+  OpenEdgeABL = 42,
+  PHP = 43,
+  Perl = 44,
+  PostScript = 45,
+  PowerShell = 46,
+  Prolog = 47,
+  ProtoBuf = 48,
+  Python = 49,
+  R = 50,
+  RPG = 51,
+  Ruby = 52,
+  Rust = 53,
+  SAS = 54,
+  SCSS = 55,
+  SQL = 56,
+  Scala = 57,
+  Scheme = 58,
+  Scratch = 59,
+  Shell = 60,
+  Swift = 61,
+  Thrift = 62,
+  TypeScript = 63,
+  VBScript = 64,
+  Visual = 65,
+  XML = 66,
+  YAML = 67,
+  CMake = 68,
+  Diff = 69,
+  Gherkin = 70,
+  GraphQL = 71,
+  OpenGLShadingLanguage = 72,
+  Properties = 73,
+  Solidity = 74,
+  TOML = 75,
+}
+
+// 绘图类型
+export enum DiagramType {
+  FlowChart = 1, // 流程图
+  UML = 2, // UML 图
+}
+
+// 字体背景色
+export enum FontBackgroundColor {
+  LightRedBackground = 1, // 浅红色
+  LightOrangeBackground = 2, // 浅橙色
+  LightYellowBackground = 3, // 浅黄色
+  LightGreenBackground = 4, // 浅绿色
+  LightBlueBackground = 5, // 浅蓝色
+  LightPurpleBackground = 6, // 浅紫色
+  PaleGrayBackground = 7, // 中灰色
+  RedFont = 8, // 红色
+  OrangeFont = 9, // 橙色
+  YellowFont = 10, // 黄色
+  GreenFont = 11, // 绿色
+  BlueFont = 12, // 蓝色
+  PurpleFont = 13, // 紫色
+  GrayFont = 14, // 灰色
+  LightGrayFont = 15, // 浅灰色
+}
+
+// 内嵌 Block 支持的类型
+export enum IframeComponentType {
+  Bilibili = 1, // 哔哩哔哩
+  XiguaVideo = 2, // 西瓜视频
+  Youku = 3, // 优酷
+  Airtable = 4, // Airtable
+  BaiduMap = 5, // 百度地图
+  Amap = 6, // 高德地图
+  Undefined1 = 7, // Undefined
+  Figma = 8, // Figma
+  MockingBot = 9, // 墨刀
+  Canva = 10, // Canva
+  CodePen = 11, // CodePen
+  FeishuForm = 12, // 飞书问卷
+  Jinshuju = 13, // 金数据
+  Undefined2 = 14, // Undefined
+  Undefined3 = 15, // Undefined
+}
+
+// Mention 云文档类型
+export enum MentionObjType {
+  Doc = 1, // 云文档
+  Sheet = 3, // 云表格
+  Bitable = 8, // 多维表格
+  MindNote = 11, // 思维笔记
+  File = 12, // 文件
+  Slide = 15, // 幻灯片
+  Wiki = 16, // 知识库
+  Docx = 22, // 文档X
+}
+
+// View Block 的视图类型
+export enum ViewType {
+  CardView = 1, // 卡片视图，独占一行的一种视图，在 Card 上可有一些简单交互
+  PreviewView = 2, // 预览视图，在当前页面直接预览插入的 Block 内容，而不需要打开新的页面
+  InlineView = 3, // 内联视图
+}
