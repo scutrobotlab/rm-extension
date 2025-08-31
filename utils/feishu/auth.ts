@@ -6,9 +6,9 @@ export const FeishuApi = new DefaultApi(new Configuration({ basePath: BaseUrl })
 
 // 从环境变量中获取
 // 仅用于测试和调试
-const LarkAppId: string = import.meta.env.WXT_LARK_APP_ID;
-const LarkAppSecret: string = import.meta.env.WXT_LARK_APP_SECRET;
-const LarkAccessToken: string = import.meta.env.WXT_LARK_ACCESS_TOKEN;
+export const LarkAppId: string = import.meta.env.WXT_LARK_APP_ID;
+export const LarkAppSecret: string = import.meta.env.WXT_LARK_APP_SECRET;
+export const LarkAccessToken: string = import.meta.env.WXT_LARK_ACCESS_TOKEN;
 
 // 获取 Authorization Header
 export async function GetAuthorization(): Promise<string> {

@@ -1,5 +1,6 @@
-import * as lark from "@larksuiteoapi/node-sdk";
+import * as lark from "@summer-lights/larksuite-node-sdk";
 import axios from "axios";
+import { LarkAppId, LarkAppSecret } from "@/utils/feishu/auth";
 
 // 创建飞书客户端实例
 export function NewLarkClient(): lark.Client {
@@ -17,11 +18,10 @@ export function NewLarkClient(): lark.Client {
   })
 
   return new lark.Client({
-    appId: "APP_ID",
-    appSecret: "APP_SECRET",
+    appId: LarkAppId,
+    appSecret: LarkAppSecret,
     appType: lark.AppType.SelfBuild,
     domain: lark.Domain.Feishu,
     httpInstance: httpInstance,
-    disableTokenCache: true,
   });
 }
