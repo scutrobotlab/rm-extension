@@ -17,6 +17,11 @@ export function NewLarkClient(): lark.Client {
     return config;
   })
 
+  // 添加响应拦截器，统一返回 data 字段
+  httpInstance.interceptors.response.use(resp => {
+    return resp.data;
+  })
+
   return new lark.Client({
     appId: LarkAppId,
     appSecret: LarkAppSecret,
