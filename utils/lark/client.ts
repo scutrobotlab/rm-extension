@@ -1,6 +1,6 @@
 import * as lark from "@summer-lights/larksuiteoapi-node-sdk";
 import axios from "axios";
-import { LarkAppId, LarkAppSecret } from "@/utils/feishu/auth";
+import { LarkAppId, LarkAppSecret } from "@/utils/lark/auth";
 
 // 创建飞书客户端实例
 export function NewLarkClient(): lark.Client {
