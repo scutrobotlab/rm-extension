@@ -1,4 +1,4 @@
-import * as lark from "@larksuiteoapi/node-sdk";
+import * as lark from "@summer-lights/larksuiteoapi-node-sdk";
 import axios from "axios";
 import { LarkAppId, LarkAppSecret } from "@/utils/feishu/auth";
 
