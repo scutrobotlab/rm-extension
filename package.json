@@ -17,7 +17,7 @@
     "api:robomaster": "cd utils/robomaster && openapi-generator generate -i robomaster.openapi.json -g typescript-axios -o openapi"
   },
   "dependencies": {
-    "@larksuiteoapi/node-sdk": "^1.55.0",
+    "@summer-lights/larksuite-node-sdk": "^1.55.0",
     "axios": "^1.11.0",
     "vue": "^3.5.13"
   },
