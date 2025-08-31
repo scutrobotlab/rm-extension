@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@summer-lights/larksuiteoapi-node-sdk':
-        specifier: ^1.55.1
-        version: 1.55.1
+        specifier: ^1.55.8
+        version: 1.55.8
       axios:
         specifier: ^1.11.0
         version: 1.11.0
@@ -411,8 +411,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@summer-lights/larksuiteoapi-node-sdk@1.55.1':
-    resolution: {integrity: sha512-IF/sMTI6ZjoGBGAyx0WV8AwJE80rYcrneASGIT8r54+qOGjxQ79nxCaNW4+46e2DXMrDuZ+RLuC2sOBDAKBnlQ==}
+  '@summer-lights/larksuiteoapi-node-sdk@1.55.8':
+    resolution: {integrity: sha512-/nDtQV88q3ywZNyX+gAe+aK+tUb08YbYYY9/Xpsh9BDTpM4w0Nz53HxQCujS8scWqOjF+TbxykQisDfSszXM6A==}
 
   '@types/chrome@0.1.4':
     resolution: {integrity: sha512-vfISO7SPppN3OKVUqWujtZ4vux3nhDqKaHYEHgfQuPARHuWJ3jjyc1s13H0ckzEc86/neTkCl1TeW72UK6jYKA==}
@@ -2418,7 +2418,7 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.45.1':
     optional: true
 
-  '@summer-lights/larksuiteoapi-node-sdk@1.55.1':
+  '@summer-lights/larksuiteoapi-node-sdk@1.55.8':
     dependencies:
       axios: 0.27.2
       lodash.identity: 3.0.0
