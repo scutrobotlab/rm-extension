@@ -2,10 +2,12 @@ import * as lark from "@summer-lights/larksuiteoapi-node-sdk";
 import { BlockType } from "@/utils/lark/block_enum";
 
 export class DocxConverter {
+  client: lark.Client;
   pageBlock: lark.Block | null = null;
   blockMap: Map<string, lark.Block>;
 
-  constructor(blocks: lark.Block[]) {
+  constructor(client: lark.Client, blocks: lark.Block[]) {
+    this.client = client;
     this.blockMap = new Map();
     blocks.forEach(block => {
       if (block.block_type === BlockType.Page) {
