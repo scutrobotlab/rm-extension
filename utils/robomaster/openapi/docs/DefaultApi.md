@@ -4,8 +4,60 @@ All URIs are relative to *http://localhost*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
+|[**developersServerRestFileOssStsPost**](#developersserverrestfileossstspost) | **POST** /developers-server/rest/file/oss-sts | 获取上传 OSS 地址|
 |[**developersServerRestPostsInfoIdPost**](#developersserverrestpostsinfoidpost) | **POST** /developers-server/rest/posts/info/{id} | 获取 Post 信息|
 |[**developersServerRestWikiNodeNewPost**](#developersserverrestwikinodenewpost) | **POST** /developers-server/rest/wiki/node/new | 创建 Wiki 节点|
+
+# **developersServerRestFileOssStsPost**
+> DevelopersServerRestFileOssStsPost200Response developersServerRestFileOssStsPost()
+
+
+
+### Example
+
+```typescript
+import {
+    DefaultApi,
+    Configuration
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new DefaultApi(configuration);
+
+let metaKey: string; // (optional) (default to 'CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us')
+
+const { status, data } = await apiInstance.developersServerRestFileOssStsPost(
+    metaKey
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **metaKey** | [**string**] |  | (optional) defaults to 'CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us'|
+
+
+### Return type
+
+**DevelopersServerRestFileOssStsPost200Response**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** |  |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **developersServerRestPostsInfoIdPost**
 > object developersServerRestPostsInfoIdPost()
@@ -24,7 +76,7 @@ const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
 let id: string; // (default to undefined)
-let metaKey: string; // (optional) (default to 'CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUI7eZt9ZuVxHrbfUTZjWDZGzQCJfZdkgur7kHeDrUU3E')
+let metaKey: string; // (optional) (default to 'CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us')
 
 const { status, data } = await apiInstance.developersServerRestPostsInfoIdPost(
     id,
@@ -37,7 +89,7 @@ const { status, data } = await apiInstance.developersServerRestPostsInfoIdPost(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **id** | [**string**] |  | defaults to undefined|
-| **metaKey** | [**string**] |  | (optional) defaults to 'CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUI7eZt9ZuVxHrbfUTZjWDZGzQCJfZdkgur7kHeDrUU3E'|
+| **metaKey** | [**string**] |  | (optional) defaults to 'CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us'|
 
 
 ### Return type
@@ -78,7 +130,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let metaKey: string; // (optional) (default to 'CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUI7eZt9ZuVxHrbfUTZjWDZGzQCJfZdkgur7kHeDrUU3E')
+let metaKey: string; // (optional) (default to 'CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us')
 let developersServerRestWikiNodeNewPostRequest: DevelopersServerRestWikiNodeNewPostRequest; // (optional)
 
 const { status, data } = await apiInstance.developersServerRestWikiNodeNewPost(
@@ -92,7 +144,7 @@ const { status, data } = await apiInstance.developersServerRestWikiNodeNewPost(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **developersServerRestWikiNodeNewPostRequest** | **DevelopersServerRestWikiNodeNewPostRequest**|  | |
-| **metaKey** | [**string**] |  | (optional) defaults to 'CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUI7eZt9ZuVxHrbfUTZjWDZGzQCJfZdkgur7kHeDrUU3E'|
+| **metaKey** | [**string**] |  | (optional) defaults to 'CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us'|
 
 
 ### Return type

@@ -23,6 +23,22 @@ import type { RequestArgs } from './base';
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS, BaseAPI, RequiredError, operationServerMap } from './base';
 
+export interface DevelopersServerRestFileOssStsPost200Response {
+    'code': number;
+    'message': string;
+    'success': boolean;
+    'data': DevelopersServerRestFileOssStsPost200ResponseData;
+}
+export interface DevelopersServerRestFileOssStsPost200ResponseData {
+    'accessKeyId': string;
+    'securityToken': string;
+    'accessKeySecret': string;
+    'endpointUrl': string;
+    'objectKey': string;
+    'expiration': string;
+    'region': string;
+    'cloudBucketName': string;
+}
 export interface DevelopersServerRestWikiNodeNewPost200Response {
     'code': number;
     'message': string;
@@ -55,6 +71,37 @@ export interface DevelopersServerRestWikiNodeNewPostRequest {
  */
 export const DefaultApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
+        /**
+         * 
+         * @summary 获取上传 OSS 地址
+         * @param {string} [metaKey] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        developersServerRestFileOssStsPost: async (metaKey?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/developers-server/rest/file/oss-sts`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
         /**
          * 
          * @summary 获取 Post 信息
@@ -136,6 +183,19 @@ export const DefaultApiFp = function(configuration?: Configuration) {
     return {
         /**
          * 
+         * @summary 获取上传 OSS 地址
+         * @param {string} [metaKey] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async developersServerRestFileOssStsPost(metaKey?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DevelopersServerRestFileOssStsPost200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.developersServerRestFileOssStsPost(metaKey, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DefaultApi.developersServerRestFileOssStsPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @summary 获取 Post 信息
          * @param {string} id 
          * @param {string} [metaKey] 
@@ -173,6 +233,16 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
     return {
         /**
          * 
+         * @summary 获取上传 OSS 地址
+         * @param {string} [metaKey] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        developersServerRestFileOssStsPost(metaKey?: string, options?: RawAxiosRequestConfig): AxiosPromise<DevelopersServerRestFileOssStsPost200Response> {
+            return localVarFp.developersServerRestFileOssStsPost(metaKey, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary 获取 Post 信息
          * @param {string} id 
          * @param {string} [metaKey] 
@@ -200,6 +270,17 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
  * DefaultApi - object-oriented interface
  */
 export class DefaultApi extends BaseAPI {
+    /**
+     * 
+     * @summary 获取上传 OSS 地址
+     * @param {string} [metaKey] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public developersServerRestFileOssStsPost(metaKey?: string, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).developersServerRestFileOssStsPost(metaKey, options).then((request) => request(this.axios, this.basePath));
+    }
+
     /**
      * 
      * @summary 获取 Post 信息

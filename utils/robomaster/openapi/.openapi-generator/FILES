@@ -5,6 +5,8 @@ base.ts
 common.ts
 configuration.ts
 docs/DefaultApi.md
+docs/DevelopersServerRestFileOssStsPost200Response.md
+docs/DevelopersServerRestFileOssStsPost200ResponseData.md
 docs/DevelopersServerRestWikiNodeNewPost200Response.md
 docs/DevelopersServerRestWikiNodeNewPostRequest.md
 git_push.sh

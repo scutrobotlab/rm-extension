@@ -18,10 +18,10 @@
             "name": "_meta_key",
             "in": "cookie",
             "description": "",
-            "example": "CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUI7eZt9ZuVxHrbfUTZjWDZGzQCJfZdkgur7kHeDrUU3E",
+            "example": "CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us",
             "schema": {
               "type": "string",
-              "default": "CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUI7eZt9ZuVxHrbfUTZjWDZGzQCJfZdkgur7kHeDrUU3E"
+              "default": "CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us"
             }
           }
         ],
@@ -195,10 +195,10 @@
             "name": "_meta_key",
             "in": "cookie",
             "description": "",
-            "example": "CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUI7eZt9ZuVxHrbfUTZjWDZGzQCJfZdkgur7kHeDrUU3E",
+            "example": "CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us",
             "schema": {
               "type": "string",
-              "default": "CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUI7eZt9ZuVxHrbfUTZjWDZGzQCJfZdkgur7kHeDrUU3E"
+              "default": "CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us"
             }
           },
           {
@@ -219,6 +219,96 @@
                 "schema": {
                   "type": "object",
                   "properties": {}
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/developers-server/rest/file/oss-sts": {
+      "post": {
+        "summary": "获取上传 OSS 地址",
+        "deprecated": false,
+        "description": "",
+        "tags": [],
+        "parameters": [
+          {
+            "name": "_meta_key",
+            "in": "cookie",
+            "description": "",
+            "example": "CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us",
+            "schema": {
+              "type": "string",
+              "default": "CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "accessKeyId": {
+                          "type": "string"
+                        },
+                        "securityToken": {
+                          "type": "string"
+                        },
+                        "accessKeySecret": {
+                          "type": "string"
+                        },
+                        "endpointUrl": {
+                          "type": "string"
+                        },
+                        "objectKey": {
+                          "type": "string"
+                        },
+                        "expiration": {
+                          "type": "string"
+                        },
+                        "region": {
+                          "type": "string"
+                        },
+                        "cloudBucketName": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "accessKeyId",
+                        "securityToken",
+                        "accessKeySecret",
+                        "endpointUrl",
+                        "objectKey",
+                        "expiration",
+                        "region",
+                        "cloudBucketName"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "success",
+                    "data"
+                  ]
                 }
               }
             },
