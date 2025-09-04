@@ -1,15 +1,21 @@
 import * as lark from "@summer-lights/larksuiteoapi-node-sdk";
 import { BlockType } from "@/utils/lark/block_enum";
+import axios from "axios";
+import { RoboMasterBBSApi } from "@/utils/robomaster/auth";
+import { AliOSS } from "@/utils/robomaster/oss";
 
 export class DocxConverter {
   client: lark.Client;
   pageBlock: lark.Block | null = null;
   blockMap: Map<string, lark.Block>;
 
-  constructor(client: lark.Client, blocks: lark.Block[]) {
-    this.client = client;
+  constructor(params: {
+    client: lark.Client,
+    blocks: lark.Block[]
+  }) {
+    this.client = params.client;
     this.blockMap = new Map();
-    blocks.forEach(block => {
+    params.blocks.forEach(block => {
       if (block.block_type === BlockType.Page) {
         this.pageBlock = block;
       }
@@ -75,6 +81,8 @@ export class DocxConverter {
         return await this.ConvertTodoBlock(block);
       case BlockType.Divider:
         return await this.ConvertDividerBlock(block);
+      case BlockType.Image:
+        return await this.ConvertImageBlock(block);
       default:
         return `<div>Unsupported block type: ${block.block_type}</div>`;
     }
@@ -145,5 +153,46 @@ export class DocxConverter {
   // 转换分割线为HTML
   async ConvertDividerBlock(block: lark.Block): Promise<string> {
     return '<hr />';
+  }
+
+  // 转换图片块为HTML
+  async ConvertImageBlock(block: lark.Block): Promise<string> {
+    // 从飞书获取图片临时下载链接
+    const resp = await this.client.drive.media?.batchGetTmpDownloadUrl({
+      params: {
+        file_tokens: [block.image?.token!],
+      }
+    });
+    const url = resp?.data?.tmp_download_urls?.[0]?.tmp_download_url || '';
+    if (url) {
+      try {
+        // 下载图片
+        const response = await axios({
+          method: "GET",
+          url: url,
+          responseType: "blob",
+        });
+        // 创建 Blob 对象
+        const contentType = response.headers['content-type']?.toString() || '';
+        const image = new Blob([response.data], { type: contentType });
+        // 获取阿里云 STS 凭证
+        const stsResp = await RoboMasterBBSApi.developersServerRestFileOssStsPost();
+        const stsData = stsResp.data.data;
+        const object = `${stsData.objectKey}/${block.image?.token}`;
+        // 上传到阿里云 OSS
+        const oss = await AliOSS.GetInstance();
+        const putResp = await oss.put(object, image);
+        // 返回图片 HTML
+        if (putResp.url) {
+          return `<img src="${putResp.url}" alt="Image" />`;
+        }
+        return `<div>Image upload failed</div>`;
+      } catch (error) {
+        console.error('Error uploading image:', error);
+        return `<div>Image upload failed</div>`;
+      }
+    }
+
+    return `<div>Image not available</div>`;
   }
 }
