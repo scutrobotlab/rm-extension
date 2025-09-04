@@ -12,6 +12,7 @@ export default defineConfig({
     host_permissions: [
       "https://open.feishu.cn/*",
       "https://*.robomaster.com/*",
+      "https://*.aliyuncs.com/*",
     ],
   },
   vite: () => ({

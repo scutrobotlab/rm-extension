@@ -2,7 +2,20 @@
 import OSS from '@summer-lights/ali-oss';
 import { RoboMasterBBSApi } from "@/utils/robomaster/auth";
 
-export type AliOSS = OSS;
+// 阿里云 OSS 客户端单例
+export class AliOSS {
+  private static instance: OSS;
+
+  private constructor() {
+  }
+
+  public static async GetInstance(): Promise<OSS> {
+    if (!AliOSS.instance) {
+      AliOSS.instance = await NewOSSClient();
+    }
+    return AliOSS.instance;
+  }
+}
 
 // 新建 Aliyun OSS 客户端
 export async function NewOSSClient(): Promise<AliOSS> {

@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@summer-lights/ali-oss':
-        specifier: ^6.23.0
-        version: 6.23.0
+        specifier: ^6.23.2
+        version: 6.23.2
       '@summer-lights/larksuiteoapi-node-sdk':
         specifier: ^1.55.8
         version: 1.55.8
@@ -414,8 +414,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@summer-lights/ali-oss@6.23.0':
-    resolution: {integrity: sha512-zmGB+hGD/qqbeevJR+XSx6dBD00wLPYttpjn9BtIbbdpeBsAFHr8ng0WcIT/WWEZCnbXF7MbYJOUFCRKhng1gA==}
+  '@summer-lights/ali-oss@6.23.2':
+    resolution: {integrity: sha512-yFIbwqVYM5cLr0cH7FF1o8Us0TDbBX2elnxLGjJxy4GMymzDk0c8HUj0sHfiAin9sRFV9VwsIHqi8bR4P8RvPQ==}
     engines: {node: '>=8'}
 
   '@summer-lights/larksuiteoapi-node-sdk@1.55.8':
@@ -2591,7 +2591,7 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.45.1':
     optional: true
 
-  '@summer-lights/ali-oss@6.23.0':
+  '@summer-lights/ali-oss@6.23.2':
     dependencies:
       address: 1.2.2
       agentkeepalive: 3.5.3
