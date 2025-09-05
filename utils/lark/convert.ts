@@ -83,6 +83,10 @@ export class DocxConverter {
         return await this.ConvertDividerBlock(block);
       case BlockType.Image:
         return await this.ConvertImageBlock(block);
+      case BlockType.Table:
+        return await this.ConvertTableBlock(block);
+      case BlockType.TableCell:
+        return await this.ConvertTableCellBlock(block);
       default:
         return `<div>Unsupported block type: ${block.block_type}</div>`;
     }
@@ -194,5 +198,68 @@ export class DocxConverter {
     }
 
     return `<div>Image not available</div>`;
+  }
+
+  // 转换表格块为HTML
+  async ConvertTableBlock(block: lark.Block): Promise<string> {
+    const table = block.table;
+    if (!table) return '<div>Invalid table block</div>';
+
+    const property = table.property;
+    let html = `<table style="width: 100%; table-layout: fixed;">`;
+    // 列宽
+    if (property.column_width && property.column_width.length > 0) {
+      html += `<colgroup contentEditable="false">`;
+      property.column_width.forEach(width => {
+        html += `<col style="width: ${width}px">`;
+      });
+      html += `</colgroup>`;
+    }
+    html += `<tbody>`;
+    // 行
+    for (let r = 0; r < property.row_size; r++) {
+      html += `<tr>`;
+      // 列
+      for (let c = 0; c < property.column_size; c++) {
+        // 计算单元格索引
+        const cell = table.cells?.[r * property.column_size + c];
+        if (cell) {
+          // 获取单元格块
+          const block = this.GetBlockById(cell);
+          if (block) {
+            // 转换单元格内容
+            const cellContent = await this.ConvertBlockToHTML(block);
+            if (property.header_row && r === 0) {
+              // 表头行
+              html += `<th colSpan="1" rowSpan="1" style="">${cellContent}</th>`;
+            } else if (property.header_column && c === 0) {
+              // 表头列
+              html += `<th colSpan="1" rowSpan="1" style="">${cellContent}</th>`;
+            } else {
+              // 普通单元格
+              html += `<td colSpan="1" rowSpan="1" style="">${cellContent}</td>`;
+            }
+          }
+        } else {
+          // 空单元格
+          html += `<td></td>`;
+        }
+      }
+      html += `</tr>`;
+    }
+    html += `</tbody></table>`;
+    return html;
+  }
+
+  // 转换表格单元格为HTML
+  async ConvertTableCellBlock(block: lark.Block): Promise<string> {
+    let html = '';
+    for (const childId of block.children || []) {
+      const childBlock = this.GetBlockById(childId);
+      if (childBlock) {
+        html += await this.ConvertBlockToHTML(childBlock);
+      }
+    }
+    return html;
   }
 }
