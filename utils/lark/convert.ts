@@ -95,9 +95,9 @@ export class DocxConverter {
       case BlockType.File:
         return await this.ConvertFileBlock(block);
       case BlockType.Grid:
-      // TODO: 分栏支持
+        return await this.ConvertGridBlock(block);
       case BlockType.GridColumn:
-      // TODO: 分栏列支持
+        return await this.ConvertGridColumnBlock(block);
       case BlockType.Iframe:
       // TODO: 嵌入块支持
       case BlockType.Image:
@@ -267,7 +267,6 @@ export class DocxConverter {
       const size = file.size || 0;
       // 计算文件 MD5
       const md5 = await CalculateBlobMD5(file);
-      console.log(`File info - Name: ${name}, Size: ${size}, MD5: ${md5}`);
       // 获取阿里云 STS 凭证
       const stsResp = await RoboMasterBBSApi.developersServerRestFileOssStsPost();
       const stsData = stsResp.data.data;
@@ -285,6 +284,28 @@ export class DocxConverter {
       console.error('Error uploading file:', error);
       return `<p>文件处理失败: ${block.file?.name}</p>`;
     }
+  }
+
+  // 转换分栏块为HTML
+  async ConvertGridBlock(block: lark.Block): Promise<string> {
+    // 论坛没有分栏的概念，使用一行多列的表格来模拟
+    const children = this.GetChildren(block.block_id!);
+    let html = `<table style="width: 100%; table-layout: fixed;"><tbody><tr>`;
+    for (const child of children) {
+      html += `<td style="vertical-align: top;">${await this.ConvertBlockToHTML(child)}</td>`;
+    }
+    html += `</tr></tbody></table>`;
+    return html;
+  }
+
+  // 转换分栏列块为HTML
+  async ConvertGridColumnBlock(block: lark.Block): Promise<string> {
+    const children = this.GetChildren(block.block_id!);
+    let html = '';
+    for (const child of children) {
+      html += await this.ConvertBlockToHTML(child);
+    }
+    return html;
   }
 
   // 转换图片块为HTML
