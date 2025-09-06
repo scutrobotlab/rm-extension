@@ -3,6 +3,7 @@ import { BlockType } from "@/utils/lark/block_enum";
 import axios from "axios";
 import { RoboMasterBBSApi } from "@/utils/robomaster/auth";
 import { AliOSS } from "@/utils/robomaster/oss";
+import { GetCodeLanguageClass } from "@/utils/lark/code_language";
 
 export class DocxConverter {
   client: lark.Client;
@@ -185,8 +186,8 @@ export class DocxConverter {
       case BlockType.Ordered:
         return `<ol>${block.ordered?.elements.map(e => `<li>${e.text_run?.content}</li>`).join('')}</ol>`;
       case BlockType.Code:
-        // TODO: 代码块的语言支持
-        return `<pre><code>${block.code?.elements.map(e => e.text_run?.content).join('')}</code></pre>`;
+        const className = GetCodeLanguageClass(block.code?.style?.language!);
+        return `<pre><code class="${className}">${block.code?.elements.map(e => e.text_run?.content).join('')}</code></pre>`;
       default:
         return `<p>不支持的文本 Block 类型: ${block.block_type}</p>`;
     }
