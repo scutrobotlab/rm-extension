@@ -1,10 +1,11 @@
 import * as lark from "@summer-lights/larksuiteoapi-node-sdk";
 import { BlockType } from "@/utils/lark/block_enum";
-import axios, { AxiosError } from "axios";
+import { AxiosError } from "axios";
 import { RoboMasterBBSApi } from "@/utils/robomaster/auth";
 import { AliOSS } from "@/utils/robomaster/oss";
 import { GetCodeLanguageClass } from "@/utils/lark/code_language";
 import { DownloadFile } from "@/utils/lark/utils";
+import { CalculateBlobMD5 } from "@/utils/common/md5";
 
 export class DocxConverter {
   client: lark.Client;
@@ -92,7 +93,7 @@ export class DocxConverter {
       case BlockType.Divider:
         return await this.ConvertDividerBlock(block);
       case BlockType.File:
-      // TODO: 文件块支持
+        return await this.ConvertFileBlock(block);
       case BlockType.Grid:
       // TODO: 分栏支持
       case BlockType.GridColumn:
@@ -112,7 +113,7 @@ export class DocxConverter {
       case BlockType.TableCell:
         return await this.ConvertTableCellBlock(block);
       case BlockType.View:
-      // TODO: 视图支持
+        return await this.ConvertViewBlock(block);
       case BlockType.Task:
       // TODO: 任务支持
       case BlockType.Okr:
@@ -255,6 +256,37 @@ export class DocxConverter {
     return '<hr />';
   }
 
+  // 转换文件块为HTML
+  async ConvertFileBlock(block: lark.Block): Promise<string> {
+    if (!block.file) return `<p>无效的文件 Block: ${block.block_id}</p>`;
+    try {
+      // 下载文件
+      const file = await DownloadFile(this.client, block.file?.token!);
+      if (!file) return `<p>文件下载失败: ${block.file?.name}</p>`;
+      const name = block.file?.name || 'file';
+      const size = file.size || 0;
+      // 计算文件 MD5
+      const md5 = await CalculateBlobMD5(file);
+      console.log(`File info - Name: ${name}, Size: ${size}, MD5: ${md5}`);
+      // 获取阿里云 STS 凭证
+      const stsResp = await RoboMasterBBSApi.developersServerRestFileOssStsPost();
+      const stsData = stsResp.data.data;
+      const object = `${stsData.objectKey}/${name}`;
+      // 上传到阿里云 OSS
+      const oss = await AliOSS.GetInstance();
+      const putResp = await oss.put(object, file);
+      // 返回文件 HTML
+      if (putResp.url) {
+        return `<p><a data-w-e-type="attachment" data-w-e-is-void data-w-e-is-inline href="${putResp.url}" data-file-name="${name}"
+        data-file-md5="${md5}" data-file-len="${size}" data-file-key="${object}" data-file-state="uploadSuccess">${name}</a></p>`;
+      }
+      return `<p>文件上传失败: ${block.file?.name}</p>`;
+    } catch (error) {
+      console.error('Error uploading file:', error);
+      return `<p>文件处理失败: ${block.file?.name}</p>`;
+    }
+  }
+
   // 转换图片块为HTML
   async ConvertImageBlock(block: lark.Block): Promise<string> {
     if (!block.image?.token) return `<p>无效的图片 Block: ${block.block_id}</p>`;
@@ -338,6 +370,16 @@ export class DocxConverter {
       if (childBlock) {
         html += await this.ConvertBlockToHTML(childBlock);
       }
+    }
+    return html;
+  }
+
+  // 转换视图块为HTML
+  async ConvertViewBlock(block: lark.Block): Promise<string> {
+    const children = this.GetChildren(block.block_id!);
+    let html = '';
+    for (const child of children) {
+      html += await this.ConvertBlockToHTML(child);
     }
     return html;
   }
