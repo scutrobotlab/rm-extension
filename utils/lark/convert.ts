@@ -99,7 +99,7 @@ export class DocxConverter {
       case BlockType.GridColumn:
         return await this.ConvertGridColumnBlock(block);
       case BlockType.Iframe:
-      // TODO: 嵌入块支持
+        return await this.ConvertIframeBlock(block);
       case BlockType.Image:
         return await this.ConvertImageBlock(block);
       case BlockType.Isv:
@@ -306,6 +306,13 @@ export class DocxConverter {
       html += await this.ConvertBlockToHTML(child);
     }
     return html;
+  }
+
+  // 转换嵌入块为HTML
+  async ConvertIframeBlock(block: lark.Block): Promise<string> {
+    // 论坛不支持外站的 iframe 嵌入，实际上无法正常显示
+    if (!block.iframe) return `<p>无效的嵌入 Block: ${block.block_id}</p>`;
+    return `<iframe src="${block.iframe?.component.url}" width="100%" allowfullscreen></iframe>`;
   }
 
   // 转换图片块为HTML
