@@ -1,6 +1,6 @@
 import * as lark from "@summer-lights/larksuiteoapi-node-sdk";
 import { BlockType } from "@/utils/lark/block_enum";
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 import { RoboMasterBBSApi } from "@/utils/robomaster/auth";
 import { AliOSS } from "@/utils/robomaster/oss";
 import { GetCodeLanguageClass } from "@/utils/lark/code_language";
@@ -81,13 +81,13 @@ export class DocxConverter {
       case BlockType.Todo:
         return await this.ConvertTodoBlock(block);
       case BlockType.Bitable:
-      // TODO: 多维表格支持
+        return `<p>暂不支持多维表格: ${block.bitable?.token}</p>`;
       case BlockType.Callout:
-      // TODO: 高亮块支持
+        return await this.ConvertCalloutBlock(block);
       case BlockType.ChatCard:
-      // TODO: 会话卡片支持
+        return await this.ConvertChatCardBlock(block);
       case BlockType.Diagram:
-      // TODO: 图表支持
+        return await this.ConvertDiagramBlock(block);
       case BlockType.Divider:
         return await this.ConvertDividerBlock(block);
       case BlockType.File:
@@ -208,6 +208,45 @@ export class DocxConverter {
   async ConvertTodoBlock(block: lark.Block): Promise<string> {
     let done = block.todo?.style?.done
     return `<div data-w-e-type="todo"><input type="checkbox" disabled ${done ? 'checked' : ''}>${block.todo?.elements.map(e => `<span>${e.text_run?.content}</span>`).join('')}</div>`;
+  }
+
+  // 转换高亮块为HTML
+  async ConvertCalloutBlock(block: lark.Block): Promise<string> {
+    // 论坛没有高亮块的概念，只能转换为纯文本
+    const children = this.GetChildren(block.block_id!);
+    let html = '';
+    for (const child of children) {
+      html += await this.ConvertBlockToHTML(child);
+    }
+    return `<div class="callout">${html}</div>`;
+  }
+
+  // 转换会话卡片为HTML
+  async ConvertChatCardBlock(block: lark.Block): Promise<string> {
+    if (!block.chat_card) return `<p>无效的会话卡片 Block: ${block.block_id}</p>`;
+    const card = block.chat_card;
+    try {
+      // 获取分享链接
+      const linkResp = await this.client.im.chat.link({
+        path: {
+          chat_id: card.chat_id
+        },
+        data: {
+          validity_period: 'year',
+        }
+      });
+      const shareLink = linkResp.data?.share_link;
+      return `<a href="${shareLink}" target="_blank" rel="noopener noreferrer">跳转到飞书会话</a>`;
+    } catch (error: AxiosError<any> | any) {
+      console.log('Error generating chat link:', error);
+      return `<p>生成会话链接失败: ${error.response?.data?.msg}</p>`;
+    }
+  }
+
+  // 转换流程图 & UML 块为HTML
+  async ConvertDiagramBlock(block: lark.Block): Promise<string> {
+    // 旧版组件不提供支持
+    return `<p>不支持旧版流程图 & UML 块</p>`;
   }
 
   // 转换分割线为HTML
