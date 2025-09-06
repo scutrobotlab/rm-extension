@@ -1,9 +1,8 @@
 import * as lark from "@summer-lights/larksuiteoapi-node-sdk";
-import { BlockType } from "@/utils/lark/block_enum";
+import { BlockType, CodeLanguage, CodeLanguageValue } from "@/utils/lark/block_enum";
 import { AxiosError } from "axios";
 import { RoboMasterBBSApi } from "@/utils/robomaster/auth";
 import { AliOSS } from "@/utils/robomaster/oss";
-import { GetCodeLanguageClass } from "@/utils/lark/code_language";
 import { DownloadFile } from "@/utils/lark/utils";
 import { CalculateBlobMD5 } from "@/utils/common/md5";
 
@@ -190,7 +189,7 @@ export class DocxConverter {
       case BlockType.Ordered:
         return `<ol>${block.ordered?.elements.map(e => `<li>${e.text_run?.content}</li>`).join('')}</ol>`;
       case BlockType.Code:
-        const className = GetCodeLanguageClass(block.code?.style?.language!);
+        const className = CodeLanguageValue[block.code?.style?.language as CodeLanguage];
         return `<pre><code class="${className}">${block.code?.elements.map(e => e.text_run?.content).join('')}</code></pre>`;
       default:
         return `<p>不支持的文本 Block 类型: ${block.block_type}</p>`;
