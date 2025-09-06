@@ -4,6 +4,7 @@ import axios, { AxiosError } from "axios";
 import { RoboMasterBBSApi } from "@/utils/robomaster/auth";
 import { AliOSS } from "@/utils/robomaster/oss";
 import { GetCodeLanguageClass } from "@/utils/lark/code_language";
+import { DownloadFile } from "@/utils/lark/utils";
 
 export class DocxConverter {
   client: lark.Client;
@@ -256,43 +257,26 @@ export class DocxConverter {
 
   // 转换图片块为HTML
   async ConvertImageBlock(block: lark.Block): Promise<string> {
-    // 从飞书获取图片临时下载链接
-    const resp = await this.client.drive.media?.batchGetTmpDownloadUrl({
-      params: {
-        file_tokens: [block.image?.token!],
+    if (!block.image?.token) return `<p>无效的图片 Block: ${block.block_id}</p>`;
+    try {
+      // 下载图片
+      const image = await DownloadFile(this.client, block.image?.token!);
+      // 获取阿里云 STS 凭证
+      const stsResp = await RoboMasterBBSApi.developersServerRestFileOssStsPost();
+      const stsData = stsResp.data.data;
+      const object = `${stsData.objectKey}/${block.image?.token}`;
+      // 上传到阿里云 OSS
+      const oss = await AliOSS.GetInstance();
+      const putResp = await oss.put(object, image);
+      // 返回图片 HTML
+      if (putResp.url) {
+        return `<img src="${putResp.url}" alt="Image" />`;
       }
-    });
-    const url = resp?.data?.tmp_download_urls?.[0]?.tmp_download_url || '';
-    if (url) {
-      try {
-        // 下载图片
-        const response = await axios({
-          method: "GET",
-          url: url,
-          responseType: "blob",
-        });
-        // 创建 Blob 对象
-        const contentType = response.headers['content-type']?.toString() || '';
-        const image = new Blob([response.data], { type: contentType });
-        // 获取阿里云 STS 凭证
-        const stsResp = await RoboMasterBBSApi.developersServerRestFileOssStsPost();
-        const stsData = stsResp.data.data;
-        const object = `${stsData.objectKey}/${block.image?.token}`;
-        // 上传到阿里云 OSS
-        const oss = await AliOSS.GetInstance();
-        const putResp = await oss.put(object, image);
-        // 返回图片 HTML
-        if (putResp.url) {
-          return `<img src="${putResp.url}" alt="Image" />`;
-        }
-        return `<p>图片上传失败: ${block.image?.token}</p>`;
-      } catch (error) {
-        console.error('Error uploading image:', error);
-        return `<p>图片处理失败: ${block.image?.token}</p>`;
-      }
+      return `<p>图片上传失败: ${block.image?.token}</p>`;
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      return `<p>图片处理失败: ${block.image?.token}</p>`;
     }
-
-    return `<p>图片加载失败: ${block.image?.token}</p>`;
   }
 
   // 转换表格块为HTML
