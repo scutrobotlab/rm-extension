@@ -205,50 +205,82 @@ export class DocxConverter {
 
   // 转换 TextElement 为HTML
   private ConvertTextElementToHTML(element: lark.TextElement): string {
+    let html = '';
+    let text_element_style: lark.TextElementStyle | undefined;
     if (element.text_run) {
-      const { content, text_element_style } = element.text_run;
-      let html = content;
-      if (text_element_style) {
-        let style: string[] = [];
-        if (text_element_style.bold) {
-          html = `<strong>${html}</strong>`;
-        }
-        if (text_element_style.italic) {
-          html = `<em>${html}</em>`;
-        }
-        if (text_element_style.strikethrough) {
-          html = `<s>${html}</s>`;
-        }
-        if (text_element_style.underline) {
-          html = `<u>${html}</u>`;
-        }
-        if (text_element_style.inline_code) {
-          html = `<code>${html}</code>`;
-        }
-        if (text_element_style.background_color) {
-          const color = FontBackgroundColorHex[text_element_style.background_color as FontColor];
-          if (color) {
-            style.push(`background-color: ${color};`);
-          }
-        }
-        if (text_element_style.text_color) {
-          const color = FontColorHex[text_element_style.text_color as FontColor];
-          if (color) {
-            style.push(`color: ${color};`);
-          }
-        }
-        if (text_element_style.link) {
-          // 去除URL转义
-          const url = decodeURIComponent(text_element_style.link.url);
-          html = `<a href="${url}" target="_blank" rel="noopener noreferrer">${html}</a>`;
-        }
-        if (style.length > 0) {
-          html = `<span style="${style.join(' ')}">${html}</span>`;
+      // 文本
+      html = element.text_run.content;
+      text_element_style = element.text_run.text_element_style;
+    } else if (element.mention_user) {
+      // @用户
+      html = `@${element.mention_user.user_id}`;
+      text_element_style = element.mention_user.text_element_style;
+    } else if (element.mention_doc) {
+      // @文档
+      const { title, url } = element.mention_doc;
+      html = `<a href="${url}" target="_blank" rel="noopener noreferrer">${title}</a>`;
+      text_element_style = element.mention_doc.text_element_style;
+    } else if (element.reminder) {
+      // 日期提醒
+      const { notify_time } = element.reminder;
+      const date = new Date(parseInt(notify_time));
+      html = `[提醒: ${date.toISOString()}]`;
+      text_element_style = element.reminder.text_element_style;
+    } else if (element.file) {
+      // 内联文件
+      const { file_token } = element.file;
+      html = `[文件: ${file_token}]`;
+      text_element_style = element.file.text_element_style;
+    } else if (element.equation) {
+      // 公式
+      html = element.equation.content;
+      text_element_style = element.equation.text_element_style;
+    } else {
+      // 其他类型暂不支持
+      return `<span>[不支持的元素]</span>`;
+    }
+
+    // 处理文本样式
+    if (text_element_style) {
+      let style: string[] = [];
+      if (text_element_style.bold) {
+        html = `<strong>${html}</strong>`;
+      }
+      if (text_element_style.italic) {
+        html = `<em>${html}</em>`;
+      }
+      if (text_element_style.strikethrough) {
+        html = `<s>${html}</s>`;
+      }
+      if (text_element_style.underline) {
+        html = `<u>${html}</u>`;
+      }
+      if (text_element_style.inline_code) {
+        html = `<code>${html}</code>`;
+      }
+      if (text_element_style.background_color) {
+        const color = FontBackgroundColorHex[text_element_style.background_color as FontColor];
+        if (color) {
+          style.push(`background-color: ${color};`);
         }
       }
-      return html;
+      if (text_element_style.text_color) {
+        const color = FontColorHex[text_element_style.text_color as FontColor];
+        if (color) {
+          style.push(`color: ${color};`);
+        }
+      }
+      if (text_element_style.link) {
+        // 去除URL转义
+        const url = decodeURIComponent(text_element_style.link.url);
+        html = `<a href="${url}" target="_blank" rel="noopener noreferrer">${html}</a>`;
+      }
+      if (style.length > 0) {
+        html = `<span style="${style.join(' ')}">${html}</span>`;
+      }
     }
-    return '';
+
+    return html;
   }
 
   // 转换引用块为HTML
