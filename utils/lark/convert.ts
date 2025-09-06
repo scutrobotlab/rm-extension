@@ -79,14 +79,69 @@ export class DocxConverter {
         return await this.ConvertQuoteBlock(block);
       case BlockType.Todo:
         return await this.ConvertTodoBlock(block);
+      case BlockType.Bitable:
+      // TODO: 多维表格支持
+      case BlockType.Callout:
+      // TODO: 高亮块支持
+      case BlockType.ChatCard:
+      // TODO: 会话卡片支持
+      case BlockType.Diagram:
+      // TODO: 图表支持
       case BlockType.Divider:
         return await this.ConvertDividerBlock(block);
+      case BlockType.File:
+      // TODO: 文件块支持
+      case BlockType.Grid:
+      // TODO: 分栏支持
+      case BlockType.GridColumn:
+      // TODO: 分栏列支持
+      case BlockType.Iframe:
+      // TODO: 嵌入块支持
       case BlockType.Image:
         return await this.ConvertImageBlock(block);
+      case BlockType.Isv:
+      // TODO: ISV 支持
+      case BlockType.Mindnote:
+      // TODO: 思维笔记支持
+      case BlockType.Sheet:
+      // TODO: 云表格支持
       case BlockType.Table:
         return await this.ConvertTableBlock(block);
       case BlockType.TableCell:
         return await this.ConvertTableCellBlock(block);
+      case BlockType.View:
+      // TODO: 视图支持
+      case BlockType.Task:
+      // TODO: 任务支持
+      case BlockType.Okr:
+      case BlockType.OkrObjective:
+      case BlockType.OkrKeyResult:
+      case BlockType.OkrProgress:
+      // TODO: OKR 支持
+      case BlockType.AddOns:
+      // TODO: 小组件支持
+      case BlockType.JiraIssue:
+      // TODO: Jira 问题支持
+      case BlockType.WikiCatalog:
+      // TODO: Wiki 子页面列表（旧版）
+      case BlockType.Board:
+      // TODO: 画板支持
+      case BlockType.Agenda:
+      case BlockType.AgendaItem:
+      case BlockType.AgendaItemTitle:
+      case BlockType.AgendaItemContent:
+      // TODO: 议程支持
+      case BlockType.LinkPreview:
+      // TODO: 链接预览支持
+      case BlockType.SourceSynced:
+      // TODO: 源同步块
+      case BlockType.ReferenceSynced:
+      // TODO: 引用同步块
+      case BlockType.SubPageList:
+      // TODO: Wiki 子页面列表（新版）
+      case BlockType.AITemplate:
+      // TODO: AI 模板支持
+      case BlockType.Undefined:
       default:
         return `<div>Unsupported block type: ${block.block_type}</div>`;
     }
