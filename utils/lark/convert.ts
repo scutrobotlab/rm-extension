@@ -143,7 +143,7 @@ export class DocxConverter {
       // TODO: AI 模板支持
       case BlockType.Undefined:
       default:
-        return `<div>Unsupported block type: ${block.block_type}</div>`;
+        return `<p>Unsupported block type: ${block.block_type}</p>`;
     }
   }
 
@@ -188,7 +188,7 @@ export class DocxConverter {
         // TODO: 代码块的语言支持
         return `<pre><code>${block.code?.elements.map(e => e.text_run?.content).join('')}</code></pre>`;
       default:
-        return `<div>Unsupported text block type: ${block.block_type}</div>`;
+        return `<p>Unsupported text block type: ${block.block_type}</p>`;
     }
   }
 
@@ -245,20 +245,20 @@ export class DocxConverter {
         if (putResp.url) {
           return `<img src="${putResp.url}" alt="Image" />`;
         }
-        return `<div>Image upload failed</div>`;
+        return `<p>Image upload failed</p>`;
       } catch (error) {
         console.error('Error uploading image:', error);
-        return `<div>Image upload failed</div>`;
+        return `<p>Image upload failed</p>`;
       }
     }
 
-    return `<div>Image not available</div>`;
+    return `<p>Image not available</p>`;
   }
 
   // 转换表格块为HTML
   async ConvertTableBlock(block: lark.Block): Promise<string> {
     const table = block.table;
-    if (!table) return '<div>Invalid table block</div>';
+    if (!table) return '<p>Invalid table block</p>';
 
     const property = table.property;
     let html = `<table style="width: 100%; table-layout: fixed;">`;
