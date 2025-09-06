@@ -103,11 +103,11 @@ export class DocxConverter {
       case BlockType.Image:
         return await this.ConvertImageBlock(block);
       case BlockType.Isv:
-      // TODO: ISV 支持
+        return `<p>暂不支持开放平台小组件: ${block.isv?.component_id}</p>`;
       case BlockType.Mindnote:
-      // TODO: 思维笔记支持
+        return `<p>暂不支持思维笔记: ${block.mindnote?.token}</p>`;
       case BlockType.Sheet:
-      // TODO: 云表格支持
+        return `<p>暂不支持电子表格: ${block.sheet?.token}</p>`;
       case BlockType.Table:
         return await this.ConvertTableBlock(block);
       case BlockType.TableCell:
@@ -115,36 +115,38 @@ export class DocxConverter {
       case BlockType.View:
         return await this.ConvertViewBlock(block);
       case BlockType.Task:
-      // TODO: 任务支持
+        return `<p>暂不支持任务: ${block.task?.task_id}</p>`;
       case BlockType.Okr:
+        return `<p>暂不支持 OKR: ${block.okr?.okr_id}</p>`;
       case BlockType.OkrObjective:
       case BlockType.OkrKeyResult:
       case BlockType.OkrProgress:
-      // TODO: OKR 支持
+        return `<p>暂不支持 OKR 相关块: ${block.block_type}</p>`;
       case BlockType.AddOns:
-      // TODO: 小组件支持
+        return `<p>暂不支持新版文档小组件: ${block.add_ons?.component_type_id}</p>`;
       case BlockType.JiraIssue:
-      // TODO: Jira 问题支持
+        return `<p>暂不支持 Jira 问题: ${block.jira_issue?.id}</p>`;
       case BlockType.WikiCatalog:
-      // TODO: Wiki 子页面列表（旧版）
+        return `<p>暂不支持 Wiki 子页面列表（旧版）: ${block.wiki_catalog?.wiki_token}</p>`;
       case BlockType.Board:
-      // TODO: 画板支持
+        return `<p>暂不支持画板: ${block.board?.token}</p>`;
       case BlockType.Agenda:
       case BlockType.AgendaItem:
       case BlockType.AgendaItemTitle:
       case BlockType.AgendaItemContent:
-      // TODO: 议程支持
+        return `<p>暂不支持议程相关块: ${block.block_type}</p>`;
       case BlockType.LinkPreview:
-      // TODO: 链接预览支持
+        return `<p>暂不支持链接预览: ${block.link_preview?.url_type}</p>`;
       case BlockType.SourceSynced:
-      // TODO: 源同步块
+        return `<p>暂不支持源同步块: ${block.block_id}</p>`;
       case BlockType.ReferenceSynced:
-      // TODO: 引用同步块
+        return `<p>暂不支持引用同步块: ${block.block_id}</p>`;
       case BlockType.SubPageList:
-      // TODO: Wiki 子页面列表（新版）
+        return `<p>暂不支持 Wiki 子页面列表（新版）: ${block.sub_page_list?.wiki_token}</p>`;
       case BlockType.AITemplate:
-      // TODO: AI 模板支持
+        return `<p>暂不支持 AI 模板: ${block.block_id}</p>`;
       case BlockType.Undefined:
+        return `<p>暂不支持未定义块: ${block.block_id}</p>`;
       default:
         return `<p>不支持的 Block 类型: ${block.block_type}</p>`;
     }
