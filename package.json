@@ -21,6 +21,7 @@
     "@summer-lights/larksuiteoapi-node-sdk": "^1.55.8",
     "@types/spark-md5": "^3.0.5",
     "axios": "^1.11.0",
+    "katex": "^0.16.22",
     "spark-md5": "^3.0.2",
     "vue": "^3.5.13"
   },

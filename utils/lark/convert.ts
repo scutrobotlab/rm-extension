@@ -12,6 +12,7 @@ import { RoboMasterBBSApi } from "@/utils/robomaster/auth";
 import { AliOSS } from "@/utils/robomaster/oss";
 import { DownloadFile } from "@/utils/lark/utils";
 import { CalculateBlobMD5 } from "@/utils/common/md5";
+import katex from "katex";
 
 export class DocxConverter {
   client: lark.Client;
@@ -233,7 +234,15 @@ export class DocxConverter {
       text_element_style = element.file.text_element_style;
     } else if (element.equation) {
       // 公式
-      html = element.equation.content;
+      // 使用 KaTeX 渲染公式为 MathML
+      let katexHtml = katex.renderToString(element.equation.content, {
+        displayMode: true,
+        output: 'mathml',
+      });
+      // 去除最外层的 <span> 标签
+      katexHtml = katexHtml.replace(/^<span[^>]*>/, '').replace(/<\/span>$/, '');
+      // 拼接 data-w-e-type 等属性，方便编辑器识别
+      html = `<span style="display: inline-block; color: rgba(0,0,0,0.85); cursor: pointer; user-select: none;" data-w-e-type="mathLatex" data-w-e-is-inline data-content="${element.equation.content}">${katexHtml}</span>`;
       text_element_style = element.equation.text_element_style;
     } else {
       // 其他类型暂不支持
