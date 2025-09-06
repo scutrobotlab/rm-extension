@@ -256,21 +256,62 @@ export enum DiagramType {
 
 // 字体背景色
 export enum FontBackgroundColor {
-  LightRedBackground = 1, // 浅红色
-  LightOrangeBackground = 2, // 浅橙色
-  LightYellowBackground = 3, // 浅黄色
-  LightGreenBackground = 4, // 浅绿色
-  LightBlueBackground = 5, // 浅蓝色
-  LightPurpleBackground = 6, // 浅紫色
-  PaleGrayBackground = 7, // 中灰色
-  RedFont = 8, // 红色
-  OrangeFont = 9, // 橙色
-  YellowFont = 10, // 黄色
-  GreenFont = 11, // 绿色
-  BlueFont = 12, // 蓝色
-  PurpleFont = 13, // 紫色
-  GrayFont = 14, // 灰色
-  LightGrayFont = 15, // 浅灰色
+  LightRed = 1, // 浅红色
+  LightOrange = 2, // 浅橙色
+  LightYellow = 3, // 浅黄色
+  LightGreen = 4, // 浅绿色
+  LightBlue = 5, // 浅蓝色
+  LightPurple = 6, // 浅紫色
+  PaleGray = 7, // 中灰色
+  Red = 8, // 红色
+  Orange = 9, // 橙色
+  Yellow = 10, // 黄色
+  Green = 11, // 绿色
+  Blue = 12, // 蓝色
+  Purple = 13, // 紫色
+  Gray = 14, // 灰色
+  LightGray = 15, // 浅灰色
+}
+
+// 字体背景色对应的十六进制颜色值
+export const FontBackgroundColorHex = {
+  [FontBackgroundColor.LightRed]: '#FBBFBD',
+  [FontBackgroundColor.LightOrange]: '#FFDDB6',
+  [FontBackgroundColor.LightYellow]: '#FFF897',
+  [FontBackgroundColor.LightGreen]: '#C6F0C1',
+  [FontBackgroundColor.LightBlue]: '#CEDCFE',
+  [FontBackgroundColor.LightPurple]: '#DCC9FC',
+  [FontBackgroundColor.PaleGray]: '#E1E1E1',
+  [FontBackgroundColor.Red]: '#EF4444',
+  [FontBackgroundColor.Orange]: '#F97316',
+  [FontBackgroundColor.Yellow]: '#EAB308',
+  [FontBackgroundColor.Green]: '#22C55E',
+  [FontBackgroundColor.Blue]: '#3B82F6',
+  [FontBackgroundColor.Purple]: '#A855F7',
+  [FontBackgroundColor.Gray]: '#6B7280',
+  [FontBackgroundColor.LightGray]: '#D1D5DB',
+}
+
+// 字体色
+export enum FontColor {
+  Red = 1, // 红色
+  Orange = 2, // 橙色
+  Yellow = 3, // 黄色
+  Green = 4, // 绿色
+  Blue = 5, // 蓝色
+  Purple = 6, // 紫色
+  Gray = 7, // 灰色
+}
+
+// 字体色对应的十六进制颜色值
+export const FontColorHex = {
+  [FontColor.Red]: '#EF4444',
+  [FontColor.Orange]: '#F97316',
+  [FontColor.Yellow]: '#EAB308',
+  [FontColor.Green]: '#22C55E',
+  [FontColor.Blue]: '#3B82F6',
+  [FontColor.Purple]: '#A855F7',
+  [FontColor.Gray]: '#6B7280',
 }
 
 // 内嵌 Block 支持的类型

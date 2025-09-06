@@ -1,5 +1,12 @@
 import * as lark from "@summer-lights/larksuiteoapi-node-sdk";
-import { BlockType, CodeLanguage, CodeLanguageValue } from "@/utils/lark/block_enum";
+import {
+  BlockType,
+  CodeLanguage,
+  CodeLanguageValue,
+  FontBackgroundColorHex,
+  FontColor,
+  FontColorHex
+} from "@/utils/lark/block_enum";
 import { AxiosError } from "axios";
 import { RoboMasterBBSApi } from "@/utils/robomaster/auth";
 import { AliOSS } from "@/utils/robomaster/oss";
@@ -165,35 +172,83 @@ export class DocxConverter {
   async ConvertTextBlock(block: lark.Block): Promise<string> {
     switch (block.block_type as BlockType) {
       case BlockType.Text:
-        return `<p>${block.text?.elements.map(e => `<span>${e.text_run?.content}</span>`).join('')}</p>`;
+        return `<p>${block.text?.elements.map(e => this.ConvertTextElementToHTML(e)).join('')}</p>`;
       case BlockType.Heading1:
-        return `<h1>${block.heading1?.elements.map(e => e.text_run?.content).join('')}</h1>`;
+        return `<h1>${block.heading1?.elements.map(e => this.ConvertTextElementToHTML(e)).join('')}</h1>`;
       case BlockType.Heading2:
-        return `<h2>${block.heading2?.elements.map(e => e.text_run?.content).join('')}</h2>`;
+        return `<h2>${block.heading2?.elements.map(e => this.ConvertTextElementToHTML(e)).join('')}</h2>`;
       case BlockType.Heading3:
-        return `<h3>${block.heading3?.elements.map(e => e.text_run?.content).join('')}</h3>`;
+        return `<h3>${block.heading3?.elements.map(e => this.ConvertTextElementToHTML(e)).join('')}</h3>`;
       case BlockType.Heading4:
-        return `<h4>${block.heading4?.elements.map(e => e.text_run?.content).join('')}</h4>`;
+        return `<h4>${block.heading4?.elements.map(e => this.ConvertTextElementToHTML(e)).join('')}</h4>`;
       case BlockType.Heading5:
-        return `<h5>${block.heading5?.elements.map(e => e.text_run?.content).join('')}</h5>`;
+        return `<h5>${block.heading5?.elements.map(e => this.ConvertTextElementToHTML(e)).join('')}</h5>`;
       case BlockType.Heading6:
-        return `<h6>${block.heading6?.elements.map(e => e.text_run?.content).join('')}</h6>`;
+        return `<h6>${block.heading6?.elements.map(e => this.ConvertTextElementToHTML(e)).join('')}</h6>`;
       case BlockType.Heading7:
-        return `<h7>${block.heading7?.elements.map(e => e.text_run?.content).join('')}</h7>`;
+        return `<h7>${block.heading7?.elements.map(e => this.ConvertTextElementToHTML(e)).join('')}</h7>`;
       case BlockType.Heading8:
-        return `<h8>${block.heading8?.elements.map(e => e.text_run?.content).join('')}</h8>`;
+        return `<h8>${block.heading8?.elements.map(e => this.ConvertTextElementToHTML(e)).join('')}</h8>`;
       case BlockType.Heading9:
-        return `<h9>${block.heading9?.elements.map(e => e.text_run?.content).join('')}</h9>`;
+        return `<h9>${block.heading9?.elements.map(e => this.ConvertTextElementToHTML(e)).join('')}</h9>`;
       case BlockType.Bullet:
-        return `<ul>${block.bullet?.elements.map(e => `<li>${e.text_run?.content}</li>`).join('')}</ul>`;
+        return `<ul>${block.bullet?.elements.map(e => `<li>${this.ConvertTextElementToHTML(e)}</li>`).join('')}</ul>`;
       case BlockType.Ordered:
-        return `<ol>${block.ordered?.elements.map(e => `<li>${e.text_run?.content}</li>`).join('')}</ol>`;
+        return `<ol>${block.ordered?.elements.map(e => `<li>${this.ConvertTextElementToHTML(e)}</li>`).join('')}</ol>`;
       case BlockType.Code:
         const className = CodeLanguageValue[block.code?.style?.language as CodeLanguage];
-        return `<pre><code class="${className}">${block.code?.elements.map(e => e.text_run?.content).join('')}</code></pre>`;
+        return `<pre><code class="${className}">${block.code?.elements.map(e => this.ConvertTextElementToHTML(e)).join('')}</code></pre>`;
       default:
         return `<p>不支持的文本 Block 类型: ${block.block_type}</p>`;
     }
+  }
+
+  // 转换 TextElement 为HTML
+  private ConvertTextElementToHTML(element: lark.TextElement): string {
+    if (element.text_run) {
+      const { content, text_element_style } = element.text_run;
+      let html = content;
+      if (text_element_style) {
+        let style: string[] = [];
+        if (text_element_style.bold) {
+          html = `<strong>${html}</strong>`;
+        }
+        if (text_element_style.italic) {
+          html = `<em>${html}</em>`;
+        }
+        if (text_element_style.strikethrough) {
+          html = `<s>${html}</s>`;
+        }
+        if (text_element_style.underline) {
+          html = `<u>${html}</u>`;
+        }
+        if (text_element_style.inline_code) {
+          html = `<code>${html}</code>`;
+        }
+        if (text_element_style.background_color) {
+          const color = FontBackgroundColorHex[text_element_style.background_color as FontColor];
+          if (color) {
+            style.push(`background-color: ${color};`);
+          }
+        }
+        if (text_element_style.text_color) {
+          const color = FontColorHex[text_element_style.text_color as FontColor];
+          if (color) {
+            style.push(`color: ${color};`);
+          }
+        }
+        if (text_element_style.link) {
+          // 去除URL转义
+          const url = decodeURIComponent(text_element_style.link.url);
+          html = `<a href="${url}" target="_blank" rel="noopener noreferrer">${html}</a>`;
+        }
+        if (style.length > 0) {
+          html = `<span style="${style.join(' ')}">${html}</span>`;
+        }
+      }
+      return html;
+    }
+    return '';
   }
 
   // 转换引用块为HTML
