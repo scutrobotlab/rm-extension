@@ -1,5 +1,6 @@
 import * as lark from "@summer-lights/larksuiteoapi-node-sdk";
 import {
+  Align,
   BlockType,
   CodeLanguage,
   CodeLanguageValue,
@@ -13,6 +14,7 @@ import { AliOSS } from "@/utils/robomaster/oss";
 import { DownloadFile } from "@/utils/lark/utils";
 import { CalculateBlobMD5 } from "@/utils/common/md5";
 import katex from "katex";
+import { TextElement, TextStyle } from "@summer-lights/larksuiteoapi-node-sdk";
 
 export class DocxConverter {
   client: lark.Client;
@@ -173,25 +175,25 @@ export class DocxConverter {
   async ConvertTextBlock(block: lark.Block): Promise<string> {
     switch (block.block_type as BlockType) {
       case BlockType.Text:
-        return `<p>${block.text?.elements.map(e => this.ConvertTextElementToHTML(e)).join('')}</p>`;
+        return this.ConvertCommonTextBlock('p', block.text?.elements || [], block.text?.style);
       case BlockType.Heading1:
-        return `<h1>${block.heading1?.elements.map(e => this.ConvertTextElementToHTML(e)).join('')}</h1>`;
+        return this.ConvertCommonTextBlock('h1', block.heading1?.elements || [], block.heading1?.style);
       case BlockType.Heading2:
-        return `<h2>${block.heading2?.elements.map(e => this.ConvertTextElementToHTML(e)).join('')}</h2>`;
+        return this.ConvertCommonTextBlock('h2', block.heading2?.elements || [], block.heading2?.style);
       case BlockType.Heading3:
-        return `<h3>${block.heading3?.elements.map(e => this.ConvertTextElementToHTML(e)).join('')}</h3>`;
+        return this.ConvertCommonTextBlock('h3', block.heading3?.elements || [], block.heading3?.style);
       case BlockType.Heading4:
-        return `<h4>${block.heading4?.elements.map(e => this.ConvertTextElementToHTML(e)).join('')}</h4>`;
+        return this.ConvertCommonTextBlock('h4', block.heading4?.elements || [], block.heading4?.style);
       case BlockType.Heading5:
-        return `<h5>${block.heading5?.elements.map(e => this.ConvertTextElementToHTML(e)).join('')}</h5>`;
+        return this.ConvertCommonTextBlock('h5', block.heading5?.elements || [], block.heading5?.style);
       case BlockType.Heading6:
-        return `<h6>${block.heading6?.elements.map(e => this.ConvertTextElementToHTML(e)).join('')}</h6>`;
+        return this.ConvertCommonTextBlock('h6', block.heading6?.elements || [], block.heading6?.style);
       case BlockType.Heading7:
-        return `<h7>${block.heading7?.elements.map(e => this.ConvertTextElementToHTML(e)).join('')}</h7>`;
+        return this.ConvertCommonTextBlock('h7', block.heading7?.elements || [], block.heading7?.style);
       case BlockType.Heading8:
-        return `<h8>${block.heading8?.elements.map(e => this.ConvertTextElementToHTML(e)).join('')}</h8>`;
+        return this.ConvertCommonTextBlock('h8', block.heading8?.elements || [], block.heading8?.style);
       case BlockType.Heading9:
-        return `<h9>${block.heading9?.elements.map(e => this.ConvertTextElementToHTML(e)).join('')}</h9>`;
+        return this.ConvertCommonTextBlock('h9', block.heading9?.elements || [], block.heading9?.style);
       case BlockType.Bullet:
         return `<ul>${block.bullet?.elements.map(e => `<li>${this.ConvertTextElementToHTML(e)}</li>`).join('')}</ul>`;
       case BlockType.Ordered:
@@ -202,6 +204,38 @@ export class DocxConverter {
       default:
         return `<p>不支持的文本 Block 类型: ${block.block_type}</p>`;
     }
+  }
+
+  // 通用文本块转换
+  private ConvertCommonTextBlock(tag: string, elements: Array<TextElement>, style?: TextStyle): string {
+    const styleStr = this.ConvertTextStyleToHTML(style);
+    const content = elements.map(e => this.ConvertTextElementToHTML(e)).join('');
+    if (styleStr && styleStr.length > 0) {
+      return `<${tag} style="${styleStr}">${content}</${tag}>`;
+    } else {
+      return `<${tag}>${content}</${tag}>`;
+    }
+  }
+
+  // 转换 TextStyle
+  private ConvertTextStyleToHTML(style: lark.TextStyle | undefined): string {
+    if (!style) return '';
+    let styleStr: string[] = [];
+    if (style.align) {
+      switch (style.align) {
+        case Align.LEFT:
+          // 默认左对齐，无需特别处理
+          break;
+        case Align.CENTER:
+          styleStr.push('text-align: center;');
+          break;
+        case Align.RIGHT:
+          styleStr.push('text-align: right;');
+          break;
+      }
+    }
+
+    return styleStr.join(' ');
   }
 
   // 转换 TextElement 为HTML
