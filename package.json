@@ -17,6 +17,7 @@
     "api:robomaster": "cd utils/robomaster && openapi-generator generate -i robomaster.openapi.json -g typescript-axios -o openapi"
   },
   "dependencies": {
+    "@douyinfe/semi-icons": "^2.86.0",
     "@douyinfe/semi-ui": "^2.86.0",
     "@summer-lights/ali-oss": "^6.23.2",
     "@summer-lights/larksuiteoapi-node-sdk": "^1.55.8",
