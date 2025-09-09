@@ -15,6 +15,6 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e:
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <App />
+    <App/>
   </React.StrictMode>,
 );
