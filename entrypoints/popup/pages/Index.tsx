@@ -1,5 +1,6 @@
 import { Button, Card, Layout, Space, Typography } from "@douyinfe/semi-ui";
 import { IconArrowRight, IconInfoCircle, IconSetting } from "@douyinfe/semi-icons";
+import { Link } from "react-router-dom";
 
 export function Index() {
   const { Title } = Typography;
@@ -47,11 +48,13 @@ export function Index() {
                   icon={<IconSetting/>}>
                   选项
                 </Button>
-                <Button
-                  iconPosition={'right'}
-                  icon={<IconInfoCircle/>}>
-                  关于
-                </Button>
+                <Link to={'/about'}>
+                  <Button
+                    iconPosition={'right'}
+                    icon={<IconInfoCircle/>}>
+                    关于
+                  </Button>
+                </Link>
               </Space>
             </Card>
           </Space>
