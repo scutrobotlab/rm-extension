@@ -1,8 +1,8 @@
 import { Button, Layout, Space } from "@douyinfe/semi-ui";
 import { useNavigate } from "react-router";
-import { useLocation } from "react-router-dom";
 import { IconArrowLeft } from "@douyinfe/semi-icons";
 import Title from "@douyinfe/semi-ui/lib/es/typography/title";
+import React from "react";
 
 interface Props {
   title: string;
