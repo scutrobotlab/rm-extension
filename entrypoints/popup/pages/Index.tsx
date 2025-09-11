@@ -1,10 +1,15 @@
 import { Button, Card, Layout, Space, Typography } from "@douyinfe/semi-ui";
 import { IconArrowRight, IconInfoCircle, IconSetting } from "@douyinfe/semi-icons";
 import { Link } from "react-router-dom";
+import { HeaderTitle } from "@/components/HeaderTitle.tsx";
 
 export function Index() {
   return (
     <>
+      <HeaderTitle
+        style={{ marginBottom: '2rem' }}
+        title='RM Extension'
+        showBack={false}/>
       <Space spacing='medium' vertical={true}>
         <Card
           style={{ width: '100%' }}

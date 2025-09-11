@@ -1,32 +1,12 @@
-import { Button, Layout, Space } from "@douyinfe/semi-ui";
-import Title from "@douyinfe/semi-ui/lib/es/typography/title";
-import { Outlet, useLocation } from "react-router-dom";
-import { IconArrowLeft } from "@douyinfe/semi-icons";
-import { useNavigate } from "react-router";
+import { Layout } from "@douyinfe/semi-ui";
+import { Outlet } from "react-router-dom";
 
 export function LayoutProvider() {
-  const { Header, Footer, Content } = Layout;
-  const navigate = useNavigate();
-  const location = useLocation();
-  const isIndex = location.pathname === '/' || location.pathname === '/popup.html';
+  const { Footer, Content } = Layout;
 
   return (
     <Layout>
-      <Header>
-        <Space spacing={12}>
-          {isIndex || (
-            <Button
-              icon={<IconArrowLeft/>}
-              onClick={() => {
-                navigate('/popup.html');
-              }}
-            />
-          )}
-          <Title>RM Extension</Title>
-        </Space>
-      </Header>
-
-      <Content style={{ textAlign: 'start', marginTop: '2rem' }}>
+      <Content style={{ textAlign: 'start' }}>
         <Outlet/>
       </Content>
 

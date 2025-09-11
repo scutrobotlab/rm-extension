@@ -1,9 +1,7 @@
-import Title from "@douyinfe/semi-ui/lib/es/typography/title";
+import { HeaderTitle } from "@/components/HeaderTitle.tsx";
 
 export function About() {
   return (
-    <Title>
-      About
-    </Title>
+    <HeaderTitle title='About'/>
   )
 }
