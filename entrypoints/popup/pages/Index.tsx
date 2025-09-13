@@ -17,11 +17,13 @@ export function Index() {
           <Space
             vertical={true}
             align={'start'}>
-            <Button
-              iconPosition={'right'}
-              icon={<IconArrowRight/>}>
-              飞书文档转 RM 论坛文章
-            </Button>
+            <Link to={'/lark2forum'}>
+              <Button
+                iconPosition={'right'}
+                icon={<IconArrowRight/>}>
+                飞书文档转 RM 论坛文章
+              </Button>
+            </Link>
             <Button
               iconPosition={'right'}
               icon={<IconArrowRight/>}>
