@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { LarkConvertState, LarkObject } from "@/utils/lark/convert_status.ts";
+import { getTitleFromLarkObject, LarkConvertState, LarkObject } from "@/utils/lark/convert_status.ts";
 import { useLarkStore } from "@/entrypoints/popup/store/lark_store.ts";
-import { Button, Input, Layout, Progress, Space, TextArea, Typography } from "@douyinfe/semi-ui";
+import { Button, Form, Layout, TextArea, Typography } from "@douyinfe/semi-ui";
 import { NewLarkClient } from "@/utils/lark/client.ts";
 import { AxiosError } from "axios";
 import { larkErrorMsg } from "@/utils/lark/errors.ts";
+import { IconLink } from "@douyinfe/semi-icons";
 
 const client = NewLarkClient();
 
@@ -172,6 +173,7 @@ export function Lark2ForumIdleDocument() {
     })()
   }, []);
 
+  const { Text } = Typography;
   return (
     <>
       <Layout style={{ marginTop: '1rem' }}>
@@ -196,6 +198,14 @@ export function Lark2ForumIdleDocument() {
 
           {/* 准备就绪 */}
           {idleState === IdleDocumentState.Ready && <div>
+              <Text link={{ href: larkUrl, target: '_blank' }}
+                    icon={<IconLink/>} underline>{getTitleFromLarkObject(larkObject!)}</Text>
+              <Form onSubmit={async (values) => {
+                const draft = values['draft'] as boolean;
+              }}>
+                  <Form.Switch field={'draft'} label='作为草稿导入' defaultValue={false}/>
+                  <Button style={{ marginTop: '1rem' }} htmlType={'submit'}>开始执行</Button>
+              </Form>
           </div>}
         </Layout.Content>
       </Layout>

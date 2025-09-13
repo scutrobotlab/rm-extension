@@ -21,3 +21,14 @@ export interface LarkObject {
     title: string; // wiki 空间标题
   },
 }
+
+export function getTitleFromLarkObject(larkObject: LarkObject): string | undefined {
+  if (larkObject.type === 'docx') {
+    return larkObject.docx?.title;
+  } else if (larkObject.type === 'wiki-page') {
+    return larkObject.wikiPage?.title;
+  } else if (larkObject.type === 'wiki-tree') {
+    return larkObject.wikiTree?.title;
+  }
+  return undefined;
+}
