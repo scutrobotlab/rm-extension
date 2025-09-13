@@ -1,23 +1,31 @@
 import { create } from "zustand/react";
-import {
-  LarkConvertState,
-  LarkConvertStatus
-} from "@/utils/lark/convert_status.ts";
+import { LarkConvertState } from "@/utils/lark/convert_status.ts";
 import { ForumObject } from "@/utils/robomaster/convert.ts";
 
 interface State {
-  status: LarkConvertStatus,
+  state: LarkConvertState,
+  message?: LarkConvertMessage,
   forumObject?: ForumObject,
 }
 
 interface Actions {
-  setStatus: (status: LarkConvertStatus) => void,
+  setState: (state: LarkConvertState) => void,
+  setMessage: (message?: LarkConvertMessage) => void,
   setForumObject: (object: ForumObject) => void,
 }
 
 export const useLarkStore = create<State & Actions>((set) => ({
-  status: { state: LarkConvertState.Idle },
+  state: LarkConvertState.Idle,
+  message: undefined,
   forumObject: undefined,
-  setStatus: (status) => set({ status }),
-  setForumObject: (object) => set({ forumObject: object }),
+  setState: (state: LarkConvertState) => set(() => ({ state })),
+  setMessage: (message?: LarkConvertMessage) => set(() => ({ message })),
+  setForumObject: (forumObject: ForumObject) => set(() => ({ forumObject })),
 }));
+
+interface LarkConvertMessage {
+  type: 'info' | 'warning' | 'danger' | 'success'; // 消息类型
+  description: string; // 消息描述
+  title?: string; // 可选的消息标题
+  progress?: number; // 可选的进度
+}

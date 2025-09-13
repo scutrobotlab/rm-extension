@@ -5,19 +5,17 @@ import Title from "@douyinfe/semi-ui/lib/es/typography/title";
 import { Layout } from "@douyinfe/semi-ui";
 
 export function Lark2ForumIdleIdleDocument() {
-  const setStatus = useLarkStore(state => state.setStatus);
+  const setState = useLarkStore(state => state.setState);
+  const setMessage = useLarkStore(state => state.setMessage);
   const setForumObject = useLarkStore(state => state.setForumObject);
   const [url, setUrl] = useState<string>('');
 
   const onError = (title: string, description: string) => {
-    setStatus({
-      state: LarkConvertState.Failed,
-      message: {
-        type: "danger",
-        title,
-        description,
-      }
-    })
+    setMessage({
+      type: 'danger',
+      title,
+      description,
+    });
   }
 
   const parseUrl = (url: string) => {
@@ -64,7 +62,7 @@ export function Lark2ForumIdleIdleDocument() {
 
   useEffect(() => {
     (async () => {
-      setStatus({ state: LarkConvertState.Idle });
+      setState(LarkConvertState.Idle);
       // 获取当前活动标签页的URL
       chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
         if (tabs && tabs.length > 0 && tabs[0].url) {
