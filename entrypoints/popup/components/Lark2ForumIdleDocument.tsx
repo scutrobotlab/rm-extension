@@ -1,14 +1,20 @@
 import { useEffect, useState } from "react";
-import { LarkConvertState } from "@/utils/lark/convert_status.ts";
+import { LarkConvertState, LarkObject } from "@/utils/lark/convert_status.ts";
 import { useLarkStore } from "@/entrypoints/popup/store/lark_store.ts";
-import Title from "@douyinfe/semi-ui/lib/es/typography/title";
-import { Layout } from "@douyinfe/semi-ui";
+import { Button, Input, Layout, Space, TextArea, Typography } from "@douyinfe/semi-ui";
+import { NewLarkClient } from "@/utils/lark/client.ts";
+import { AxiosError } from "axios";
+import { larkErrorMsg } from "@/utils/lark/errors.ts";
+
+const client = NewLarkClient();
 
 export function Lark2ForumIdleIdleDocument() {
   const setState = useLarkStore(state => state.setState);
   const setMessage = useLarkStore(state => state.setMessage);
+  const forumObject = useLarkStore(state => state.forumObject);
   const setForumObject = useLarkStore(state => state.setForumObject);
-  const [url, setUrl] = useState<string>('');
+  const [larkUrl, setLarkUrl] = useState('');
+  const [larkUrlError, setLarkUrlError] = useState<string | undefined>(undefined);
 
   const onError = (title: string, description: string) => {
     setMessage({
@@ -65,6 +71,59 @@ export function Lark2ForumIdleIdleDocument() {
     })
   };
 
+  const checkLarkUrl = (url: string) => {
+    setLarkUrlError(undefined);
+    if (!url) {
+      setLarkUrlError('请输入飞书文档链接');
+      return;
+    }
+    let urlObj: URL;
+    try {
+      urlObj = new URL(url);
+    } catch (e) {
+      setLarkUrlError('请输入有效的飞书文档链接');
+      return;
+    }
+    const pathname = urlObj.pathname;
+    let token: string | undefined = undefined;
+    if (pathname.startsWith('/docs/')) {
+      setLarkUrlError('不支持旧版文档链接');
+      return;
+    } else if (pathname.startsWith('/docx/')) {
+      // docx - /docx/{token}
+      token = pathname.split('/')[2];
+      if (!token) {
+        setLarkUrlError('无法解析文档ID，请检查URL是否正确。');
+        return;
+      }
+    } else if (pathname.startsWith('/wiki/')) {
+      // wiki - /wiki/{token}
+      token = pathname.split('/')[2];
+      if (!token) {
+        setLarkUrlError('无法解析Wiki ID，请检查URL是否正确。');
+        return;
+      }
+    } else {
+      setLarkUrlError('不支持的飞书文档链接，请检查URL是否正确。');
+      return;
+    }
+
+    (async () => {
+      try {
+        const resp = await client.docx.document.get({
+          path: {
+            document_id: token,
+          }
+        });
+      } catch (e) {
+        if (e instanceof AxiosError) {
+          setLarkUrlError(larkErrorMsg(e));
+          return;
+        }
+      }
+    })();
+  }
+
   useEffect(() => {
     (async () => {
       setState(LarkConvertState.Idle);
@@ -72,7 +131,6 @@ export function Lark2ForumIdleIdleDocument() {
       chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
         if (tabs && tabs.length > 0 && tabs[0].url) {
           const url = tabs[0].url;
-          setUrl(url);
           parseUrl(url);
         }
       });
@@ -82,12 +140,21 @@ export function Lark2ForumIdleIdleDocument() {
   return (
     <>
       <Layout style={{ marginTop: '1rem' }}>
-        <Layout.Header>
-          <Title heading={4}>当前页面URL</Title>
-        </Layout.Header>
         <Layout.Content>
-          <div>{url}</div>
-          <div>{JSON.stringify(useLarkStore().forumObject)}</div>
+          {/* 输入飞书文档链接 */}
+          {forumObject && <div>
+              <TextArea
+                  placeholder='请输入飞书文档链接'
+                  value={larkUrl}
+                  onChange={setLarkUrl}
+              ></TextArea>
+              <Button onClick={() => {
+                checkLarkUrl(larkUrl);
+              }} style={{ marginTop: '1rem' }}>下一步</Button>
+            {larkUrlError && <div style={{ marginTop: '0.5rem' }}>
+                <Typography.Text type={'danger'}>{larkUrlError}</Typography.Text>
+            </div>}
+          </div>}
         </Layout.Content>
       </Layout>
     </>
