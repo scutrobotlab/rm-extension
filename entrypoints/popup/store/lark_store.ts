@@ -5,12 +5,17 @@ import {
 } from "@/utils/lark/convert_status.ts";
 import { ForumObject } from "@/utils/robomaster/convert.ts";
 
-export const useLarkStore = create<{
+interface State {
   status: LarkConvertStatus,
   forumObject?: ForumObject,
+}
+
+interface Actions {
   setStatus: (status: LarkConvertStatus) => void,
   setForumObject: (object: ForumObject) => void,
-}>((set) => ({
+}
+
+export const useLarkStore = create<State & Actions>((set) => ({
   status: { state: LarkConvertState.Idle },
   forumObject: undefined,
   setStatus: (status) => set({ status }),
