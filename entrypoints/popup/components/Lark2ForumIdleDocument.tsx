@@ -1,20 +1,29 @@
 import { useEffect, useState } from "react";
 import { LarkConvertState, LarkObject } from "@/utils/lark/convert_status.ts";
 import { useLarkStore } from "@/entrypoints/popup/store/lark_store.ts";
-import { Button, Input, Layout, Space, TextArea, Typography } from "@douyinfe/semi-ui";
+import { Button, Input, Layout, Progress, Space, TextArea, Typography } from "@douyinfe/semi-ui";
 import { NewLarkClient } from "@/utils/lark/client.ts";
 import { AxiosError } from "axios";
 import { larkErrorMsg } from "@/utils/lark/errors.ts";
 
 const client = NewLarkClient();
 
+enum IdleDocumentState {
+  CheckForumUrl = 1, // 检查论坛URL
+  InputLarkUrl = 2, // 输入飞书文档URL
+  Ready = 3, // 准备就绪
+}
+
 export function Lark2ForumIdleDocument() {
   const setState = useLarkStore(state => state.setState);
   const setMessage = useLarkStore(state => state.setMessage);
   const forumObject = useLarkStore(state => state.forumObject);
   const setForumObject = useLarkStore(state => state.setForumObject);
+
+  const [idleState, setIdleState] = useState<IdleDocumentState>(IdleDocumentState.CheckForumUrl);
   const [larkUrl, setLarkUrl] = useState('');
   const [larkUrlError, setLarkUrlError] = useState<string | undefined>(undefined);
+  const [larkObject, setLarkObject] = useState<LarkObject | undefined>(undefined);
 
   const onError = (title: string, description: string) => {
     setMessage({
@@ -64,6 +73,7 @@ export function Lark2ForumIdleDocument() {
       return;
     }
 
+    setIdleState(IdleDocumentState.InputLarkUrl);
     setMessage({
       type: 'info',
       title: '请完善信息',
@@ -85,12 +95,14 @@ export function Lark2ForumIdleDocument() {
       return;
     }
     const pathname = urlObj.pathname;
+    let type: 'docx' | 'wiki-page' | undefined = undefined;
     let token: string | undefined = undefined;
     if (pathname.startsWith('/docs/')) {
       setLarkUrlError('不支持旧版文档链接');
       return;
     } else if (pathname.startsWith('/docx/')) {
       // docx - /docx/{token}
+      type = 'docx';
       token = pathname.split('/')[2];
       if (!token) {
         setLarkUrlError('无法解析文档ID，请检查URL是否正确。');
@@ -98,6 +110,7 @@ export function Lark2ForumIdleDocument() {
       }
     } else if (pathname.startsWith('/wiki/')) {
       // wiki - /wiki/{token}
+      type = 'wiki-page';
       token = pathname.split('/')[2];
       if (!token) {
         setLarkUrlError('无法解析Wiki ID，请检查URL是否正确。');
@@ -115,6 +128,28 @@ export function Lark2ForumIdleDocument() {
             document_id: token,
           }
         });
+        const title = resp.data?.document?.title
+        switch (type) {
+          case 'docx':
+            setLarkObject({
+              type: 'docx',
+              docx: { documentId: token!, title: title || '未命名文档', }
+            });
+            break;
+          case 'wiki-page':
+            setLarkObject({
+              type: 'wiki-page',
+              wikiPage: { token: token!, title: title || '未命名文档', }
+            });
+            break;
+        }
+
+        setIdleState(IdleDocumentState.Ready);
+        setMessage({
+          type: 'success',
+          title: '准备就绪',
+          description: '已成功解析飞书文档链接，点击下方按钮开始导入。',
+        })
       } catch (e) {
         if (e instanceof AxiosError) {
           setLarkUrlError(larkErrorMsg(e));
@@ -141,8 +176,11 @@ export function Lark2ForumIdleDocument() {
     <>
       <Layout style={{ marginTop: '1rem' }}>
         <Layout.Content>
+          {/* 检查论坛URL */}
+          {idleState === IdleDocumentState.CheckForumUrl && <div></div>}
+
           {/* 输入飞书文档链接 */}
-          {forumObject && <div>
+          {idleState === IdleDocumentState.InputLarkUrl && <div>
               <TextArea
                   placeholder='请输入飞书文档链接'
                   value={larkUrl}
@@ -154,6 +192,10 @@ export function Lark2ForumIdleDocument() {
             {larkUrlError && <div style={{ marginTop: '0.5rem' }}>
                 <Typography.Text type={'danger'}>{larkUrlError}</Typography.Text>
             </div>}
+          </div>}
+
+          {/* 准备就绪 */}
+          {idleState === IdleDocumentState.Ready && <div>
           </div>}
         </Layout.Content>
       </Layout>
