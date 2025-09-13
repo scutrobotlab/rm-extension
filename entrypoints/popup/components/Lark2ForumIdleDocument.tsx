@@ -22,15 +22,12 @@ export function Lark2ForumIdleIdleDocument() {
     const urlObj = new URL(url);
     const domain = urlObj.hostname;
     const pathname = urlObj.pathname;
-    console.log('Parsed URL:', { domain, pathname });
     if (domain !== 'bbs.robomaster.com') {
-      onError('无法导入', '请在 RoboMaster 论坛页面使用此功能。');
+      onError('不支持导入', '请先前往 RoboMaster 论坛网站，再重新尝试导入。');
       return;
     }
-    // article - /article/{postId}
-    // faq - /faq/{postId}
-    // wiki - /wiki/{wikiId}/{postId}
     if (pathname.startsWith('/article/')) {
+      // article - /article/{postId}
       const postId = pathname.split('/')[2];
       if (!postId) {
         onError('无法导入', '无法解析文章ID，请检查URL是否正确。');
@@ -38,6 +35,7 @@ export function Lark2ForumIdleIdleDocument() {
       }
       setForumObject({ type: 'document', draft: false, document: { postId } });
     } else if (pathname.startsWith('/faq/')) {
+      // faq - /faq/{postId}
       const postId = pathname.split('/')[2];
       if (!postId) {
         onError('无法导入', '无法解析FAQ ID，请检查URL是否正确。');
@@ -45,6 +43,7 @@ export function Lark2ForumIdleIdleDocument() {
       }
       setForumObject({ type: 'faq', draft: false, faq: { postId } });
     } else if (pathname.startsWith('/wiki/')) {
+      // wiki - /wiki/{wikiId}/{postId}
       const parts = pathname.split('/');
       const wikiId = parts[2];
       const postId = parts[3];
@@ -55,9 +54,15 @@ export function Lark2ForumIdleIdleDocument() {
       setForumObject({ type: 'wiki-page', draft: false, wikiPage: { wikiId, postId } });
     } else {
       // TODO: 正在编辑器草稿页面
-      onError('无法导入', '请在需要导入的文章、FAQ或Wiki页面打开此功能。');
+      onError('不支持导入', '请先前往你可以编辑的文章、FAQ或Wiki页面，再重新尝试导入。');
       return;
     }
+
+    setMessage({
+      type: 'info',
+      title: '请完善信息',
+      description: '请将需要导入的飞书文档链接填写到下方输入框。',
+    })
   };
 
   useEffect(() => {
