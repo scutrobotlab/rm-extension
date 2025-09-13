@@ -3,7 +3,7 @@ import { LarkConvertState } from "@/utils/lark/convert_status.ts";
 import { Banner, Progress } from "@douyinfe/semi-ui";
 import { useLarkStore } from "@/entrypoints/popup/store/lark_store.ts";
 import { useLocation } from "react-router-dom";
-import { Lark2ForumIdleIdleDocument } from "@/entrypoints/popup/components/Lark2ForumIdleDocument.tsx";
+import { Lark2ForumIdleDocument } from "@/entrypoints/popup/components/Lark2ForumIdleDocument.tsx";
 
 export function Lark2Forum() {
   const state = useLarkStore(state => state.state);
@@ -45,7 +45,7 @@ export function Lark2Forum() {
           }
       />}
       {state === LarkConvertState.Idle && (
-        type === 'document' && <Lark2ForumIdleIdleDocument/>
+        type === 'document' && <Lark2ForumIdleDocument/>
       )}
       {state === LarkConvertState.Converting && <div></div>}
       {state === LarkConvertState.Success && <div></div>}

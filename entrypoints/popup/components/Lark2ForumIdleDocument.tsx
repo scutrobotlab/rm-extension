@@ -8,7 +8,7 @@ import { larkErrorMsg } from "@/utils/lark/errors.ts";
 
 const client = NewLarkClient();
 
-export function Lark2ForumIdleIdleDocument() {
+export function Lark2ForumIdleDocument() {
   const setState = useLarkStore(state => state.setState);
   const setMessage = useLarkStore(state => state.setMessage);
   const forumObject = useLarkStore(state => state.forumObject);
