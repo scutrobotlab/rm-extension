@@ -1,13 +1,17 @@
-import { useEffect, useState } from "react";
-import { getLarkConvertStatus, LarkConvertState, LarkConvertStatus } from "@/utils/lark/convert_status.ts";
+import { useEffect } from "react";
+import { getLarkConvertStatus, LarkConvertState } from "@/utils/lark/convert_status.ts";
 import { Banner, Progress } from "@douyinfe/semi-ui";
+import { useLarkStore } from "@/entrypoints/popup/store/lark_store.ts";
 
 export function Lark2Forum() {
-  const [status, setStatus] = useState<LarkConvertStatus>({ state: LarkConvertState.Idle });
+  const status = useLarkStore(state => state.status);
+  const setStatus = useLarkStore(state => state.setStatus);
+
+  // 组件加载时获取状态
   useEffect(() => {
     (async () => {
-      const status = await getLarkConvertStatus();
-      setStatus(status);
+      // 获取当前状态
+      setStatus(await getLarkConvertStatus());
     })()
   }, []);
 

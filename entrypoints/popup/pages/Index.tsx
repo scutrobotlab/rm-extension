@@ -17,7 +17,7 @@ export function Index() {
           <Space
             vertical={true}
             align={'start'}>
-            <Link to={'/lark2forum'}>
+            <Link to={'/lark2forum?type=document'}>
               <Button
                 iconPosition={'right'}
                 icon={<IconArrowRight/>}>
