@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
-import { clearLarkConvertStatus, LarkConvertState } from "@/utils/lark/convert_status.ts";
+import { LarkConvertState } from "@/utils/lark/convert_status.ts";
 import { useLarkStore } from "@/entrypoints/popup/store/lark_store.ts";
+import Title from "@douyinfe/semi-ui/lib/es/typography/title";
+import { Layout } from "@douyinfe/semi-ui";
 
 export function Lark2ForumIdleIdleDocument() {
   const setStatus = useLarkStore(state => state.setStatus);
+  const setForumObject = useLarkStore(state => state.setForumObject);
   const [url, setUrl] = useState<string>('');
 
   const onError = (title: string, description: string) => {
@@ -35,12 +38,14 @@ export function Lark2ForumIdleIdleDocument() {
         onError('无法导入', '无法解析文章ID，请检查URL是否正确。');
         return;
       }
+      setForumObject({ type: 'document', draft: false, document: { postId } });
     } else if (pathname.startsWith('/faq/')) {
       const postId = pathname.split('/')[2];
       if (!postId) {
         onError('无法导入', '无法解析FAQ ID，请检查URL是否正确。');
         return;
       }
+      setForumObject({ type: 'faq', draft: false, faq: { postId } });
     } else if (pathname.startsWith('/wiki/')) {
       const parts = pathname.split('/');
       const wikiId = parts[2];
@@ -49,6 +54,7 @@ export function Lark2ForumIdleIdleDocument() {
         onError('无法导入', '无法解析Wiki ID或文章ID，请检查URL是否正确。');
         return;
       }
+      setForumObject({ type: 'wiki-page', draft: false, wikiPage: { wikiId, postId } });
     } else {
       // TODO: 正在编辑器草稿页面
       onError('无法导入', '请在需要导入的文章、FAQ或Wiki页面打开此功能。');
@@ -72,8 +78,15 @@ export function Lark2ForumIdleIdleDocument() {
 
   return (
     <>
-      <h2>当前页面URL</h2>
-      <p>{url}</p>
+      <Layout style={{ marginTop: '1rem' }}>
+        <Layout.Header>
+          <Title heading={4}>当前页面URL</Title>
+        </Layout.Header>
+        <Layout.Content>
+          <div>{url}</div>
+          <div>{JSON.stringify(useLarkStore().forumObject)}</div>
+        </Layout.Content>
+      </Layout>
     </>
   );
 }
