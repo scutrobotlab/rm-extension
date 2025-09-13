@@ -18,6 +18,21 @@ export interface LarkConvertStatus {
   }
 }
 
+export interface LarkObject {
+  type: 'docx' | 'wiki-page' | 'wiki-tree'; // 对象类型
+  docx?: {
+    token: string; // docx 文件的 token
+  },
+  wikiPage?: {
+    spaceId: string; // wiki 空间 ID
+    token: string; // wiki 页面 token
+  },
+  wikiTree?: {
+    spaceId: string; // wiki 空间 ID
+    rootToken: string; // wiki 树根节点 token
+  },
+}
+
 export async function setLarkConvertStatus(status: LarkConvertStatus) {
   await storage.setItem('session:lark_convert_status', status);
 }
