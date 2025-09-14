@@ -4,10 +4,14 @@ import { Banner, Progress } from "@douyinfe/semi-ui";
 import { useLarkStore } from "@/entrypoints/popup/store/lark_store.ts";
 import { useLocation } from "react-router-dom";
 import { Lark2ForumIdleDocument } from "@/entrypoints/popup/components/Lark2ForumIdleDocument.tsx";
+import { onMessage } from "webext-bridge/popup";
+import { LarkConvertStateChangeRequest, LarkConvertStateChangeResponse, MessageId } from "@/entrypoints/message.ts";
 
 export function Lark2Forum() {
   const state = useLarkStore(state => state.state);
+  const setState = useLarkStore(state => state.setState);
   const message = useLarkStore(state => state.message);
+  const setMessage = useLarkStore(state => state.setMessage);
 
   const location = useLocation();
   const params = new URLSearchParams(location.search);
@@ -21,6 +25,17 @@ export function Lark2Forum() {
       // setStatus(status);
     })()
   }, []);
+
+  onMessage(MessageId.LarkConvertStateChange, (req) => {
+    const { state, message } = req.data as LarkConvertStateChangeRequest;
+    setState(state);
+    setMessage(message);
+    return {
+      success: true,
+      message: '',
+      data: {}
+    }
+  })
 
   return (
     <>

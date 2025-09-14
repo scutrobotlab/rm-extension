@@ -6,6 +6,12 @@ import { NewLarkClient } from "@/utils/lark/client.ts";
 import { AxiosError } from "axios";
 import { larkErrorMsg } from "@/utils/lark/errors.ts";
 import { IconLink } from "@douyinfe/semi-icons";
+import { sendMessage } from "webext-bridge/popup";
+import {
+  ConvertLarkToForumRequest,
+  ConvertLarkToForumResponse, MessageId,
+  MessageResponse
+} from "@/entrypoints/message.ts";
 
 const client = NewLarkClient();
 
@@ -202,6 +208,15 @@ export function Lark2ForumIdleDocument() {
                     icon={<IconLink/>} underline>{getTitleFromLarkObject(larkObject!)}</Text>
               <Form onSubmit={async (values) => {
                 const draft = values['draft'] as boolean;
+                const resp = await sendMessage<ConvertLarkToForumResponse>(MessageId.ConvertLarkToForum, {
+                  draft: draft,
+                  larkObject: { ...larkObject! },
+                  forumObject: { ...forumObject! },
+                }, 'background')
+                if (!resp.success) {
+                  onError('导入失败', resp.message || '未知错误');
+                  return;
+                }
               }}>
                   <Form.Switch field={'draft'} label='作为草稿导入' defaultValue={false}/>
                   <Button style={{ marginTop: '1rem' }} htmlType={'submit'}>开始执行</Button>

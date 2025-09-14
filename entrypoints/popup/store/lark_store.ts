@@ -23,7 +23,7 @@ export const useLarkStore = create<State & Actions>((set) => ({
   setForumObject: (forumObject: ForumObject) => set(() => ({ forumObject })),
 }));
 
-interface LarkConvertMessage {
+export interface LarkConvertMessage {
   type: 'info' | 'warning' | 'danger' | 'success'; // 消息类型
   description: string; // 消息描述
   title?: string; // 可选的消息标题
