@@ -31,6 +31,7 @@ export function Lark2ForumIdleDocument() {
   const [larkUrl, setLarkUrl] = useState('');
   const [larkUrlError, setLarkUrlError] = useState<string | undefined>(undefined);
   const [larkObject, setLarkObject] = useState<LarkObject | undefined>(undefined);
+  const [loading, setLoading] = useState(false);
 
   const onError = (title: string, description: string) => {
     setMessage({
@@ -80,10 +81,11 @@ export function Lark2ForumIdleDocument() {
       return;
     }
 
+    setLoading(false);
     setIdleState(IdleDocumentState.InputLarkUrl);
     setMessage({
       type: 'info',
-      title: '请完善信息',
+      title: '完善信息',
       description: '请将需要导入的飞书文档链接填写到下方输入框。',
     })
   };
@@ -151,6 +153,7 @@ export function Lark2ForumIdleDocument() {
             break;
         }
 
+        setLoading(false);
         setIdleState(IdleDocumentState.Ready);
         setMessage({
           type: 'success',
@@ -195,8 +198,9 @@ export function Lark2ForumIdleDocument() {
                   onChange={setLarkUrl}
               ></TextArea>
               <Button onClick={() => {
+                setLoading(true);
                 checkLarkUrl(larkUrl);
-              }} style={{ marginTop: '1rem' }}>下一步</Button>
+              }} loading={loading} style={{ marginTop: '1rem' }}>下一步</Button>
             {larkUrlError && <div style={{ marginTop: '0.5rem' }}>
                 <Typography.Text type={'danger'}>{larkUrlError}</Typography.Text>
             </div>}
