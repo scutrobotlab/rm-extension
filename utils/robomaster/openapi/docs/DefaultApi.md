@@ -60,7 +60,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **developersServerRestPostsInfoIdPost**
-> object developersServerRestPostsInfoIdPost()
+> DevelopersServerRestPostsInfoIdPost200Response developersServerRestPostsInfoIdPost()
 
 
 
@@ -94,7 +94,7 @@ const { status, data } = await apiInstance.developersServerRestPostsInfoIdPost(
 
 ### Return type
 
-**object**
+**DevelopersServerRestPostsInfoIdPost200Response**
 
 ### Authorization
 

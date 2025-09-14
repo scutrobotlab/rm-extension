@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.1",
   "info": {
-    "title": "RM Extension",
+    "title": "默认模块",
     "description": "",
     "version": "1.0.0"
   },
@@ -218,7 +218,261 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "properties": {}
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "category": {
+                          "type": "string"
+                        },
+                        "state": {
+                          "type": "string"
+                        },
+                        "stateDesc": {
+                          "type": "string"
+                        },
+                        "auditRejectReason": {
+                          "type": "string"
+                        },
+                        "official": {
+                          "type": "boolean"
+                        },
+                        "top": {
+                          "type": "boolean"
+                        },
+                        "marrow": {
+                          "type": "boolean"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "contentType": {
+                          "type": "string"
+                        },
+                        "htmlContent": {
+                          "type": "string"
+                        },
+                        "markdownContent": {
+                          "type": "string"
+                        },
+                        "headImg": {
+                          "type": "string"
+                        },
+                        "authorId": {
+                          "type": "integer"
+                        },
+                        "authorNickname": {
+                          "type": "string"
+                        },
+                        "authorAvatar": {
+                          "type": "string"
+                        },
+                        "createAt": {
+                          "type": "string"
+                        },
+                        "updateAt": {
+                          "type": "string"
+                        },
+                        "views": {
+                          "type": "integer"
+                        },
+                        "approvals": {
+                          "type": "integer"
+                        },
+                        "comments": {
+                          "type": "integer"
+                        },
+                        "originalAuthor": {
+                          "type": "string"
+                        },
+                        "originalTitle": {
+                          "type": "string"
+                        },
+                        "originalUrl": {
+                          "type": "string"
+                        },
+                        "directory": {
+                          "type": "string"
+                        },
+                        "difficultyScore": {
+                          "type": "integer"
+                        },
+                        "tags": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "solutionId": {
+                          "type": "string"
+                        },
+                        "solution": {
+                          "type": "object",
+                          "properties": {}
+                        },
+                        "belongWikis": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "dynamicCategory": {
+                          "type": "object",
+                          "properties": {}
+                        },
+                        "draft": {
+                          "type": "object",
+                          "properties": {}
+                        },
+                        "jobCategoryId": {
+                          "type": "object",
+                          "properties": {}
+                        },
+                        "canComment": {
+                          "type": "integer"
+                        },
+                        "timesCited": {
+                          "type": "integer"
+                        },
+                        "timesCiting": {
+                          "type": "integer"
+                        },
+                        "history": {
+                          "type": "boolean"
+                        },
+                        "contactText": {
+                          "type": "string"
+                        },
+                        "contactPic": {
+                          "type": "string"
+                        },
+                        "attachments": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "fileItems": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "references": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "belongTeamContent": {
+                          "type": "boolean"
+                        },
+                        "teamInfo": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "nameZh": {
+                              "type": "string"
+                            },
+                            "nameEn": {
+                              "type": "string"
+                            },
+                            "collegeId": {
+                              "type": "string"
+                            },
+                            "collegeName": {
+                              "type": "string"
+                            },
+                            "teamType": {
+                              "type": "integer"
+                            },
+                            "avatar": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "nameZh",
+                            "nameEn",
+                            "collegeId",
+                            "collegeName",
+                            "teamType",
+                            "avatar"
+                          ]
+                        },
+                        "isWikiLiteratureNode": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "category",
+                        "state",
+                        "stateDesc",
+                        "auditRejectReason",
+                        "official",
+                        "top",
+                        "marrow",
+                        "title",
+                        "contentType",
+                        "htmlContent",
+                        "markdownContent",
+                        "headImg",
+                        "authorId",
+                        "authorNickname",
+                        "authorAvatar",
+                        "createAt",
+                        "updateAt",
+                        "views",
+                        "approvals",
+                        "comments",
+                        "originalAuthor",
+                        "originalTitle",
+                        "originalUrl",
+                        "directory",
+                        "difficultyScore",
+                        "tags",
+                        "solutionId",
+                        "solution",
+                        "belongWikis",
+                        "dynamicCategory",
+                        "draft",
+                        "jobCategoryId",
+                        "canComment",
+                        "timesCited",
+                        "timesCiting",
+                        "history",
+                        "contactText",
+                        "contactPic",
+                        "attachments",
+                        "fileItems",
+                        "references",
+                        "belongTeamContent",
+                        "teamInfo",
+                        "isWikiLiteratureNode"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "success",
+                    "data"
+                  ]
                 }
               }
             },

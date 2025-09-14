@@ -7,6 +7,9 @@ configuration.ts
 docs/DefaultApi.md
 docs/DevelopersServerRestFileOssStsPost200Response.md
 docs/DevelopersServerRestFileOssStsPost200ResponseData.md
+docs/DevelopersServerRestPostsInfoIdPost200Response.md
+docs/DevelopersServerRestPostsInfoIdPost200ResponseData.md
+docs/DevelopersServerRestPostsInfoIdPost200ResponseDataTeamInfo.md
 docs/DevelopersServerRestWikiNodeNewPost200Response.md
 docs/DevelopersServerRestWikiNodeNewPostRequest.md
 git_push.sh
