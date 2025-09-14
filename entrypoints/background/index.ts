@@ -106,7 +106,8 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
     await sendMessage<LarkConvertStateChangeResponse>(MessageId.LarkConvertStateChange, {
       state: LarkConvertState.Failed,
       message: {
-        type: 'danger', title: '转换失败', description: `转换飞书文档为论坛文章失败，错误信息: ${e}`,
+        // @ts-ignore
+        type: 'danger', title: '转换失败', description: `转换飞书文档为论坛文章失败，错误信息: ${e.message}`,
       },
     }, 'popup')
   }
@@ -162,5 +163,7 @@ async function convertLarkToForumTask(client: lark.Client, task: ConvertLarkToFo
     prevId: wikiNode?.prevId || '',
     references: postData.references,
   });
-  console.log('response', response);
+  if (!response.data.success) {
+    throw new Error(`转换失败[${response.data.code}]: ${response.data.message}`);
+  }
 }
