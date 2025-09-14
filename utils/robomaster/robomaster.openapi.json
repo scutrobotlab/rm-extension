@@ -571,10 +571,1029 @@
         },
         "security": []
       }
+    },
+    "/developers-server/rest/wiki/info/{id}": {
+      "post": {
+        "summary": "获取 Wiki 信息",
+        "deprecated": false,
+        "description": "",
+        "tags": [],
+        "parameters": [
+          {
+            "name": "_meta_key",
+            "in": "cookie",
+            "description": "",
+            "example": "CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us",
+            "schema": {
+              "type": "string",
+              "default": "CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "categoryId": {
+                          "type": "integer"
+                        },
+                        "ownerId": {
+                          "type": "integer"
+                        },
+                        "ownerName": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "summary": {
+                          "type": "string"
+                        },
+                        "desc": {
+                          "type": "string"
+                        },
+                        "descPostsId": {
+                          "type": "integer"
+                        },
+                        "descPostCanComment": {
+                          "type": "integer"
+                        },
+                        "disableCopy": {
+                          "type": "boolean"
+                        },
+                        "headImg": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "wikiType": {
+                          "type": "integer"
+                        },
+                        "typeDesc": {
+                          "type": "string"
+                        },
+                        "role": {
+                          "type": "string"
+                        },
+                        "treeRoot": {
+                          "$ref": "#/components/schemas/WikiTreeNode"
+                        },
+                        "createAt": {
+                          "type": "string"
+                        },
+                        "belongTeamContent": {
+                          "type": "boolean"
+                        },
+                        "literaturePostsId": {
+                          "type": "integer"
+                        },
+                        "teamInfo": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "nameZh": {
+                              "type": "string"
+                            },
+                            "nameEn": {
+                              "type": "string"
+                            },
+                            "collegeId": {
+                              "type": "string"
+                            },
+                            "collegeName": {
+                              "type": "string"
+                            },
+                            "teamType": {
+                              "type": "integer"
+                            },
+                            "avatar": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "nameZh",
+                            "nameEn",
+                            "collegeId",
+                            "collegeName",
+                            "teamType",
+                            "avatar"
+                          ]
+                        },
+                        "contributeRecords": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "rowId": {
+                                "type": "integer"
+                              },
+                              "contributeTargetName": {
+                                "type": "string"
+                              },
+                              "contributors": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "integer"
+                                    },
+                                    "index": {
+                                      "type": "integer"
+                                    },
+                                    "contributorId": {
+                                      "type": "string"
+                                    },
+                                    "contributorName": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "index",
+                                    "contributorId",
+                                    "contributorName"
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "rowId",
+                              "contributeTargetName",
+                              "contributors"
+                            ]
+                          }
+                        },
+                        "openSourceProtocolId": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "openSourceProtocolContent": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "categoryId",
+                        "ownerId",
+                        "ownerName",
+                        "name",
+                        "summary",
+                        "desc",
+                        "descPostsId",
+                        "descPostCanComment",
+                        "disableCopy",
+                        "headImg",
+                        "type",
+                        "wikiType",
+                        "typeDesc",
+                        "role",
+                        "treeRoot",
+                        "createAt",
+                        "belongTeamContent",
+                        "literaturePostsId",
+                        "teamInfo",
+                        "contributeRecords",
+                        "openSourceProtocolId",
+                        "openSourceProtocolContent"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "success",
+                    "data"
+                  ]
+                },
+                "example": {
+                  "code": 0,
+                  "message": "success",
+                  "success": true,
+                  "data": {
+                    "id": 18397041,
+                    "categoryId": 2198,
+                    "ownerId": 80509,
+                    "ownerName": "Jerry-",
+                    "name": "测试专栏",
+                    "summary": "测试专用\n",
+                    "desc": "<p><br></p>",
+                    "descPostsId": 760630,
+                    "descPostCanComment": 0,
+                    "disableCopy": false,
+                    "headImg": "https://rm-static.djicdn.com/documents/68659/9eb66bab6cafb1723811240976291454.png",
+                    "type": "ENCRYPTION",
+                    "wikiType": 2,
+                    "typeDesc": "协作",
+                    "role": "MANAGER",
+                    "treeRoot": {
+                      "key": 18397041,
+                      "parentId": null,
+                      "title": "测试专栏",
+                      "postsId": 760630,
+                      "postsCategory": "WIKI",
+                      "children": [
+                        {
+                          "key": 18397106,
+                          "parentId": 18397041,
+                          "title": "1. 团队建设分析",
+                          "postsId": 760693,
+                          "postsCategory": "WIKI",
+                          "children": [
+                            {
+                              "key": 18397105,
+                              "parentId": 18397106,
+                              "title": "1.1 本赛季成绩目标",
+                              "postsId": 760692,
+                              "postsCategory": "WIKI",
+                              "children": [
+                                {
+                                  "key": 18397104,
+                                  "parentId": 18397105,
+                                  "title": "1.1.1 本赛季成绩与目标的对比",
+                                  "postsId": 760691,
+                                  "postsCategory": "WIKI",
+                                  "children": [],
+                                  "isDraft": false
+                                },
+                                {
+                                  "key": 18397103,
+                                  "parentId": 18397105,
+                                  "title": "1.1.2 成绩与目标异同原因分析",
+                                  "postsId": 760690,
+                                  "postsCategory": "WIKI",
+                                  "children": [],
+                                  "isDraft": false
+                                },
+                                {
+                                  "key": 18397102,
+                                  "parentId": 18397105,
+                                  "title": "1.1.3 经验总结",
+                                  "postsId": 760689,
+                                  "postsCategory": "WIKI",
+                                  "children": [],
+                                  "isDraft": false
+                                }
+                              ],
+                              "isDraft": false
+                            },
+                            {
+                              "key": 18397101,
+                              "parentId": 18397106,
+                              "title": "1.2 本赛季技术突破目标",
+                              "postsId": 760688,
+                              "postsCategory": "WIKI",
+                              "children": [
+                                {
+                                  "key": 18397100,
+                                  "parentId": 18397101,
+                                  "title": "1.2.1 本赛季实际研发技术点与目标的对比",
+                                  "postsId": 760687,
+                                  "postsCategory": "WIKI",
+                                  "children": [],
+                                  "isDraft": false
+                                },
+                                {
+                                  "key": 18397099,
+                                  "parentId": 18397101,
+                                  "title": "1.2.2 实际研发技术点与目标差异原因分析",
+                                  "postsId": 760686,
+                                  "postsCategory": "WIKI",
+                                  "children": [],
+                                  "isDraft": false
+                                },
+                                {
+                                  "key": 18397098,
+                                  "parentId": 18397101,
+                                  "title": "1.2.3 经验总结",
+                                  "postsId": 760685,
+                                  "postsCategory": "WIKI",
+                                  "children": [],
+                                  "isDraft": false
+                                }
+                              ],
+                              "isDraft": false
+                            },
+                            {
+                              "key": 18397097,
+                              "parentId": 18397106,
+                              "title": "1.3 本赛季团队建设目标",
+                              "postsId": 760684,
+                              "postsCategory": "WIKI",
+                              "children": [
+                                {
+                                  "key": 18397096,
+                                  "parentId": 18397097,
+                                  "title": "1.3.1 本赛季团队建设流程实现情况与目标的对比",
+                                  "postsId": 760683,
+                                  "postsCategory": "WIKI",
+                                  "children": [],
+                                  "isDraft": false
+                                },
+                                {
+                                  "key": 18397095,
+                                  "parentId": 18397097,
+                                  "title": "1.3.2 团队建设流程实现与目标差异原因分析",
+                                  "postsId": 760682,
+                                  "postsCategory": "WIKI",
+                                  "children": [],
+                                  "isDraft": false
+                                },
+                                {
+                                  "key": 18397094,
+                                  "parentId": 18397097,
+                                  "title": "1.3.3 经验总结",
+                                  "postsId": 760681,
+                                  "postsCategory": "WIKI",
+                                  "children": [],
+                                  "isDraft": false
+                                }
+                              ],
+                              "isDraft": false
+                            }
+                          ],
+                          "isDraft": false
+                        },
+                        {
+                          "key": 18397093,
+                          "parentId": 18397041,
+                          "title": "2.复盘分析",
+                          "postsId": 760680,
+                          "postsCategory": "WIKI",
+                          "children": [
+                            {
+                              "key": 18397092,
+                              "parentId": 18397093,
+                              "title": "2.1问题跟踪记录",
+                              "postsId": 760679,
+                              "postsCategory": "WIKI",
+                              "children": [],
+                              "isDraft": false
+                            },
+                            {
+                              "key": 18463486,
+                              "parentId": 18397093,
+                              "title": "无标题3",
+                              "postsId": 760932,
+                              "postsCategory": "WIKI",
+                              "children": [],
+                              "isDraft": null
+                            },
+                            {
+                              "key": 18397091,
+                              "parentId": 18397093,
+                              "title": "2.2完整形态-赛期结束过程中的问题挑战",
+                              "postsId": 760678,
+                              "postsCategory": "WIKI",
+                              "children": [],
+                              "isDraft": false
+                            },
+                            {
+                              "key": 18397090,
+                              "parentId": 18397093,
+                              "title": "2.3根因分析",
+                              "postsId": 760677,
+                              "postsCategory": "WIKI",
+                              "children": [
+                                {
+                                  "key": 18397089,
+                                  "parentId": 18397090,
+                                  "title": "2.3.1（示例）“XX-X”问题分析（5-why分析法）",
+                                  "postsId": 760676,
+                                  "postsCategory": "WIKI",
+                                  "children": [],
+                                  "isDraft": false
+                                }
+                              ],
+                              "isDraft": false
+                            }
+                          ],
+                          "isDraft": false
+                        },
+                        {
+                          "key": 18397088,
+                          "parentId": 18397041,
+                          "title": "3.项目分析",
+                          "postsId": 760675,
+                          "postsCategory": "WIKI",
+                          "children": [
+                            {
+                              "key": 18397087,
+                              "parentId": 18397088,
+                              "title": "3.1 规则解读",
+                              "postsId": 760674,
+                              "postsCategory": "WIKI",
+                              "children": [],
+                              "isDraft": false
+                            },
+                            {
+                              "key": 18397086,
+                              "parentId": 18397088,
+                              "title": "3.2 步兵机器人",
+                              "postsId": 760673,
+                              "postsCategory": "WIKI",
+                              "children": [
+                                {
+                                  "key": 18397085,
+                                  "parentId": 18397086,
+                                  "title": "3.2.1 赛季初目标功能需求与实际实现功能的对比",
+                                  "postsId": 760672,
+                                  "postsCategory": "WIKI",
+                                  "children": [],
+                                  "isDraft": false
+                                },
+                                {
+                                  "key": 18397084,
+                                  "parentId": 18397086,
+                                  "title": "3.2.2 已规划未实现功能及原因",
+                                  "postsId": 760671,
+                                  "postsCategory": "WIKI",
+                                  "children": [],
+                                  "isDraft": false
+                                },
+                                {
+                                  "key": 18397083,
+                                  "parentId": 18397086,
+                                  "title": "3.2.3 有比赛需求未规划功能及原因",
+                                  "postsId": 760670,
+                                  "postsCategory": "WIKI",
+                                  "children": [],
+                                  "isDraft": false
+                                },
+                                {
+                                  "key": 18397081,
+                                  "parentId": 18397086,
+                                  "title": "3.2.4 已规划功能且成功实现及原因",
+                                  "postsId": 760668,
+                                  "postsCategory": "WIKI",
+                                  "children": [],
+                                  "isDraft": false
+                                },
+                                {
+                                  "key": 18397082,
+                                  "parentId": 18397086,
+                                  "title": "3.2.5 针对比赛需求已实现功能及原因",
+                                  "postsId": 760669,
+                                  "postsCategory": "WIKI",
+                                  "children": [],
+                                  "isDraft": false
+                                },
+                                {
+                                  "key": 18397080,
+                                  "parentId": 18397086,
+                                  "title": "3.2.6 已成功实现功能原因与未成功实现功能原因对比分析",
+                                  "postsId": 760667,
+                                  "postsCategory": "WIKI",
+                                  "children": [],
+                                  "isDraft": false
+                                },
+                                {
+                                  "key": 18397079,
+                                  "parentId": 18397086,
+                                  "title": "3.2.7 赛季初研发投入人力规划与实际人力投入对比与分析",
+                                  "postsId": 760666,
+                                  "postsCategory": "WIKI",
+                                  "children": [],
+                                  "isDraft": false
+                                },
+                                {
+                                  "key": 18397078,
+                                  "parentId": 18397086,
+                                  "title": "3.2.8 经验总结",
+                                  "postsId": 760665,
+                                  "postsCategory": "WIKI",
+                                  "children": [],
+                                  "isDraft": false
+                                }
+                              ],
+                              "isDraft": false
+                            },
+                            {
+                              "key": 18397077,
+                              "parentId": 18397088,
+                              "title": "3.3 哨兵机器人",
+                              "postsId": 760664,
+                              "postsCategory": "WIKI",
+                              "children": [],
+                              "isDraft": false
+                            },
+                            {
+                              "key": 18397076,
+                              "parentId": 18397088,
+                              "title": "3.4 工程机器人",
+                              "postsId": 760663,
+                              "postsCategory": "WIKI",
+                              "children": [],
+                              "isDraft": false
+                            },
+                            {
+                              "key": 18397075,
+                              "parentId": 18397088,
+                              "title": "3.5 英雄机器人",
+                              "postsId": 760662,
+                              "postsCategory": "WIKI",
+                              "children": [],
+                              "isDraft": false
+                            },
+                            {
+                              "key": 18397074,
+                              "parentId": 18397088,
+                              "title": "3.6 空中机器人",
+                              "postsId": 760661,
+                              "postsCategory": "WIKI",
+                              "children": [],
+                              "isDraft": false
+                            },
+                            {
+                              "key": 18397073,
+                              "parentId": 18397088,
+                              "title": "3.7 飞镖系统",
+                              "postsId": 760660,
+                              "postsCategory": "WIKI",
+                              "children": [],
+                              "isDraft": false
+                            },
+                            {
+                              "key": 18397072,
+                              "parentId": 18397088,
+                              "title": "3.8 雷达",
+                              "postsId": 760659,
+                              "postsCategory": "WIKI",
+                              "children": [],
+                              "isDraft": false
+                            }
+                          ],
+                          "isDraft": false
+                        },
+                        {
+                          "key": 18397071,
+                          "parentId": 18397041,
+                          "title": "4.战队传承分析",
+                          "postsId": 760658,
+                          "postsCategory": "WIKI",
+                          "children": [
+                            {
+                              "key": 18397070,
+                              "parentId": 18397071,
+                              "title": "4.1人员传承",
+                              "postsId": 760657,
+                              "postsCategory": "WIKI",
+                              "children": [],
+                              "isDraft": false
+                            },
+                            {
+                              "key": 18397069,
+                              "parentId": 18397071,
+                              "title": "4.2技术传承",
+                              "postsId": 760656,
+                              "postsCategory": "WIKI",
+                              "children": [],
+                              "isDraft": false
+                            },
+                            {
+                              "key": 18397068,
+                              "parentId": 18397071,
+                              "title": "4.3流程机制",
+                              "postsId": 760655,
+                              "postsCategory": "WIKI",
+                              "children": [
+                                {
+                                  "key": 18397067,
+                                  "parentId": 18397068,
+                                  "title": "4.3.1 (示例) 新人培养",
+                                  "postsId": 760654,
+                                  "postsCategory": "WIKI",
+                                  "children": [],
+                                  "isDraft": false
+                                },
+                                {
+                                  "key": 18397066,
+                                  "parentId": 18397068,
+                                  "title": "4.3.2（示例）项目管理",
+                                  "postsId": 760653,
+                                  "postsCategory": "WIKI",
+                                  "children": [],
+                                  "isDraft": false
+                                },
+                                {
+                                  "key": 18397064,
+                                  "parentId": 18397068,
+                                  "title": "4.3.3（示例）质量管理",
+                                  "postsId": 760651,
+                                  "postsCategory": "WIKI",
+                                  "children": [],
+                                  "isDraft": false
+                                }
+                              ],
+                              "isDraft": false
+                            }
+                          ],
+                          "isDraft": false
+                        },
+                        {
+                          "key": 18397062,
+                          "parentId": 18397041,
+                          "title": "5.文化建设分析",
+                          "postsId": 760649,
+                          "postsCategory": "WIKI",
+                          "children": [
+                            {
+                              "key": 18397061,
+                              "parentId": 18397062,
+                              "title": "5.1文化传播调研分析",
+                              "postsId": 760648,
+                              "postsCategory": "WIKI",
+                              "children": [],
+                              "isDraft": false
+                            },
+                            {
+                              "key": 18397060,
+                              "parentId": 18397062,
+                              "title": "5.2团队文化建设的具体内容",
+                              "postsId": 760647,
+                              "postsCategory": "WIKI",
+                              "children": [],
+                              "isDraft": false
+                            }
+                          ],
+                          "isDraft": false
+                        },
+                        {
+                          "key": 18397058,
+                          "parentId": 18397041,
+                          "title": "6.基础建设复盘总结",
+                          "postsId": 760645,
+                          "postsCategory": "WIKI",
+                          "children": [
+                            {
+                              "key": 18397057,
+                              "parentId": 18397058,
+                              "title": "6.1可用资源",
+                              "postsId": 760644,
+                              "postsCategory": "WIKI",
+                              "children": [],
+                              "isDraft": false
+                            },
+                            {
+                              "key": 18397055,
+                              "parentId": 18397058,
+                              "title": "6.2协作工具使用",
+                              "postsId": 760642,
+                              "postsCategory": "WIKI",
+                              "children": [],
+                              "isDraft": false
+                            },
+                            {
+                              "key": 18397054,
+                              "parentId": 18397058,
+                              "title": "6.3研发管理工具使用",
+                              "postsId": 760641,
+                              "postsCategory": "WIKI",
+                              "children": [],
+                              "isDraft": false
+                            },
+                            {
+                              "key": 18397053,
+                              "parentId": 18397058,
+                              "title": "6.4资料文献整理",
+                              "postsId": 760640,
+                              "postsCategory": "WIKI",
+                              "children": [],
+                              "isDraft": false
+                            }
+                          ],
+                          "isDraft": false
+                        },
+                        {
+                          "key": 18397052,
+                          "parentId": 18397041,
+                          "title": "7.财务管理",
+                          "postsId": 760639,
+                          "postsCategory": "WIKI",
+                          "children": [
+                            {
+                              "key": 18397051,
+                              "parentId": 18397052,
+                              "title": "7.1赛季资金分析",
+                              "postsId": 760638,
+                              "postsCategory": "WIKI",
+                              "children": [],
+                              "isDraft": false
+                            },
+                            {
+                              "key": 18397050,
+                              "parentId": 18397052,
+                              "title": "7.2成本控制方案",
+                              "postsId": 760637,
+                              "postsCategory": "WIKI",
+                              "children": [],
+                              "isDraft": false
+                            }
+                          ],
+                          "isDraft": false
+                        },
+                        {
+                          "key": 18397049,
+                          "parentId": 18397041,
+                          "title": "8.学术创新",
+                          "postsId": 760636,
+                          "postsCategory": "WIKI",
+                          "children": [],
+                          "isDraft": false
+                        },
+                        {
+                          "key": 20057529,
+                          "parentId": 18397041,
+                          "title": "测试用例",
+                          "postsId": 803661,
+                          "postsCategory": "WIKI",
+                          "children": [],
+                          "isDraft": false
+                        }
+                      ],
+                      "isDraft": null
+                    },
+                    "createAt": "2025-07-16T04:51:30.000+00:00",
+                    "belongTeamContent": true,
+                    "literaturePostsId": null,
+                    "teamInfo": {
+                      "id": 49,
+                      "nameZh": "华南虎",
+                      "nameEn": null,
+                      "collegeId": null,
+                      "collegeName": "华南理工大学",
+                      "teamType": 1,
+                      "avatar": ""
+                    },
+                    "contributeRecords": [
+                      {
+                        "rowId": 2,
+                        "contributeTargetName": "2.复盘分析",
+                        "contributors": [
+                          {
+                            "id": 147163,
+                            "index": 1,
+                            "contributorId": null,
+                            "contributorName": null
+                          },
+                          {
+                            "id": 147164,
+                            "index": 2,
+                            "contributorId": null,
+                            "contributorName": null
+                          },
+                          {
+                            "id": 147165,
+                            "index": 3,
+                            "contributorId": null,
+                            "contributorName": null
+                          }
+                        ]
+                      },
+                      {
+                        "rowId": 3,
+                        "contributeTargetName": "3.项目分析",
+                        "contributors": [
+                          {
+                            "id": 147166,
+                            "index": 1,
+                            "contributorId": null,
+                            "contributorName": null
+                          },
+                          {
+                            "id": 147167,
+                            "index": 2,
+                            "contributorId": null,
+                            "contributorName": null
+                          },
+                          {
+                            "id": 147168,
+                            "index": 3,
+                            "contributorId": null,
+                            "contributorName": null
+                          }
+                        ]
+                      },
+                      {
+                        "rowId": 4,
+                        "contributeTargetName": "4.战队传承分析",
+                        "contributors": [
+                          {
+                            "id": 147169,
+                            "index": 1,
+                            "contributorId": null,
+                            "contributorName": null
+                          },
+                          {
+                            "id": 147170,
+                            "index": 2,
+                            "contributorId": null,
+                            "contributorName": null
+                          },
+                          {
+                            "id": 147171,
+                            "index": 3,
+                            "contributorId": null,
+                            "contributorName": null
+                          }
+                        ]
+                      },
+                      {
+                        "rowId": 5,
+                        "contributeTargetName": "5.文化建设分析",
+                        "contributors": [
+                          {
+                            "id": 147172,
+                            "index": 1,
+                            "contributorId": null,
+                            "contributorName": null
+                          },
+                          {
+                            "id": 147173,
+                            "index": 2,
+                            "contributorId": null,
+                            "contributorName": null
+                          },
+                          {
+                            "id": 147174,
+                            "index": 3,
+                            "contributorId": null,
+                            "contributorName": null
+                          }
+                        ]
+                      },
+                      {
+                        "rowId": 6,
+                        "contributeTargetName": "6.基础建设复盘总结",
+                        "contributors": [
+                          {
+                            "id": 147175,
+                            "index": 1,
+                            "contributorId": null,
+                            "contributorName": null
+                          },
+                          {
+                            "id": 147176,
+                            "index": 2,
+                            "contributorId": null,
+                            "contributorName": null
+                          },
+                          {
+                            "id": 147177,
+                            "index": 3,
+                            "contributorId": null,
+                            "contributorName": null
+                          }
+                        ]
+                      },
+                      {
+                        "rowId": 7,
+                        "contributeTargetName": "7.财务管理",
+                        "contributors": [
+                          {
+                            "id": 147178,
+                            "index": 1,
+                            "contributorId": null,
+                            "contributorName": null
+                          },
+                          {
+                            "id": 147179,
+                            "index": 2,
+                            "contributorId": null,
+                            "contributorName": null
+                          },
+                          {
+                            "id": 147180,
+                            "index": 3,
+                            "contributorId": null,
+                            "contributorName": null
+                          }
+                        ]
+                      },
+                      {
+                        "rowId": 8,
+                        "contributeTargetName": "8.学术创新",
+                        "contributors": [
+                          {
+                            "id": 147181,
+                            "index": 1,
+                            "contributorId": null,
+                            "contributorName": null
+                          },
+                          {
+                            "id": 147182,
+                            "index": 2,
+                            "contributorId": null,
+                            "contributorName": null
+                          },
+                          {
+                            "id": 147183,
+                            "index": 3,
+                            "contributorId": null,
+                            "contributorName": null
+                          }
+                        ]
+                      }
+                    ],
+                    "openSourceProtocolId": null,
+                    "openSourceProtocolContent": ""
+                  }
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
     }
   },
   "components": {
-    "schemas": {},
+    "schemas": {
+      "WikiTreeNode": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "integer"
+          },
+          "parentId": {
+            "type": "integer",
+            "nullable": true
+          },
+          "title": {
+            "type": "string"
+          },
+          "postsId": {
+            "type": "integer"
+          },
+          "postsCategory": {
+            "type": "string"
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WikiTreeNode"
+            }
+          },
+          "isDraft": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "postsId",
+          "postsCategory",
+          "children",
+          "isDraft",
+          "parentId"
+        ]
+      }
+    },
     "securitySchemes": {}
   },
   "servers": [],

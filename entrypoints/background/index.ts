@@ -7,6 +7,8 @@ import { getPostIdFromForumObject } from "@/utils/robomaster/convert.ts";
 import { NewLarkClient } from "@/utils/lark/client.ts";
 import * as lark from "@summer-lights/larksuiteoapi-node-sdk";
 import { DocxConverter } from "@/utils/lark/convert.ts";
+import { WikiTreeNode } from "@/utils/robomaster/openapi";
+import { buildWikiNodeMap, WikiNode, WikiNodeMap } from "@/utils/robomaster/wiki.ts";
 
 export default defineBackground(() => {
   console.log('Hello background!', { id: browser.runtime.id });
@@ -64,6 +66,22 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
       case "wiki-tree":
         throw new Error('TODO: Not implemented yet');
     }
+
+    let treeRoot: WikiTreeNode | undefined = undefined;
+    let wikiNodeMap: WikiNodeMap | undefined = undefined;
+    switch (req.forumObject.type) {
+      case "document":
+        break;
+      case "faq":
+        break;
+      case "wiki-page":
+        const wikiInfo = await RoboMasterBBSApi.developersServerRestWikiInfoIdPost(req.forumObject.wikiPage!.wikiId);
+        treeRoot = wikiInfo.data?.data?.treeRoot;
+        wikiNodeMap = buildWikiNodeMap(treeRoot);
+        break;
+      case "wiki-space":
+        throw new Error('TODO: Not implemented yet');
+    }
     const client = NewLarkClient();
     const total = tasks.length;
     for (const [index, task] of tasks.entries()) {
@@ -76,7 +94,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
           progress: Math.round(((index) / total) * 100),
         },
       }, 'popup');
-      await convertLarkToForumTask(client, task);
+      await convertLarkToForumTask(client, task, wikiNodeMap?.[task.forumPostId]);
     }
     await sendMessage<LarkConvertStateChangeResponse>(MessageId.LarkConvertStateChange, {
       state: LarkConvertState.Success,
@@ -94,7 +112,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
   }
 }
 
-async function convertLarkToForumTask(client: lark.Client, task: ConvertLarkToForumTask) {
+async function convertLarkToForumTask(client: lark.Client, task: ConvertLarkToForumTask, wikiNode?: WikiNode) {
   const document = await client.docx.document.get({
     path: {
       document_id: task.larkToken,
@@ -126,7 +144,7 @@ async function convertLarkToForumTask(client: lark.Client, task: ConvertLarkToFo
   const postData = postInfo.data!.data;
   const response = await RoboMasterBBSApi.developersServerRestWikiNodeNewPost('', {
     isPublish: true,
-    previousId: "803661", // TODO: 需要改为动态获取
+    previousId: task.forumPostId,
     id: task.forumPostId,
     title: document.data?.document?.title || '',
     contactPic: postData.contactPic,
@@ -140,8 +158,8 @@ async function convertLarkToForumTask(client: lark.Client, task: ConvertLarkToFo
     fileItems: postData.fileItems,
     wikiId: task.forumWikiId || '',
     directory: postData.directory,
-    parentId: "18397041", // TODO: 需要改为动态获取
-    prevId: "18397049", // TODO: 需要改为动态获取
+    parentId: wikiNode?.parentId || '',
+    prevId: wikiNode?.prevId || '',
     references: postData.references,
   });
   console.log('response', response);

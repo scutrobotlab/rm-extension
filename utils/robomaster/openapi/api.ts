@@ -101,6 +101,48 @@ export interface DevelopersServerRestPostsInfoIdPost200ResponseDataTeamInfo {
     'teamType': number;
     'avatar': string;
 }
+export interface DevelopersServerRestWikiInfoIdPost200Response {
+    'code': number;
+    'message': string;
+    'success': boolean;
+    'data': DevelopersServerRestWikiInfoIdPost200ResponseData;
+}
+export interface DevelopersServerRestWikiInfoIdPost200ResponseData {
+    'id': number;
+    'categoryId': number;
+    'ownerId': number;
+    'ownerName': string;
+    'name': string;
+    'summary': string;
+    'desc': string;
+    'descPostsId': number;
+    'descPostCanComment': number;
+    'disableCopy': boolean;
+    'headImg': string;
+    'type': string;
+    'wikiType': number;
+    'typeDesc': string;
+    'role': string;
+    'treeRoot': WikiTreeNode;
+    'createAt': string;
+    'belongTeamContent': boolean;
+    'literaturePostsId': number;
+    'teamInfo': DevelopersServerRestPostsInfoIdPost200ResponseDataTeamInfo;
+    'contributeRecords': Array<DevelopersServerRestWikiInfoIdPost200ResponseDataContributeRecordsInner>;
+    'openSourceProtocolId': string | null;
+    'openSourceProtocolContent': string;
+}
+export interface DevelopersServerRestWikiInfoIdPost200ResponseDataContributeRecordsInner {
+    'rowId': number;
+    'contributeTargetName': string;
+    'contributors': Array<DevelopersServerRestWikiInfoIdPost200ResponseDataContributeRecordsInnerContributorsInner>;
+}
+export interface DevelopersServerRestWikiInfoIdPost200ResponseDataContributeRecordsInnerContributorsInner {
+    'id': number;
+    'index': number;
+    'contributorId': string;
+    'contributorName': string;
+}
 export interface DevelopersServerRestWikiNodeNewPost200Response {
     'code': number;
     'message': string;
@@ -126,6 +168,15 @@ export interface DevelopersServerRestWikiNodeNewPostRequest {
     'parentId': string;
     'prevId': string;
     'references': Array<string>;
+}
+export interface WikiTreeNode {
+    'key': number;
+    'parentId': number | null;
+    'title': string;
+    'postsId': number;
+    'postsCategory': string;
+    'children': Array<WikiTreeNode>;
+    'isDraft': boolean | null;
 }
 
 /**
@@ -193,6 +244,45 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 获取 Wiki 信息
+         * @param {string} id 
+         * @param {string} [metaKey] 
+         * @param {object} [body] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        developersServerRestWikiInfoIdPost: async (id: string, metaKey?: string, body?: object, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('developersServerRestWikiInfoIdPost', 'id', id)
+            const localVarPath = `/developers-server/rest/wiki/info/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(body, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -272,6 +362,21 @@ export const DefaultApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @summary 获取 Wiki 信息
+         * @param {string} id 
+         * @param {string} [metaKey] 
+         * @param {object} [body] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async developersServerRestWikiInfoIdPost(id: string, metaKey?: string, body?: object, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DevelopersServerRestWikiInfoIdPost200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.developersServerRestWikiInfoIdPost(id, metaKey, body, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DefaultApi.developersServerRestWikiInfoIdPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @summary 创建 Wiki 节点
          * @param {string} [metaKey] 
          * @param {DevelopersServerRestWikiNodeNewPostRequest} [developersServerRestWikiNodeNewPostRequest] 
@@ -316,6 +421,18 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
         },
         /**
          * 
+         * @summary 获取 Wiki 信息
+         * @param {string} id 
+         * @param {string} [metaKey] 
+         * @param {object} [body] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        developersServerRestWikiInfoIdPost(id: string, metaKey?: string, body?: object, options?: RawAxiosRequestConfig): AxiosPromise<DevelopersServerRestWikiInfoIdPost200Response> {
+            return localVarFp.developersServerRestWikiInfoIdPost(id, metaKey, body, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary 创建 Wiki 节点
          * @param {string} [metaKey] 
          * @param {DevelopersServerRestWikiNodeNewPostRequest} [developersServerRestWikiNodeNewPostRequest] 
@@ -353,6 +470,19 @@ export class DefaultApi extends BaseAPI {
      */
     public developersServerRestPostsInfoIdPost(id: string, metaKey?: string, options?: RawAxiosRequestConfig) {
         return DefaultApiFp(this.configuration).developersServerRestPostsInfoIdPost(id, metaKey, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 获取 Wiki 信息
+     * @param {string} id 
+     * @param {string} [metaKey] 
+     * @param {object} [body] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public developersServerRestWikiInfoIdPost(id: string, metaKey?: string, body?: object, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).developersServerRestWikiInfoIdPost(id, metaKey, body, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
