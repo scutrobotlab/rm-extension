@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { LarkConvertState } from "@/utils/lark/convert_status.ts";
-import { Banner, Progress } from "@douyinfe/semi-ui";
+import { Banner, Progress, Space } from "@douyinfe/semi-ui";
 import { useLarkStore } from "@/entrypoints/popup/store/lark_store.ts";
 import { useLocation } from "react-router-dom";
 import { Lark2ForumIdleDocument } from "@/entrypoints/popup/components/Lark2ForumIdleDocument.tsx";
@@ -51,11 +51,13 @@ export function Lark2Forum() {
           description={
             <>
               <div>{message.description}</div>
-              {message.progress && <Progress
-                  style={{ marginTop: '0.5rem' }}
-                  percent={message.progress}
-                  showInfo={true}
-              />}
+              {message.progress && <div>
+                  <Progress
+                      style={{ marginTop: '0.5rem' }}
+                      percent={message.progress}
+                  />
+                  <span>{message.progress}%</span>
+              </div>}
             </>
           }
       />}

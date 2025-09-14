@@ -87,7 +87,6 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
     for (const [index, task] of tasks.entries()) {
       const updateTaskProgress = (title: string, subProgress: number) => {
         const progress = Math.round(((index + subProgress) / total) * 100);
-        console.log(`index: ${index}, subProgress: ${subProgress}, total: ${total}, progress: ${progress}`);
         sendMessage<LarkConvertStateChangeResponse>(MessageId.LarkConvertStateChange, {
           state: LarkConvertState.Converting,
           message: {
