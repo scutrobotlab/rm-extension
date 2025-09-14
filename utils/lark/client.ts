@@ -1,9 +1,9 @@
 import * as lark from "@summer-lights/larksuiteoapi-node-sdk";
 import axios from "axios";
-import { LarkAppId, LarkAppSecret } from "@/utils/lark/auth";
+import { GetAppId, GetAppSecret, LarkAppId, LarkAppSecret } from "@/utils/lark/auth";
 
 // 创建飞书客户端实例
-export function NewLarkClient(): lark.Client {
+export async function NewLarkClient(): Promise<lark.Client> {
   const httpInstance = axios.create({
     adapter: "fetch",
   });
@@ -23,8 +23,8 @@ export function NewLarkClient(): lark.Client {
   })
 
   return new lark.Client({
-    appId: LarkAppId,
-    appSecret: LarkAppSecret,
+    appId: await GetAppId() || LarkAppId,
+    appSecret: await GetAppSecret() || LarkAppSecret,
     appType: lark.AppType.SelfBuild,
     domain: lark.Domain.Feishu,
     httpInstance: httpInstance,

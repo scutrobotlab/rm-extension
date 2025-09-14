@@ -10,12 +10,14 @@ import { Lark2ForumSuccess } from "@/entrypoints/popup/components/Lark2ForumSucc
 import { Lark2ForumFailed } from "@/entrypoints/popup/components/Lark2ForumFailed.tsx";
 import { Lark2ForumConverting } from "@/entrypoints/popup/components/Lark2ForumConverting.tsx";
 import { Lark2ForumCanceled } from "@/entrypoints/popup/components/Lark2ForumCanceled.tsx";
+import { NewLarkClient } from "@/utils/lark/client.ts";
 
 export function Lark2Forum() {
   const state = useLarkStore(state => state.state);
   const setState = useLarkStore(state => state.setState);
   const message = useLarkStore(state => state.message);
   const setMessage = useLarkStore(state => state.setMessage);
+  const setClient = useLarkStore(state => state.setClient);
 
   const location = useLocation();
   const params = new URLSearchParams(location.search);
@@ -24,6 +26,9 @@ export function Lark2Forum() {
   // 组件加载时获取状态
   useEffect(() => {
     (async () => {
+      // 创建飞书客户端
+      const client = await NewLarkClient();
+      setClient(client);
       // TODO: 获取当前状态
       // const status = await getLarkConvertStatus()
       // setStatus(status);

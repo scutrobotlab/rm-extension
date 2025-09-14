@@ -2,18 +2,12 @@ import { useEffect, useState } from "react";
 import { getTitleFromLarkObject, LarkConvertState, LarkObject } from "@/utils/lark/convert_status.ts";
 import { useLarkStore } from "@/entrypoints/popup/store/lark_store.ts";
 import { Button, Form, Layout, TextArea, Typography } from "@douyinfe/semi-ui";
-import { NewLarkClient } from "@/utils/lark/client.ts";
 import { AxiosError } from "axios";
 import { larkErrorMsg } from "@/utils/lark/errors.ts";
 import { IconLink } from "@douyinfe/semi-icons";
 import { sendMessage } from "webext-bridge/popup";
-import {
-  ConvertLarkToForumRequest,
-  ConvertLarkToForumResponse, MessageId,
-  MessageResponse
-} from "@/entrypoints/message.ts";
-
-const client = NewLarkClient();
+import { ConvertLarkToForumResponse, MessageId } from "@/entrypoints/message.ts";
+import * as lark from "@summer-lights/larksuiteoapi-node-sdk";
 
 enum IdleDocumentState {
   CheckForumUrl = 1, // 检查论坛URL
@@ -22,6 +16,7 @@ enum IdleDocumentState {
 }
 
 export function Lark2ForumIdleDocument() {
+  const client = useLarkStore(state => state.client);
   const setState = useLarkStore(state => state.setState);
   const setMessage = useLarkStore(state => state.setMessage);
   const forumObject = useLarkStore(state => state.forumObject);
@@ -135,8 +130,12 @@ export function Lark2ForumIdleDocument() {
     }
 
     (async () => {
+      if (!client) {
+        onLarkUrlError('飞书客户端未初始化，请先初始化。');
+        return;
+      }
       try {
-        const resp = await client.docx.document.get({
+        const resp = await client!.docx.document.get({
           path: {
             document_id: token,
           }

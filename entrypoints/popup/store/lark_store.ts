@@ -1,23 +1,28 @@
 import { create } from "zustand/react";
 import { LarkConvertState } from "@/utils/lark/convert_status.ts";
 import { ForumObject } from "@/utils/robomaster/convert.ts";
+import * as lark from "@summer-lights/larksuiteoapi-node-sdk";
 
 interface State {
+  client?: lark.Client,
   state: LarkConvertState,
   message?: LarkConvertMessage,
   forumObject?: ForumObject,
 }
 
 interface Actions {
+  setClient: (client?: lark.Client) => void,
   setState: (state: LarkConvertState) => void,
   setMessage: (message?: LarkConvertMessage) => void,
   setForumObject: (object: ForumObject) => void,
 }
 
 export const useLarkStore = create<State & Actions>((set) => ({
+  client: undefined,
   state: LarkConvertState.Idle,
   message: undefined,
   forumObject: undefined,
+  setClient: (client?: lark.Client) => set(() => ({ client })),
   setState: (state: LarkConvertState) => set(() => ({ state })),
   setMessage: (message?: LarkConvertMessage) => set(() => ({ message })),
   setForumObject: (forumObject: ForumObject) => set(() => ({ forumObject })),

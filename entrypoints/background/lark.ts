@@ -79,7 +79,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
     }
     tasks.push(task);
     // 开始执行转换任务
-    const client = NewLarkClient();
+    const client = await NewLarkClient();
     const total = tasks.length;
     for (const [index, task] of tasks.entries()) {
       const updateTaskProgress = (title: string, subProgress: number) => {
