@@ -33,6 +33,7 @@ function initMessage() {
 }
 
 interface ConvertLarkToForumTask {
+  draft: boolean,
   larkToken: string,
   forumWikiId?: string,
   forumPostId: string,
@@ -48,7 +49,9 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
 
   try {
     const tasks: ConvertLarkToForumTask[] = [];
-    let task: ConvertLarkToForumTask = {} as ConvertLarkToForumTask;
+    let task = {
+      draft: req.draft,
+    } as ConvertLarkToForumTask;
     // 解析来源的飞书文档
     switch (req.larkObject.type) {
       case "docx":
@@ -152,6 +155,8 @@ async function convertLarkToForumTask({ client, task, wikiNode, updateTaskProgre
     })
   }
 
+  // TODO: Draft support
+
   const converter = new DocxConverter({
     client,
     blocks,
@@ -162,7 +167,7 @@ async function convertLarkToForumTask({ client, task, wikiNode, updateTaskProgre
   const postInfo = await RoboMasterBBSApi.developersServerRestPostsInfoIdPost(task.forumPostId);
   const postData = postInfo.data!.data;
   const response = await RoboMasterBBSApi.developersServerRestWikiNodeNewPost('', {
-    isPublish: true,
+    isPublish: !task.draft,
     previousId: task.forumPostId,
     id: task.forumPostId,
     title: document.data?.document?.title || '',
