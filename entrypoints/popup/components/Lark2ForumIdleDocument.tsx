@@ -91,30 +91,34 @@ export function Lark2ForumIdleDocument() {
   };
 
   const checkLarkUrl = (url: string) => {
+    const onLarkUrlError = (msg: string | undefined) => {
+      setLarkUrlError(msg);
+      if (msg) setLoading(false);
+    }
     setLarkUrlError(undefined);
     if (!url) {
-      setLarkUrlError('请输入飞书文档链接');
+      onLarkUrlError('请输入飞书文档链接');
       return;
     }
     let urlObj: URL;
     try {
       urlObj = new URL(url);
     } catch (e) {
-      setLarkUrlError('请输入有效的飞书文档链接');
+      onLarkUrlError('请输入有效的飞书文档链接');
       return;
     }
     const pathname = urlObj.pathname;
     let type: 'docx' | 'wiki-page' | undefined = undefined;
     let token: string | undefined = undefined;
     if (pathname.startsWith('/docs/')) {
-      setLarkUrlError('不支持旧版文档链接');
+      onLarkUrlError('不支持旧版文档链接');
       return;
     } else if (pathname.startsWith('/docx/')) {
       // docx - /docx/{token}
       type = 'docx';
       token = pathname.split('/')[2];
       if (!token) {
-        setLarkUrlError('无法解析文档ID，请检查URL是否正确。');
+        onLarkUrlError('无法解析文档ID，请检查URL是否正确。');
         return;
       }
     } else if (pathname.startsWith('/wiki/')) {
@@ -122,11 +126,11 @@ export function Lark2ForumIdleDocument() {
       type = 'wiki-page';
       token = pathname.split('/')[2];
       if (!token) {
-        setLarkUrlError('无法解析Wiki ID，请检查URL是否正确。');
+        onLarkUrlError('无法解析Wiki ID，请检查URL是否正确。');
         return;
       }
     } else {
-      setLarkUrlError('不支持的飞书文档链接，请检查URL是否正确。');
+      onLarkUrlError('不支持的飞书文档链接，请检查URL是否正确。');
       return;
     }
 
@@ -162,7 +166,7 @@ export function Lark2ForumIdleDocument() {
         })
       } catch (e) {
         if (e instanceof AxiosError) {
-          setLarkUrlError(larkErrorMsg(e));
+          onLarkUrlError(larkErrorMsg(e));
           return;
         }
       }
