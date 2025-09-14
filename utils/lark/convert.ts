@@ -20,10 +20,12 @@ export class DocxConverter {
   client: lark.Client;
   pageBlock: lark.Block | null = null;
   blockMap: Map<string, lark.Block>;
+  onProgress?: (progress: number) => void;
 
   constructor(params: {
     client: lark.Client,
-    blocks: lark.Block[]
+    blocks: lark.Block[],
+    onProgress?: (progress: number) => void,
   }) {
     this.client = params.client;
     this.blockMap = new Map();
@@ -35,6 +37,7 @@ export class DocxConverter {
         this.blockMap.set(block.block_id, block);
       }
     });
+    this.onProgress = params.onProgress;
   }
 
   // 获取指定ID的块
@@ -165,9 +168,11 @@ export class DocxConverter {
   async ConvertPageBlock(block: lark.Block): Promise<string> {
     let html = '';
     let children = this.GetChildren(block.block_id!);
-    for (const child of children) {
+    for (const [index, child] of children.entries()) {
+      this.onProgress?.(index / children.length);
       html += await this.ConvertBlockToHTML(child);
     }
+    this.onProgress?.(1);
     return html;
   }
 

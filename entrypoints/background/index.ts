@@ -85,16 +85,25 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
     const client = NewLarkClient();
     const total = tasks.length;
     for (const [index, task] of tasks.entries()) {
-      await sendMessage<LarkConvertStateChangeResponse>(MessageId.LarkConvertStateChange, {
-        state: LarkConvertState.Converting,
-        message: {
-          type: 'info',
-          title: '正在转换',
-          description: `正在将飞书文档(${task.larkToken})转换为论坛文章(${task.forumPostId})，请稍候...`,
-          progress: Math.round(((index) / total) * 100),
-        },
-      }, 'popup');
-      await convertLarkToForumTask(client, task, wikiNodeMap?.[task.forumPostId]);
+      const updateTaskProgress = (title: string, subProgress: number) => {
+        const progress = Math.round(((index + subProgress) / total) * 100);
+        console.log(`index: ${index}, subProgress: ${subProgress}, total: ${total}, progress: ${progress}`);
+        sendMessage<LarkConvertStateChangeResponse>(MessageId.LarkConvertStateChange, {
+          state: LarkConvertState.Converting,
+          message: {
+            type: 'info',
+            title: '正在转换',
+            description: `正在将飞书文档(${title})转换为论坛文章(${task.forumPostId})，请稍候...`,
+            progress: progress,
+          },
+        }, 'popup');
+      };
+      await convertLarkToForumTask({
+        client,
+        task,
+        wikiNode: wikiNodeMap?.[task.forumPostId],
+        updateTaskProgress,
+      });
     }
     await sendMessage<LarkConvertStateChangeResponse>(MessageId.LarkConvertStateChange, {
       state: LarkConvertState.Success,
@@ -113,12 +122,21 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
   }
 }
 
-async function convertLarkToForumTask(client: lark.Client, task: ConvertLarkToForumTask, wikiNode?: WikiNode) {
+async function convertLarkToForumTask({ client, task, wikiNode, updateTaskProgress }: {
+  client: lark.Client,
+  task: ConvertLarkToForumTask,
+  wikiNode?: WikiNode
+  updateTaskProgress: (title: string, subProgress: number) => void,
+}) {
   const document = await client.docx.document.get({
     path: {
       document_id: task.larkToken,
     },
   });
+  const onProgress = (progress: number) => {
+    updateTaskProgress(document.data?.document?.title || '', progress);
+  };
+  onProgress(0);
   let blocks = [] as lark.Block[];
   for await (const it of await client.docx.v1.documentBlock.listWithIterator({
       path: {
@@ -136,8 +154,9 @@ async function convertLarkToForumTask(client: lark.Client, task: ConvertLarkToFo
   }
 
   const converter = new DocxConverter({
-    client: client,
-    blocks: blocks,
+    client,
+    blocks,
+    onProgress,
   });
   const html = await converter.ConvertPageToHTML();
 
