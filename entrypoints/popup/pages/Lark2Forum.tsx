@@ -11,6 +11,8 @@ import { Lark2ForumFailed } from "@/entrypoints/popup/components/Lark2ForumFaile
 import { Lark2ForumConverting } from "@/entrypoints/popup/components/Lark2ForumConverting.tsx";
 import { Lark2ForumCanceled } from "@/entrypoints/popup/components/Lark2ForumCanceled.tsx";
 import { NewLarkClient } from "@/utils/lark/client.ts";
+import { Lark2ForumNoClient } from "@/entrypoints/popup/components/Lark2ForumNoClient.tsx";
+import { Lark2ForumInitializing } from "@/entrypoints/popup/components/Lark2ForumInitializing.tsx";
 
 export function Lark2Forum() {
   const state = useLarkStore(state => state.state);
@@ -28,6 +30,18 @@ export function Lark2Forum() {
     (async () => {
       // 创建飞书客户端
       const client = await NewLarkClient();
+      const token = await client.tokenManager.getTenantAccessToken();
+      if (!token) {
+        setState(LarkConvertState.NoClient);
+        setMessage({
+          type: 'danger',
+          title: '认证失败',
+          description: '请前往选项检查飞书 AppId 和 AppSecret 是否配置正确。',
+        });
+        return;
+      } else {
+        setState(LarkConvertState.Ready);
+      }
       setClient(client);
       // TODO: 获取当前状态
       // const status = await getLarkConvertStatus()
@@ -70,6 +84,8 @@ export function Lark2Forum() {
             </>
           }
       />}
+      {state === LarkConvertState.Initializing && <Lark2ForumInitializing/>}
+      {state === LarkConvertState.NoClient && <Lark2ForumNoClient/>}
       {state === LarkConvertState.Ready && (
         type === 'document' && <Lark2ForumReady/>
       )}

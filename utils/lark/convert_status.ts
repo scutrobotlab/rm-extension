@@ -1,5 +1,7 @@
 export enum LarkConvertState {
-  Ready = 'Ready', // 空闲
+  Initializing = 'Initializing', // 初始化中
+  NoClient = 'NoClient', // 未初始化客户端
+  Ready = 'Ready', // 准备就绪
   Converting = 'Converting', // 转换中
   Success = 'Success', // 转换成功
   Failed = 'Failed', // 转换失败
