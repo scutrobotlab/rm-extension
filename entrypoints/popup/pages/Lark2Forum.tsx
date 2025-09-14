@@ -6,6 +6,10 @@ import { useLocation } from "react-router-dom";
 import { Lark2ForumIdleDocument } from "@/entrypoints/popup/components/Lark2ForumIdleDocument.tsx";
 import { onMessage } from "webext-bridge/popup";
 import { LarkConvertStateChangeRequest, LarkConvertStateChangeResponse, MessageId } from "@/entrypoints/message.ts";
+import { Lark2ForumSuccess } from "@/entrypoints/popup/components/Lark2ForumSuccess.tsx";
+import { Lark2ForumFailed } from "@/entrypoints/popup/components/Lark2ForumFailed.tsx";
+import { Lark2ForumConverting } from "@/entrypoints/popup/components/Lark2ForumConverting.tsx";
+import { Lark2ForumCanceled } from "@/entrypoints/popup/components/Lark2ForumCanceled.tsx";
 
 export function Lark2Forum() {
   const state = useLarkStore(state => state.state);
@@ -64,10 +68,10 @@ export function Lark2Forum() {
       {state === LarkConvertState.Idle && (
         type === 'document' && <Lark2ForumIdleDocument/>
       )}
-      {state === LarkConvertState.Converting && <div></div>}
-      {state === LarkConvertState.Success && <div></div>}
-      {state === LarkConvertState.Failed && <div></div>}
-      {state === LarkConvertState.Canceled && <div></div>}
+      {state === LarkConvertState.Converting && <Lark2ForumConverting/>}
+      {state === LarkConvertState.Success && <Lark2ForumSuccess/>}
+      {state === LarkConvertState.Failed && <Lark2ForumFailed/>}
+      {state === LarkConvertState.Canceled && <Lark2ForumCanceled/>}
     </>
   )
 }
