@@ -3,7 +3,7 @@ import commonjs from 'vite-plugin-commonjs';
 
 // See https://wxt.dev/api/config.html
 export default defineConfig({
-  modules: ['@wxt-dev/module-vue'],
+  modules: ['@wxt-dev/module-react'],
   manifest: {
     permissions: [
       "storage",

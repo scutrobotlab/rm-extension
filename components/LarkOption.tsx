@@ -1,0 +1,90 @@
+import { useState, useEffect } from 'react';
+import { Banner, Button, Card, Input, Space } from "@douyinfe/semi-ui";
+import {
+  GetAppId,
+  GetAppSecret,
+  LarkApi,
+  SetAppId,
+  SetAppSecret
+} from "@/utils/lark/auth.ts";
+
+export function LarkOption() {
+  const [appId, setAppId] = useState<string>("");
+  const [appSecret, setAppSecret] = useState<string>("");
+  const [successMsg, setSuccessMsg] = useState<string>("");
+  const [errorMsg, setErrorMsg] = useState<string>("");
+
+  useEffect(() => {
+    (async () => {
+      setAppId(await GetAppId() || "");
+      setAppSecret(await GetAppSecret() || "");
+    })();
+  }, []);
+
+  return (
+    <>
+      <Card
+        title={'飞书设置'}
+        style={{ textAlign: 'start' }}>
+        <Space
+          vertical={true}>
+          <Input
+            addonBefore={'App ID'}
+            value={appId}
+            onChange={async (value) => {
+              setAppId(value);
+              await SetAppId(value);
+            }}
+            placeholder='请输入飞书 App ID'>
+          </Input>
+          <Input
+            mode={"password"}
+            addonBefore={'App Secret'}
+            value={appSecret}
+            onChange={async (value) => {
+              setAppSecret(value);
+              await SetAppSecret(value);
+            }}
+            placeholder='请输入飞书 App Secret'>
+          </Input>
+          <Button
+            style={{ marginTop: 4 }}
+            onClick={async (value) => {
+              setSuccessMsg("");
+              setErrorMsg("");
+              const response = await LarkApi.openApisAuthV3TenantAccessTokenInternalPost(
+                "",
+                "application/json",
+                {
+                  app_id: appId,
+                  app_secret: appSecret,
+                });
+              if (response.status === 200 && response.data.code === 0) {
+                setSuccessMsg("连接成功");
+                setErrorMsg("");
+              } else {
+                setErrorMsg(`连接失败: ${response.data.msg}`);
+                setSuccessMsg("");
+              }
+            }}>
+            测试连接
+          </Button>
+          {successMsg && (
+            <Banner
+              type="success"
+              description={successMsg}
+              closeIcon={null}
+            />
+          )}
+          {errorMsg && (
+            <Banner
+              type="danger"
+              description={errorMsg}
+              closeIcon={null}
+            />
+          )}
+        </Space>
+      </Card>
+    </>
+  );
+}

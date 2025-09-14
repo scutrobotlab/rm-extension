@@ -57,3 +57,23 @@ export async function SetAccessToken(token: string, expire: number): Promise<voi
   const expiredAt = Date.now() + (expire - 600) * 1000; // 提前10分钟过期
   await storage.setItem("local:lark_access_token_expired_at", expiredAt);
 }
+
+// 获取飞书 App ID
+export async function GetAppId(): Promise<string | null> {
+  return await storage.getItem<string>("local:lark_app_id");
+}
+
+// 设置飞书 App ID
+export async function SetAppId(appId: string): Promise<void> {
+  await storage.setItem("local:lark_app_id", appId);
+}
+
+// 获取飞书 App Secret
+export async function GetAppSecret(): Promise<string | null> {
+  return await storage.getItem<string>("local:lark_app_secret");
+}
+
+// 设置飞书 App Secret
+export async function SetAppSecret(appSecret: string): Promise<void> {
+  await storage.setItem("local:lark_app_secret", appSecret);
+}
