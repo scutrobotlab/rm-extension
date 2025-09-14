@@ -9,20 +9,20 @@ import { sendMessage } from "webext-bridge/popup";
 import { ConvertLarkToForumResponse, MessageId } from "@/entrypoints/message.ts";
 import * as lark from "@summer-lights/larksuiteoapi-node-sdk";
 
-enum IdleDocumentState {
+enum ReadyDocumentState {
   CheckForumUrl = 1, // 检查论坛URL
   InputLarkUrl = 2, // 输入飞书文档URL
   Ready = 3, // 准备就绪
 }
 
-export function Lark2ForumIdleDocument() {
+export function Lark2ForumReady() {
   const client = useLarkStore(state => state.client);
   const setState = useLarkStore(state => state.setState);
   const setMessage = useLarkStore(state => state.setMessage);
   const forumObject = useLarkStore(state => state.forumObject);
   const setForumObject = useLarkStore(state => state.setForumObject);
 
-  const [idleState, setIdleState] = useState<IdleDocumentState>(IdleDocumentState.CheckForumUrl);
+  const [readyState, setReadyState] = useState<ReadyDocumentState>(ReadyDocumentState.CheckForumUrl);
   const [larkUrl, setLarkUrl] = useState('');
   const [larkUrlError, setLarkUrlError] = useState<string | undefined>(undefined);
   const [larkObject, setLarkObject] = useState<LarkObject | undefined>(undefined);
@@ -77,7 +77,7 @@ export function Lark2ForumIdleDocument() {
     }
 
     setLoading(false);
-    setIdleState(IdleDocumentState.InputLarkUrl);
+    setReadyState(ReadyDocumentState.InputLarkUrl);
     setMessage({
       type: 'info',
       title: '完善信息',
@@ -157,7 +157,7 @@ export function Lark2ForumIdleDocument() {
         }
 
         setLoading(false);
-        setIdleState(IdleDocumentState.Ready);
+        setReadyState(ReadyDocumentState.Ready);
         setMessage({
           type: 'success',
           title: '准备就绪',
@@ -174,7 +174,7 @@ export function Lark2ForumIdleDocument() {
 
   useEffect(() => {
     (async () => {
-      setState(LarkConvertState.Idle);
+      setState(LarkConvertState.Ready);
       // 获取当前活动标签页的URL
       chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
         if (tabs && tabs.length > 0 && tabs[0].url) {
@@ -191,10 +191,10 @@ export function Lark2ForumIdleDocument() {
       <Layout style={{ marginTop: '1rem' }}>
         <Layout.Content>
           {/* 检查论坛URL */}
-          {idleState === IdleDocumentState.CheckForumUrl && <div></div>}
+          {readyState === ReadyDocumentState.CheckForumUrl && <div></div>}
 
           {/* 输入飞书文档链接 */}
-          {idleState === IdleDocumentState.InputLarkUrl && <div>
+          {readyState === ReadyDocumentState.InputLarkUrl && <div>
               <TextArea
                   placeholder='请输入飞书文档链接'
                   value={larkUrl}
@@ -210,7 +210,7 @@ export function Lark2ForumIdleDocument() {
           </div>}
 
           {/* 准备就绪 */}
-          {idleState === IdleDocumentState.Ready && <div>
+          {readyState === ReadyDocumentState.Ready && <div>
               <Text link={{ href: larkUrl, target: '_blank' }}
                     icon={<IconLink/>} underline>{getTitleFromLarkObject(larkObject!)}</Text>
               <Form onSubmit={async (values) => {

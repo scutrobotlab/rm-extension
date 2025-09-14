@@ -19,7 +19,7 @@ interface Actions {
 
 export const useLarkStore = create<State & Actions>((set) => ({
   client: undefined,
-  state: LarkConvertState.Idle,
+  state: LarkConvertState.Ready,
   message: undefined,
   forumObject: undefined,
   setClient: (client?: lark.Client) => set(() => ({ client })),

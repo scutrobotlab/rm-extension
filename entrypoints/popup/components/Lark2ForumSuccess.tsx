@@ -7,7 +7,7 @@ export function Lark2ForumSuccess() {
 
   return (
     <div>
-      <Button onClick={() => setState(LarkConvertState.Idle)}>完成</Button>
+      <Button onClick={() => setState(LarkConvertState.Ready)}>完成</Button>
     </div>
   )
 }

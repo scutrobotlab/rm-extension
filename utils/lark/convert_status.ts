@@ -1,5 +1,5 @@
 export enum LarkConvertState {
-  Idle = 'Idle', // 空闲
+  Ready = 'Ready', // 空闲
   Converting = 'Converting', // 转换中
   Success = 'Success', // 转换成功
   Failed = 'Failed', // 转换失败
