@@ -48,40 +48,40 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
 
   try {
     const tasks: ConvertLarkToForumTask[] = [];
+    let task: ConvertLarkToForumTask = {} as ConvertLarkToForumTask;
+    // 解析来源的飞书文档
     switch (req.larkObject.type) {
       case "docx":
-        tasks.push({
-          larkToken: req.larkObject.docx?.documentId!,
-          forumWikiId: undefined,
-          forumPostId: getPostIdFromForumObject(req.forumObject)!,
-        })
+        task.larkToken = req.larkObject.docx?.documentId!;
         break;
       case "wiki-page":
-        tasks.push({
-          larkToken: req.larkObject.wikiPage?.token!,
-          forumWikiId: req.forumObject.wikiPage?.wikiId,
-          forumPostId: getPostIdFromForumObject(req.forumObject)!,
-        })
+        task.larkToken = req.larkObject.wikiPage?.token!;
         break;
       case "wiki-tree":
         throw new Error('TODO: Not implemented yet');
     }
-
+    // 解析目标的论坛文章
     let treeRoot: WikiTreeNode | undefined = undefined;
     let wikiNodeMap: WikiNodeMap | undefined = undefined;
     switch (req.forumObject.type) {
       case "document":
+        task.forumPostId = req.forumObject.document!.postId!;
         break;
       case "faq":
+        task.forumPostId = req.forumObject.faq!.postId!;
         break;
       case "wiki-page":
-        const wikiInfo = await RoboMasterBBSApi.developersServerRestWikiInfoIdPost(req.forumObject.wikiPage!.wikiId);
+        task.forumWikiId = req.forumObject.wikiPage!.wikiId!;
+        task.forumPostId = req.forumObject.wikiPage!.postId!;
+        const wikiInfo = await RoboMasterBBSApi.developersServerRestWikiInfoIdPost(task.forumWikiId!);
         treeRoot = wikiInfo.data?.data?.treeRoot;
         wikiNodeMap = buildWikiNodeMap(treeRoot);
         break;
       case "wiki-space":
         throw new Error('TODO: Not implemented yet');
     }
+    tasks.push(task);
+    // 开始执行转换任务
     const client = NewLarkClient();
     const total = tasks.length;
     for (const [index, task] of tasks.entries()) {
