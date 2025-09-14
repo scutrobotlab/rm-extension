@@ -15,3 +15,16 @@ export interface ForumObject {
     wikiId: string; // Wiki ID
   },
 }
+
+export function getPostIdFromForumObject(forumObject: ForumObject): string | undefined {
+  switch (forumObject.type) {
+    case 'document':
+      return forumObject.document?.postId;
+    case 'faq':
+      return forumObject.faq?.postId;
+    case 'wiki-page':
+      return forumObject.wikiPage?.postId;
+    case 'wiki-space':
+      return undefined;
+  }
+}
