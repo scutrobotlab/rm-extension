@@ -15,14 +15,26 @@ import { DownloadFile } from "@/utils/lark/utils";
 import { CalculateBlobMD5 } from "@/utils/common/md5";
 import katex from "katex";
 import { TextElement, TextStyle } from "@summer-lights/larksuiteoapi-node-sdk";
-import { DevelopersServerRestPostsInfoIdPost200ResponseData } from "@/utils/robomaster/openapi";
+import {
+  DevelopersServerRestPostsInfoIdPost200ResponseData,
+  DevelopersServerRestWikiNodeNewPostRequestAttachmentsInner, DevelopersServerRestWikiNodeNewPostRequestFileItemsInner
+} from "@/utils/robomaster/openapi";
 
 export interface DocxConvertSource {
   data: DevelopersServerRestPostsInfoIdPost200ResponseData,
+  headImgItems?: HeadImgItem[];
 }
 
 export interface DocxConvertResult {
   html: string; // 转换后的 HTML 内容
+  attachments: DevelopersServerRestWikiNodeNewPostRequestAttachmentsInner[]; // 附件列表
+  headImg: string; // 文章头图
+  fileItems: DevelopersServerRestWikiNodeNewPostRequestFileItemsInner[]; // 文章内嵌文件
+}
+
+interface HeadImgItem {
+  alt: string;
+  url: string;
 }
 
 export class DocxConverter {
@@ -30,7 +42,10 @@ export class DocxConverter {
   pageBlock: lark.Block | null = null;
   blockMap: Map<string, lark.Block>;
   onProgress?: (progress: number) => void;
-  source?: DocxConvertSource; // 可选的源数据
+  source?: DocxConvertSource;
+  attachments: DevelopersServerRestWikiNodeNewPostRequestAttachmentsInner[] = [];
+  headImgItems: HeadImgItem[] = [];
+  fileItems: DevelopersServerRestWikiNodeNewPostRequestFileItemsInner[] = [];
 
   constructor(params: {
     client: lark.Client,
@@ -49,7 +64,12 @@ export class DocxConverter {
       }
     });
     this.onProgress = params.onProgress;
+    // 解析来源
     this.source = params.source;
+    if (this.source) {
+      // 解析头图列表
+      this.source.headImgItems = JSON.parse(this.source.data.headImg || '[]');
+    }
   }
 
   // 获取指定ID的块
@@ -78,7 +98,12 @@ export class DocxConverter {
   async Convert(): Promise<DocxConvertResult> {
     if (this.pageBlock) {
       const html = await this.ConvertBlockToHTML(this.pageBlock);
-      return { html };
+      return {
+        html,
+        attachments: this.attachments,
+        headImg: JSON.stringify(this.headImgItems),
+        fileItems: this.fileItems,
+      };
     }
     throw new Error("Invalid page block");
   }
@@ -477,24 +502,34 @@ export class DocxConverter {
   // 转换图片块为HTML
   async ConvertImageBlock(block: lark.Block): Promise<string> {
     if (!block.image?.token) return `<p>无效的图片 Block: ${block.block_id}</p>`;
+    const token = block.image.token!;
+    // 优先复用已经上传的图片
+    const headImgItem = this.source?.headImgItems?.find(item => item.url.includes(token));
+    if (headImgItem) {
+      // console.log('Reusing existing image:', headImgItem.url);
+      this.headImgItems.push(headImgItem);
+      return `<img src="${headImgItem.url}" alt="${headImgItem.alt || 'Image'}" />`;
+    }
     try {
       // 下载图片
-      const image = await DownloadFile(this.client, block.image?.token!);
+      const image = await DownloadFile(this.client, token);
       // 获取阿里云 STS 凭证
       const stsResp = await RoboMasterBBSApi.developersServerRestFileOssStsPost();
       const stsData = stsResp.data.data;
-      const object = `${stsData.objectKey}/${block.image?.token}`;
+      const object = `${stsData.objectKey}/${token}`;
       // 上传到阿里云 OSS
       const oss = await AliOSS.GetInstance();
       const putResp = await oss.put(object, image);
       // 返回图片 HTML
       if (putResp.url) {
+        // console.log('Uploaded image to OSS:', putResp.url);
+        this.headImgItems.push({ alt: 'Image', url: putResp.url });
         return `<img src="${putResp.url}" alt="Image" />`;
       }
-      return `<p>图片上传失败: ${block.image?.token}</p>`;
+      return `<p>图片上传失败: ${token}</p>`;
     } catch (error) {
       console.error('Error uploading image:', error);
-      return `<p>图片处理失败: ${block.image?.token}</p>`;
+      return `<p>图片处理失败: ${token}</p>`;
     }
   }
 

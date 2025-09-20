@@ -159,7 +159,7 @@ async function convertLarkToForumTask({ client, task, wikiNode, updateTaskProgre
     onProgress,
     source: { data: postData },
   });
-  const { html } = await converter.Convert();
+  const result = await converter.Convert();
 
   const response = await RoboMasterBBSApi.developersServerRestWikiNodeNewPost('', {
     isPublish: !task.draft,
@@ -168,13 +168,13 @@ async function convertLarkToForumTask({ client, task, wikiNode, updateTaskProgre
     title: document.data?.document?.title || '',
     contactPic: postData.contactPic || '',
     contactText: postData.contactText || '',
-    attachments: postData.attachments,
+    attachments: result.attachments,
     contentType: "HTML",
-    htmlContent: html,
+    htmlContent: result.html,
     markdownContent: "",
     tagIds: postData.tags,
-    headImg: postData.headImg || '',
-    fileItems: postData.fileItems,
+    headImg: result.headImg,
+    fileItems: result.fileItems,
     wikiId: task.forumWikiId || '',
     directory: postData.directory,
     parentId: wikiNode?.parentId || '',
