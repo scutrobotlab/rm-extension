@@ -397,7 +397,8 @@ export class DocxConverter {
     if (!block.file) return `<p>无效的文件 Block: ${block.block_id}</p>`;
     try {
       // 下载文件
-      const file = await DownloadFile(this.client, block.file?.token!);
+      const token = block.file?.token!;
+      const file = await DownloadFile(this.client, token!);
       if (!file) return `<p>文件下载失败: ${block.file?.name}</p>`;
       const name = block.file?.name || 'file';
       const size = file.size || 0;
@@ -406,10 +407,12 @@ export class DocxConverter {
       // 获取阿里云 STS 凭证
       const stsResp = await RoboMasterBBSApi.developersServerRestFileOssStsPost();
       const stsData = stsResp.data.data;
-      const object = `${stsData.objectKey}/${name}`;
+      const object = `${stsData.objectKey}/${token}`; // 使用文件 token 作为对象键，以便于再次上传时判断是否需要跳过
       // 上传到阿里云 OSS
       const oss = await AliOSS.GetInstance();
-      const putResp = await oss.put(object, file);
+      const putResp = await oss.put(object, file, {
+        headers: { 'Content-Disposition': `attachment; filename="${encodeURIComponent(name)}"` } // 设置下载时的文件名
+      });
       // 返回文件 HTML
       if (putResp.url) {
         return `<p><a data-w-e-type="attachment" data-w-e-is-void data-w-e-is-inline href="${putResp.url}" data-file-name="${name}"
