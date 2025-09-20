@@ -151,28 +151,29 @@ async function convertLarkToForumTask({ client, task, wikiNode, updateTaskProgre
 
   // TODO: Draft support
 
+  const postInfo = await RoboMasterBBSApi.developersServerRestPostsInfoIdPost(task.forumPostId);
+  const postData = postInfo.data!.data;
   const converter = new DocxConverter({
     client,
     blocks,
     onProgress,
+    source: { data: postData },
   });
   const { html } = await converter.Convert();
 
-  const postInfo = await RoboMasterBBSApi.developersServerRestPostsInfoIdPost(task.forumPostId);
-  const postData = postInfo.data!.data;
   const response = await RoboMasterBBSApi.developersServerRestWikiNodeNewPost('', {
     isPublish: !task.draft,
     previousId: task.forumPostId,
     id: task.forumPostId,
     title: document.data?.document?.title || '',
-    contactPic: postData.contactPic,
-    contactText: postData.contactText,
+    contactPic: postData.contactPic || '',
+    contactText: postData.contactText || '',
     attachments: postData.attachments,
     contentType: "HTML",
     htmlContent: html,
     markdownContent: "",
     tagIds: postData.tags,
-    headImg: postData.headImg,
+    headImg: postData.headImg || '',
     fileItems: postData.fileItems,
     wikiId: task.forumWikiId || '',
     directory: postData.directory,

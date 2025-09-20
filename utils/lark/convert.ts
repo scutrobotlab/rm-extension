@@ -15,6 +15,11 @@ import { DownloadFile } from "@/utils/lark/utils";
 import { CalculateBlobMD5 } from "@/utils/common/md5";
 import katex from "katex";
 import { TextElement, TextStyle } from "@summer-lights/larksuiteoapi-node-sdk";
+import { DevelopersServerRestPostsInfoIdPost200ResponseData } from "@/utils/robomaster/openapi";
+
+export interface DocxConvertSource {
+  data: DevelopersServerRestPostsInfoIdPost200ResponseData,
+}
 
 export interface DocxConvertResult {
   html: string; // 转换后的 HTML 内容
@@ -25,11 +30,13 @@ export class DocxConverter {
   pageBlock: lark.Block | null = null;
   blockMap: Map<string, lark.Block>;
   onProgress?: (progress: number) => void;
+  source?: DocxConvertSource; // 可选的源数据
 
   constructor(params: {
     client: lark.Client,
     blocks: lark.Block[],
     onProgress?: (progress: number) => void,
+    source?: DocxConvertSource,
   }) {
     this.client = params.client;
     this.blockMap = new Map();
@@ -42,6 +49,7 @@ export class DocxConverter {
       }
     });
     this.onProgress = params.onProgress;
+    this.source = params.source;
   }
 
   // 获取指定ID的块
