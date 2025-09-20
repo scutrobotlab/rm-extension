@@ -16,6 +16,10 @@ import { CalculateBlobMD5 } from "@/utils/common/md5";
 import katex from "katex";
 import { TextElement, TextStyle } from "@summer-lights/larksuiteoapi-node-sdk";
 
+export interface DocxConvertResult {
+  html: string; // 转换后的 HTML 内容
+}
+
 export class DocxConverter {
   client: lark.Client;
   pageBlock: lark.Block | null = null;
@@ -61,6 +65,14 @@ export class DocxConverter {
       return children;
     }
     return [];
+  }
+
+  async Convert(): Promise<DocxConvertResult> {
+    if (this.pageBlock) {
+      const html = await this.ConvertBlockToHTML(this.pageBlock);
+      return { html };
+    }
+    throw new Error("Invalid page block");
   }
 
   async ConvertPageToHTML(): Promise<string> {

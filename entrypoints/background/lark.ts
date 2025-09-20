@@ -156,7 +156,7 @@ async function convertLarkToForumTask({ client, task, wikiNode, updateTaskProgre
     blocks,
     onProgress,
   });
-  const html = await converter.ConvertPageToHTML();
+  const { html } = await converter.Convert();
 
   const postInfo = await RoboMasterBBSApi.developersServerRestPostsInfoIdPost(task.forumPostId);
   const postData = postInfo.data!.data;
