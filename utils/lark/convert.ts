@@ -440,9 +440,26 @@ export class DocxConverter {
   // 转换文件块为HTML
   async ConvertFileBlock(block: lark.Block): Promise<string> {
     if (!block.file) return `<p>无效的文件 Block: ${block.block_id}</p>`;
+    const token = block.file?.token!;
+    // 优先复用已经上传的文件
+    const fileItem = this.source?.data.fileItems?.find(item => item.src.includes(token));
+    if (fileItem) {
+      console.log('Reusing existing file:', fileItem.src);
+      this.attachments.push({
+        name: fileItem.name,
+        src: fileItem.src,
+      });
+      this.fileItems.push({
+        md5: fileItem.md5,
+        name: fileItem.name,
+        src: fileItem.src,
+        len: fileItem.len,
+      });
+      return `<p><a data-w-e-type="attachment" data-w-e-is-void data-w-e-is-inline href="${fileItem.src}" data-file-name="${fileItem.name}"
+      data-file-md5="${fileItem.md5}" data-file-len="${fileItem.len}" data-file-key="" data-file-state="uploadSuccess">${fileItem.name}</a></p>`;
+    }
     try {
       // 下载文件
-      const token = block.file?.token!;
       const file = await DownloadFile(this.client, token!);
       if (!file) return `<p>文件下载失败: ${block.file?.name}</p>`;
       const name = block.file?.name || 'file';
@@ -460,6 +477,19 @@ export class DocxConverter {
       });
       // 返回文件 HTML
       if (putResp.url) {
+        console.log('Uploaded file to OSS:', putResp.url);
+        // 记录附件
+        this.attachments.push({
+          name,
+          src: putResp.url,
+        });
+        // 记录文件项
+        this.fileItems.push({
+          md5,
+          name,
+          src: putResp.url,
+          len: size,
+        });
         return `<p><a data-w-e-type="attachment" data-w-e-is-void data-w-e-is-inline href="${putResp.url}" data-file-name="${name}"
         data-file-md5="${md5}" data-file-len="${size}" data-file-key="${object}" data-file-state="uploadSuccess">${name}</a></p>`;
       }
