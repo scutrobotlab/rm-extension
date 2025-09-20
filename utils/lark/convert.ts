@@ -469,7 +469,7 @@ export class DocxConverter {
       // 获取阿里云 STS 凭证
       const stsResp = await RoboMasterBBSApi.developersServerRestFileOssStsPost();
       const stsData = stsResp.data.data;
-      const object = `${stsData.objectKey}/${token}`; // 使用文件 token 作为对象键，以便于再次上传时判断是否需要跳过
+      const object = `${stsData.objectKey}/${token}/${name}`; // 使用文件 token 作为对象键，以便于再次上传时判断是否需要跳过
       // 上传到阿里云 OSS
       const oss = await AliOSS.GetInstance();
       const putResp = await oss.put(object, file, {
