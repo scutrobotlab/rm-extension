@@ -67,36 +67,50 @@ export interface DevelopersServerRestPostsInfoIdPost200ResponseData {
     'views': number;
     'approvals': number;
     'comments': number;
-    'originalAuthor': string;
-    'originalTitle': string;
-    'originalUrl': string;
+    'originalAuthor': string | null;
+    'originalTitle': string | null;
+    'originalUrl': string | null;
     'directory': string;
     'difficultyScore': number;
     'tags': Array<string>;
-    'solutionId': string;
-    'solution': object;
+    'solutionId': string | null;
+    'solution': object | null;
     'belongWikis': Array<string>;
-    'dynamicCategory': object;
-    'draft': object;
-    'jobCategoryId': object;
+    'dynamicCategory': object | null;
+    'draft': object | null;
+    'jobCategoryId': object | null;
     'canComment': number;
     'timesCited': number;
     'timesCiting': number;
     'history': boolean;
-    'contactText': string;
-    'contactPic': string;
-    'attachments': Array<string>;
-    'fileItems': Array<string>;
-    'references': Array<string>;
+    'contactText': string | null;
+    'contactPic': string | null;
+    'attachments': Array<DevelopersServerRestPostsInfoIdPost200ResponseDataAttachmentsInner>;
+    'fileItems': Array<DevelopersServerRestPostsInfoIdPost200ResponseDataFileItemsInner>;
+    'references': Array<object>;
     'belongTeamContent': boolean;
     'teamInfo': DevelopersServerRestPostsInfoIdPost200ResponseDataTeamInfo;
     'isWikiLiteratureNode': boolean;
 }
+export interface DevelopersServerRestPostsInfoIdPost200ResponseDataAttachmentsInner {
+    'id': number;
+    'src': string;
+    'name': string;
+    'downloads': number;
+}
+export interface DevelopersServerRestPostsInfoIdPost200ResponseDataFileItemsInner {
+    'id': number;
+    'src': string;
+    'name': string;
+    'downloads': number;
+    'md5': string;
+    'len': number;
+}
 export interface DevelopersServerRestPostsInfoIdPost200ResponseDataTeamInfo {
     'id': number;
     'nameZh': string;
-    'nameEn': string;
-    'collegeId': string;
+    'nameEn': string | null;
+    'collegeId': string | null;
     'collegeName': string;
     'teamType': number;
     'avatar': string;
@@ -127,7 +141,7 @@ export interface DevelopersServerRestWikiInfoIdPost200ResponseData {
     'createAt': string;
     'belongTeamContent': boolean;
     'literaturePostsId': number;
-    'teamInfo': DevelopersServerRestPostsInfoIdPost200ResponseDataTeamInfo;
+    'teamInfo': DevelopersServerRestWikiInfoIdPost200ResponseDataTeamInfo;
     'contributeRecords': Array<DevelopersServerRestWikiInfoIdPost200ResponseDataContributeRecordsInner>;
     'openSourceProtocolId': string | null;
     'openSourceProtocolContent': string;
@@ -143,6 +157,15 @@ export interface DevelopersServerRestWikiInfoIdPost200ResponseDataContributeReco
     'contributorId': string;
     'contributorName': string;
 }
+export interface DevelopersServerRestWikiInfoIdPost200ResponseDataTeamInfo {
+    'id': number;
+    'nameZh': string;
+    'nameEn': string;
+    'collegeId': string;
+    'collegeName': string;
+    'teamType': number;
+    'avatar': string;
+}
 export interface DevelopersServerRestWikiNodeNewPost200Response {
     'code': number;
     'message': string;
@@ -156,18 +179,31 @@ export interface DevelopersServerRestWikiNodeNewPostRequest {
     'title': string;
     'contactPic': string;
     'contactText': string;
-    'attachments': Array<string>;
+    'attachments': Array<DevelopersServerRestWikiNodeNewPostRequestAttachmentsInner>;
     'contentType': string;
     'htmlContent': string;
     'markdownContent': string;
     'tagIds': Array<string>;
     'headImg': string;
-    'fileItems': Array<string>;
+    'fileItems': Array<DevelopersServerRestWikiNodeNewPostRequestFileItemsInner>;
     'wikiId': string;
     'directory': string;
     'parentId': string;
     'prevId': string;
-    'references': Array<string>;
+    'references': Array<object>;
+}
+export interface DevelopersServerRestWikiNodeNewPostRequestAttachmentsInner {
+    /**
+     * 名称
+     */
+    'name': string;
+    'src': string;
+}
+export interface DevelopersServerRestWikiNodeNewPostRequestFileItemsInner {
+    'len': number;
+    'md5': string;
+    'name': string;
+    'src': string;
 }
 export interface WikiTreeNode {
     'key': number;

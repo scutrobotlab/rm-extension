@@ -7,8 +7,8 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **id** | **number** |  | [default to undefined]
 **nameZh** | **string** |  | [default to undefined]
-**nameEn** | [**Null**](Null.md) |  | [default to undefined]
-**collegeId** | [**Null**](Null.md) |  | [default to undefined]
+**nameEn** | **string** |  | [default to undefined]
+**collegeId** | **string** |  | [default to undefined]
 **collegeName** | **string** |  | [default to undefined]
 **teamType** | **number** |  | [default to undefined]
 **avatar** | **string** |  | [default to undefined]

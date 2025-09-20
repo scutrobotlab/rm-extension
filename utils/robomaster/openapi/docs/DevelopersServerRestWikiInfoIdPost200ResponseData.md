@@ -24,7 +24,7 @@ Name | Type | Description | Notes
 **createAt** | **string** |  | [default to undefined]
 **belongTeamContent** | **boolean** |  | [default to undefined]
 **literaturePostsId** | **number** |  | [default to undefined]
-**teamInfo** | [**DevelopersServerRestPostsInfoIdPost200ResponseDataTeamInfo**](DevelopersServerRestPostsInfoIdPost200ResponseDataTeamInfo.md) |  | [default to undefined]
+**teamInfo** | [**DevelopersServerRestWikiInfoIdPost200ResponseDataTeamInfo**](DevelopersServerRestWikiInfoIdPost200ResponseDataTeamInfo.md) |  | [default to undefined]
 **contributeRecords** | [**Array&lt;DevelopersServerRestWikiInfoIdPost200ResponseDataContributeRecordsInner&gt;**](DevelopersServerRestWikiInfoIdPost200ResponseDataContributeRecordsInner.md) |  | [default to undefined]
 **openSourceProtocolId** | **string** |  | [default to undefined]
 **openSourceProtocolContent** | **string** |  | [default to undefined]

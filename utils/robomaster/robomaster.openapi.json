@@ -52,7 +52,20 @@
                   "attachments": {
                     "type": "array",
                     "items": {
-                      "type": "string"
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "description": "名称"
+                        },
+                        "src": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "src"
+                      ]
                     }
                   },
                   "contentType": {
@@ -76,7 +89,27 @@
                   "fileItems": {
                     "type": "array",
                     "items": {
-                      "type": "string"
+                      "type": "object",
+                      "properties": {
+                        "len": {
+                          "type": "number"
+                        },
+                        "md5": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "src": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "len",
+                        "md5",
+                        "name",
+                        "src"
+                      ]
                     }
                   },
                   "wikiId": {
@@ -94,7 +127,8 @@
                   "references": {
                     "type": "array",
                     "items": {
-                      "type": "string"
+                      "type": "object",
+                      "properties": {}
                     }
                   }
                 },
@@ -295,13 +329,16 @@
                           "type": "integer"
                         },
                         "originalAuthor": {
-                          "type": "string"
+                          "type": "string",
+                          "nullable": true
                         },
                         "originalTitle": {
-                          "type": "string"
+                          "type": "string",
+                          "nullable": true
                         },
                         "originalUrl": {
-                          "type": "string"
+                          "type": "string",
+                          "nullable": true
                         },
                         "directory": {
                           "type": "string"
@@ -316,11 +353,13 @@
                           }
                         },
                         "solutionId": {
-                          "type": "string"
+                          "type": "string",
+                          "nullable": true
                         },
                         "solution": {
                           "type": "object",
-                          "properties": {}
+                          "properties": {},
+                          "nullable": true
                         },
                         "belongWikis": {
                           "type": "array",
@@ -330,15 +369,18 @@
                         },
                         "dynamicCategory": {
                           "type": "object",
-                          "properties": {}
+                          "properties": {},
+                          "nullable": true
                         },
                         "draft": {
                           "type": "object",
-                          "properties": {}
+                          "properties": {},
+                          "nullable": true
                         },
                         "jobCategoryId": {
                           "type": "object",
-                          "properties": {}
+                          "properties": {},
+                          "nullable": true
                         },
                         "canComment": {
                           "type": "integer"
@@ -353,27 +395,78 @@
                           "type": "boolean"
                         },
                         "contactText": {
-                          "type": "string"
+                          "type": "string",
+                          "nullable": true
                         },
                         "contactPic": {
-                          "type": "string"
+                          "type": "string",
+                          "nullable": true
                         },
                         "attachments": {
                           "type": "array",
                           "items": {
-                            "type": "string"
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "src": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "downloads": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "src",
+                              "name",
+                              "downloads"
+                            ]
                           }
                         },
                         "fileItems": {
                           "type": "array",
                           "items": {
-                            "type": "string"
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "src": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "downloads": {
+                                "type": "integer"
+                              },
+                              "md5": {
+                                "type": "string"
+                              },
+                              "len": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "src",
+                              "name",
+                              "downloads",
+                              "md5",
+                              "len"
+                            ]
                           }
                         },
                         "references": {
                           "type": "array",
                           "items": {
-                            "type": "string"
+                            "type": "object",
+                            "properties": {}
                           }
                         },
                         "belongTeamContent": {
@@ -389,10 +482,12 @@
                               "type": "string"
                             },
                             "nameEn": {
-                              "type": "string"
+                              "type": "string",
+                              "nullable": true
                             },
                             "collegeId": {
-                              "type": "string"
+                              "type": "string",
+                              "nullable": true
                             },
                             "collegeName": {
                               "type": "string"
