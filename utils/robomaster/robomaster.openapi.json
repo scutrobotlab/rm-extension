@@ -91,9 +91,6 @@
                     "items": {
                       "type": "object",
                       "properties": {
-                        "len": {
-                          "type": "number"
-                        },
                         "md5": {
                           "type": "string"
                         },
@@ -102,6 +99,9 @@
                         },
                         "src": {
                           "type": "string"
+                        },
+                        "len": {
+                          "type": "number"
                         }
                       },
                       "required": [

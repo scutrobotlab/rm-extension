@@ -200,10 +200,10 @@ export interface DevelopersServerRestWikiNodeNewPostRequestAttachmentsInner {
     'src': string;
 }
 export interface DevelopersServerRestWikiNodeNewPostRequestFileItemsInner {
-    'len': number;
     'md5': string;
     'name': string;
     'src': string;
+    'len': number;
 }
 export interface WikiTreeNode {
     'key': number;

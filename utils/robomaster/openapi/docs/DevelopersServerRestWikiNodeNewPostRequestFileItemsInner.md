@@ -5,10 +5,10 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**len** | **number** |  | [default to undefined]
 **md5** | **string** |  | [default to undefined]
 **name** | **string** |  | [default to undefined]
 **src** | **string** |  | [default to undefined]
+**len** | **number** |  | [default to undefined]
 
 ## Example
 
@@ -16,10 +16,10 @@ Name | Type | Description | Notes
 import { DevelopersServerRestWikiNodeNewPostRequestFileItemsInner } from './api';
 
 const instance: DevelopersServerRestWikiNodeNewPostRequestFileItemsInner = {
-    len,
     md5,
     name,
     src,
+    len,
 };
 ```
 
