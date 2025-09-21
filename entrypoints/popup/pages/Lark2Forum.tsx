@@ -3,7 +3,7 @@ import { LarkConvertState } from "@/utils/lark/convert_status.ts";
 import { Banner, Progress } from "@douyinfe/semi-ui";
 import { useLarkStore } from "@/entrypoints/popup/store/lark_store.ts";
 import { useLocation } from "react-router-dom";
-import { Lark2ForumReady } from "@/entrypoints/popup/components/Lark2ForumReady.tsx";
+import { Lark2ForumReadyDocument } from "@/entrypoints/popup/components/Lark2ForumReadyDocument.tsx";
 import { onMessage } from "webext-bridge/popup";
 import { LarkConvertStateChangeRequest, MessageId } from "@/entrypoints/message.ts";
 import { Lark2ForumSuccess } from "@/entrypoints/popup/components/Lark2ForumSuccess.tsx";
@@ -87,7 +87,7 @@ export function Lark2Forum() {
       {state === LarkConvertState.Initializing && <Lark2ForumInitializing/>}
       {state === LarkConvertState.NoClient && <Lark2ForumNoClient/>}
       {state === LarkConvertState.Ready && (
-        type === 'document' && <Lark2ForumReady/>
+        type === 'document' && <Lark2ForumReadyDocument/>
       )}
       {state === LarkConvertState.Converting && <Lark2ForumConverting/>}
       {state === LarkConvertState.Success && <Lark2ForumSuccess/>}

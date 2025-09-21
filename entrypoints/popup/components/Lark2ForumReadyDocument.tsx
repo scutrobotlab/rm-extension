@@ -13,7 +13,7 @@ enum ReadyDocumentState {
   Ready = 3, // 准备就绪
 }
 
-export function Lark2ForumReady() {
+export function Lark2ForumReadyDocument() {
   const client = useLarkStore(state => state.client);
   const setState = useLarkStore(state => state.setState);
   const setMessage = useLarkStore(state => state.setMessage);
