@@ -30,8 +30,7 @@ export function Lark2ForumReadyWiki() {
   const [larkUrlError, setLarkUrlError] = useState<string | undefined>(undefined);
   const [larkObject, setLarkObject] = useState<LarkObject | undefined>(undefined);
   const [loading, setLoading] = useState(false);
-
-  const catalogueData: CatalogueItem[] = [];
+  const [catalogueData, setCatalogueData] = useState<CatalogueItem[]>([]);
 
   const onError = (title: string, description: string) => {
     setMessage({
@@ -60,6 +59,47 @@ export function Lark2ForumReadyWiki() {
     }
   }
 
+  const onLoadCatalogue = async (object: LarkObject) => {
+    if (!object.wikiTree) {
+      return;
+    }
+    setLoading(true);
+
+    const loadCatalogue = async (spaceId: string, nodeToken: string) => {
+      const { data } = await client!.wiki.v2.spaceNode.list({
+        path: {
+          space_id: spaceId,
+        },
+        params: {
+          page_size: 50,
+          parent_node_token: nodeToken,
+        },
+      });
+
+      // 使用 Promise.all 并行处理所有子项
+      const nodePromises = data?.items?.map(async (child) => {
+        let children: CatalogueItem[] = [];
+        if (child?.has_child) {
+          // 递归加载子节点，但多个子节点的加载是并行的
+          children = await loadCatalogue(spaceId, child.node_token!);
+        }
+        return {
+          larkToken: child.node_token!,
+          title: child.title!,
+          children: children.length > 0 ? children : undefined,
+          option: 'overwrite',
+        } as CatalogueItem;
+      }) || [];
+
+      return await Promise.all(nodePromises);
+    }
+    const catalogue = await loadCatalogue(object.wikiTree.spaceId, object.wikiTree.rootToken);
+    setCatalogueData(catalogue);
+    console.log('catalogue', catalogue);
+
+    setLoading(false);
+  }
+
   const onCheckLarkUrl = () => {
     setLoading(true);
     (async () => {
@@ -80,6 +120,7 @@ export function Lark2ForumReadyWiki() {
           title: '选择文档',
           description: '请选择需要导入的目录和文档，同名目录和文档会被自动覆盖。',
         })
+        await onLoadCatalogue(object);
       }
     })();
   }

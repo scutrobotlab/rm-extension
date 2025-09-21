@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useCallback } from 'react';
+import React, { useMemo, useCallback, useEffect } from 'react';
 import { get, union, pullAll } from 'lodash-es';
 import { Table, Tag } from '@douyinfe/semi-ui';
 import { RowSelection } from "@douyinfe/semi-ui/lib/es/table/interface";
@@ -11,7 +11,7 @@ const getKey = (record: CatalogueItem): string => get(record, rowKey, 'key');
 export interface CatalogueItem {
   larkToken: string;
   title: string;
-  option: 'overwrite' | 'insert';
+  option: 'overwrite' | 'insert' | 'unknown';
   forumPostId?: string;
   children?: CatalogueItem[];
 }
@@ -28,7 +28,7 @@ export const Lark2ForumReadyWikiCatalogue = ({ data, loading }: {
     // 初始化时选中所有可选行
     const allRowKeys = getAllRowKeys(data);
     setSelectedCatalogueKeys(allRowKeys);
-  }, []);
+  }, [data]);
 
   const columns = useMemo(
     () => [
@@ -36,6 +36,7 @@ export const Lark2ForumReadyWikiCatalogue = ({ data, loading }: {
         title: '文档标题',
         dataIndex: 'title',
         key: 'title',
+        width: '200px',
         render: (text: string, record: CatalogueItem, index: number) => {
           return <span title={text} style={{
             display: 'inline-block',
@@ -117,7 +118,7 @@ export const Lark2ForumReadyWikiCatalogue = ({ data, loading }: {
       setSelectedCatalogueKeys(rowKeys);
       console.log('select', record, rowKeys);
     },
-    [selectedCatalogueKeys, rowKey, childrenRecordName]
+    [selectedCatalogueKeys, rowKey, childrenRecordName, data]
   );
 
   // 找出所有可选的行
@@ -128,7 +129,7 @@ export const Lark2ForumReadyWikiCatalogue = ({ data, loading }: {
       rowKeys = getAllRowKeys(data);
     }
     setSelectedCatalogueKeys(rowKeys);
-  }, []);
+  }, [data]);
 
   // @ts-ignore
   const rowSelection: RowSelection<CatalogueItem> = useMemo(
