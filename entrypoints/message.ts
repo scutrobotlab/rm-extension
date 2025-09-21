@@ -1,4 +1,4 @@
-import { LarkConvertState, LarkObject } from "@/utils/lark/convert_status.ts";
+import { CatalogueItem, LarkConvertState, LarkObject } from "@/utils/lark/convert_status.ts";
 import { ForumObject } from "@/utils/robomaster/convert.ts";
 import { LarkConvertMessage } from "@/entrypoints/popup/store/lark_store.ts";
 
@@ -26,6 +26,7 @@ export interface ConvertLarkToForumRequest extends MessageRequest {
   larkObject: LarkObject;
   forumObject: ForumObject;
   reuseObjects: boolean;
+  catalogueRoot: CatalogueItem;
 }
 
 export interface ConvertLarkToForumResponse extends MessageResponse {

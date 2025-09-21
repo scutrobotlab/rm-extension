@@ -16,6 +16,7 @@ import { Lark2ForumReadyWikiCatalogue } from "@/entrypoints/popup/components/Lar
 import { AxiosError } from "axios";
 import { RoboMasterBBSApi } from "@/utils/robomaster/auth.ts";
 import { WikiTreeNode } from "@/utils/robomaster/openapi";
+import { buildWikiNodeMap, WikiNodeMap } from "@/utils/robomaster/wiki.ts";
 
 enum ReadyWikiState {
   CheckForumUrl = 1, // 检查论坛URL
@@ -71,10 +72,12 @@ export function Lark2ForumReadyWiki() {
     }
     setLoading(true);
 
-    let treeRoot: WikiTreeNode | undefined;
+    let treeRoot: WikiTreeNode;
+    let wikiNodeMap: WikiNodeMap;
     try {
       const forumResponse = await RoboMasterBBSApi.developersServerRestWikiInfoIdPost(forumObject?.wikiSpace?.wikiId!);
       treeRoot = forumResponse.data.data.treeRoot;
+      wikiNodeMap = buildWikiNodeMap(treeRoot);
     } catch (error) {
       onError('加载目录失败', error instanceof AxiosError ? error.message : '未知错误');
       setLoading(false);
@@ -105,6 +108,7 @@ export function Lark2ForumReadyWiki() {
           title: child.title!,
           children: children.length > 0 ? children : undefined,
           forumPostId: forumChildNode?.postsId,
+          forumNode: wikiNodeMap[forumChildNode?.key!],
           option: forumChildNode ? 'overwrite' : 'insert',
         } as CatalogueItem;
       }) || [];

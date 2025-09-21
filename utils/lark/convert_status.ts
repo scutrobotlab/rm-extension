@@ -1,6 +1,7 @@
 import * as lark from "@summer-lights/larksuiteoapi-node-sdk";
 import { AxiosError } from "axios";
 import { larkErrorMsg } from "@/utils/lark/errors.ts";
+import { WikiNode } from "@/utils/robomaster/wiki.ts";
 
 export enum LarkConvertState {
   Initializing = 'Initializing', // 初始化中
@@ -34,6 +35,7 @@ export interface CatalogueItem {
   title: string;
   option: 'overwrite' | 'insert' | 'unknown';
   forumPostId?: string;
+  forumNode?: WikiNode;
   children?: CatalogueItem[];
 }
 
