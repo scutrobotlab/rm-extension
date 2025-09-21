@@ -189,6 +189,21 @@ export function Lark2ForumReady() {
     })();
   }
 
+  const onSubmit = async (values: any) => {
+    const draft = values['draft'] as boolean;
+    const reuseObjects = values['reuseObjects'] as boolean;
+    const resp = await sendMessage<ConvertLarkToForumResponse>(MessageId.ConvertLarkToForum, {
+      draft: draft,
+      larkObject: { ...larkObject! },
+      forumObject: { ...forumObject! },
+      reuseObjects: reuseObjects,
+    }, 'background')
+    if (!resp.success) {
+      onError('导入失败', resp.message || '未知错误');
+      return;
+    }
+  }
+
   useEffect(() => {
     (async () => {
       setState(LarkConvertState.Ready);
@@ -241,21 +256,7 @@ export function Lark2ForumReady() {
           {readyState === ReadyDocumentState.Ready && <div>
               <Text link={{ href: larkUrl, target: '_blank' }}
                     icon={<IconLink/>} underline>{getTitleFromLarkObject(larkObject!)}</Text>
-              <Form style={{ marginTop: '1rem' }}
-                    onSubmit={async (values) => {
-                      const draft = values['draft'] as boolean;
-                      const reuseObjects = values['reuseObjects'] as boolean;
-                      const resp = await sendMessage<ConvertLarkToForumResponse>(MessageId.ConvertLarkToForum, {
-                        draft: draft,
-                        larkObject: { ...larkObject! },
-                        forumObject: { ...forumObject! },
-                        reuseObjects: reuseObjects,
-                      }, 'background')
-                      if (!resp.success) {
-                        onError('导入失败', resp.message || '未知错误');
-                        return;
-                      }
-                    }}
+              <Form style={{ marginTop: '1rem' }} onSubmit={onSubmit}
                     initValues={{
                       draft: false,
                       reuseObjects: true,
