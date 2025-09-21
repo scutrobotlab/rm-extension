@@ -478,7 +478,7 @@ export class DocxConverter {
     // 优先复用已经上传的文件
     const fileItem = this.source?.data.fileItems?.find(item => item.src.includes(token));
     if (fileItem && this.source?.reuseObjects) {
-      console.log('Reusing existing file:', fileItem.src);
+      // console.log('Reusing existing file:', fileItem.src);
       this.attachments.push({
         name: fileItem.name,
         src: fileItem.src,
@@ -511,7 +511,7 @@ export class DocxConverter {
       });
       // 返回文件 HTML
       if (putResp.url) {
-        console.log('Uploaded file to OSS:', putResp.url);
+        // console.log('Uploaded file to OSS:', putResp.url);
         // 记录附件
         this.attachments.push({
           name,
@@ -538,9 +538,9 @@ export class DocxConverter {
   async ConvertGridBlock(block: lark.Block): Promise<string> {
     // 论坛没有分栏的概念，使用一行多列的表格来模拟
     const children = this.GetChildren(block.block_id!);
-    let html = `<table style="width: 100%; table-layout: fixed;"><tbody><tr>`;
+    let html = `<table data-new-ship='yes' data-font-node='' data-topic='' style="width: 100%; table-layout: fixed;"><tbody><tr>`;
     for (const child of children) {
-      html += `<td style="vertical-align: top;">${await this.ConvertBlockToHTML(child)}</td>`;
+      html += `<td colspan="1" rowspan="1" width="auto" style="vertical-align: top;">${await this.ConvertBlockToHTML(child)}</td>`;
     }
     html += `</tr></tbody></table>`;
     return html;
@@ -603,12 +603,12 @@ export class DocxConverter {
     if (!table) return `<p>无效的表格 Block: ${block.block_id}</p>`;
 
     const property = table.property;
-    let html = `<table style="width: 100%; table-layout: fixed;">`;
+    let html = `<table data-new-ship='yes' data-font-node='' data-topic='' style="width: 100%; table-layout: fixed;">`;
     // 列宽
     if (property.column_width && property.column_width.length > 0) {
       html += `<colgroup contentEditable="false">`;
       property.column_width.forEach(width => {
-        html += `<col style="width: ${width}px">`;
+        html += `<col width=NaN></col>`;
       });
       html += `</colgroup>`;
     }
@@ -628,13 +628,13 @@ export class DocxConverter {
             const cellContent = await this.ConvertBlockToHTML(block);
             if (property.header_row && r === 0) {
               // 表头行
-              html += `<th colSpan="1" rowSpan="1" style="">${cellContent}</th>`;
+              html += `<th colspan="1" rowspan="1" width="auto" style="">${cellContent}</th>`;
             } else if (property.header_column && c === 0) {
               // 表头列
-              html += `<th colSpan="1" rowSpan="1" style="">${cellContent}</th>`;
+              html += `<th colspan="1" rowspan="1" width="auto" style="">${cellContent}</th>`;
             } else {
               // 普通单元格
-              html += `<td colSpan="1" rowSpan="1" style="">${cellContent}</td>`;
+              html += `<td colspan="1" rowspan="1" width="auto" style="">${cellContent}</td>`;
             }
           }
         } else {
