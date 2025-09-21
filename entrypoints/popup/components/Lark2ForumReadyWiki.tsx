@@ -166,6 +166,7 @@ export function Lark2ForumReadyWiki() {
   }
 
   const onSubmit = async (values: any) => {
+    const selectedCatalogueKeys = useLarkStore.getState().selectedCatalogueKeys;
     const reuseObjects = values['reuseObjects'] as boolean;
     // @ts-ignore
     const resp = await sendMessage<ConvertLarkToForumResponse>(MessageId.ConvertLarkToForum, {
@@ -174,6 +175,7 @@ export function Lark2ForumReadyWiki() {
       forumObject: { ...forumObject! },
       reuseObjects: reuseObjects,
       catalogueRoot: { ...catalogueRoot! },
+      selectedCatalogueKeys,
     }, 'background')
     if (!resp.success) {
       onError('导入失败', resp.message || '未知错误');

@@ -27,6 +27,7 @@ export interface ConvertLarkToForumRequest extends MessageRequest {
   forumObject: ForumObject;
   reuseObjects: boolean;
   catalogueRoot: CatalogueItem;
+  selectedCatalogueKeys: string[];
 }
 
 export interface ConvertLarkToForumResponse extends MessageResponse {
