@@ -11,6 +11,8 @@ import {
   Lark2ForumReadyWikiCatalogue
 } from "@/entrypoints/popup/components/Lark2ForumReadyWikiCatalogue.tsx";
 import { AxiosError } from "axios";
+import { RoboMasterBBSApi } from "@/utils/robomaster/auth.ts";
+import { WikiTreeNode } from "@/utils/robomaster/openapi";
 
 enum ReadyWikiState {
   CheckForumUrl = 1, // 检查论坛URL
@@ -66,7 +68,17 @@ export function Lark2ForumReadyWiki() {
     }
     setLoading(true);
 
-    const loadCatalogue = async (spaceId: string, nodeToken: string) => {
+    let treeRoot: WikiTreeNode | undefined;
+    try {
+      const forumResponse = await RoboMasterBBSApi.developersServerRestWikiInfoIdPost(forumObject?.wikiSpace?.wikiId!);
+      treeRoot = forumResponse.data.data.treeRoot;
+    } catch (error) {
+      onError('加载目录失败', error instanceof AxiosError ? error.message : '未知错误');
+      setLoading(false);
+      return;
+    }
+
+    const loadCatalogue = async (spaceId: string, nodeToken: string, forumNode: WikiTreeNode | undefined) => {
       const { data } = await client!.wiki.v2.spaceNode.list({
         path: {
           space_id: spaceId,
@@ -79,16 +91,18 @@ export function Lark2ForumReadyWiki() {
 
       // 使用 Promise.all 并行处理所有子项
       const nodePromises = data?.items?.map(async (child) => {
+        const forumChildNode = forumNode?.children?.find(n => n.title === child.title);
         let children: CatalogueItem[] = [];
         if (child?.has_child) {
           // 递归加载子节点，但多个子节点的加载是并行的
-          children = await loadCatalogue(spaceId, child.node_token!);
+          children = await loadCatalogue(spaceId, child.node_token!, forumChildNode);
         }
         return {
           larkToken: child.node_token!,
           title: child.title!,
           children: children.length > 0 ? children : undefined,
-          option: 'overwrite',
+          forumPostId: forumChildNode?.postsId,
+          option: forumChildNode ? 'overwrite' : 'insert',
         } as CatalogueItem;
       }) || [];
 
@@ -96,7 +110,7 @@ export function Lark2ForumReadyWiki() {
     }
 
     try {
-      const catalogue = await loadCatalogue(object.wikiTree.spaceId, object.wikiTree.rootToken);
+      const catalogue = await loadCatalogue(object.wikiTree.spaceId, object.wikiTree.rootToken, treeRoot);
       setCatalogueData(catalogue);
     } catch (error) {
       onError('加载目录失败', error instanceof AxiosError ? error.message : '未知错误');
