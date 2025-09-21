@@ -167,11 +167,13 @@ export function Lark2ForumReadyWiki() {
 
   const onSubmit = async (values: any) => {
     const reuseObjects = values['reuseObjects'] as boolean;
+    // @ts-ignore
     const resp = await sendMessage<ConvertLarkToForumResponse>(MessageId.ConvertLarkToForum, {
       draft: false,
       larkObject: { ...larkObject! },
       forumObject: { ...forumObject! },
       reuseObjects: reuseObjects,
+      catalogueRoot: { ...catalogueRoot! },
     }, 'background')
     if (!resp.success) {
       onError('导入失败', resp.message || '未知错误');
