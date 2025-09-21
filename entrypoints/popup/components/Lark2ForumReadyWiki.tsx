@@ -6,7 +6,10 @@ import { IconLink } from "@douyinfe/semi-icons";
 import { sendMessage } from "webext-bridge/popup";
 import { ConvertLarkToForumResponse, MessageId } from "@/entrypoints/message.ts";
 import { getForumObject } from "@/utils/robomaster/convert.ts";
-import { ChildrenDataSelectedDemo } from "@/entrypoints/popup/components/ChildrenDataSelectedDemo.tsx";
+import {
+  CatalogueItem,
+  Lark2ForumReadyWikiCatalogue
+} from "@/entrypoints/popup/components/Lark2ForumReadyWikiCatalogue.tsx";
 
 enum ReadyWikiState {
   CheckForumUrl = 1, // 检查论坛URL
@@ -76,6 +79,15 @@ export function Lark2ForumReadyWiki() {
     })();
   }
 
+  const onReady = () => {
+    setReadyState(ReadyWikiState.Ready);
+    setMessage({
+      type: 'success',
+      title: '准备就绪',
+      description: '还差最后一步即可开始导入，点击下方按钮开始执行。',
+    });
+  }
+
   const onSubmit = async (values: any) => {
     const draft = values['draft'] as boolean;
     const reuseObjects = values['reuseObjects'] as boolean;
@@ -104,6 +116,33 @@ export function Lark2ForumReadyWiki() {
     })()
   }, []);
 
+  const data: CatalogueItem[] = [
+    {
+      larkToken: 'JFc9wwd0PigNlqkv7mncst5Qnne',
+      title: '1. 团队建设分析',
+      option: 'overwrite',
+      children: [
+        {
+          larkToken: 'UqjVwGXbri6DhHkyB02cy0ABnU2',
+          title: '1.1 本赛季成绩目标',
+          option: 'overwrite',
+          children: [
+            {
+              larkToken: 'WcCQwUJvsib02CkLgtNcGq3LnAc',
+              title: '1.1.1 本赛季成绩与目标的对比',
+              option: 'insert',
+            }
+          ]
+        }
+      ]
+    },
+    {
+      larkToken: 'NlnWwEXqOiKnuPkoW3QcgDjSnkd',
+      title: '1.2 本赛季技术突破目标',
+      option: 'insert',
+    }
+  ];
+
   const { Text } = Typography;
   return (
     <>
@@ -127,7 +166,8 @@ export function Lark2ForumReadyWiki() {
 
           {/* 选择目录 */}
           {readyState === ReadyWikiState.SelectCatalogue && <div>
-              <ChildrenDataSelectedDemo/>
+              <Lark2ForumReadyWikiCatalogue data={data}/>
+              <Button onClick={onReady} style={{ marginTop: '1rem' }}>下一步</Button>
           </div>}
 
           {/* 准备就绪 */}

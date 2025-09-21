@@ -2,21 +2,32 @@ import React, { useMemo, useState, useCallback } from 'react';
 import { get, union, pullAll } from 'lodash-es';
 import { Table, Tag } from '@douyinfe/semi-ui';
 import { RowSelection } from "@douyinfe/semi-ui/lib/es/table/interface";
+import { useLarkStore } from "@/entrypoints/popup/store/lark_store.ts";
 
 const childrenRecordName = 'children';
 const rowKey = 'larkToken';
-const getKey = (record: Item): string => get(record, rowKey, 'key');
+const getKey = (record: CatalogueItem): string => get(record, rowKey, 'key');
 
-interface Item {
+export interface CatalogueItem {
   larkToken: string;
   title: string;
   option: 'overwrite' | 'insert';
   forumPostId?: string;
-  children?: Item[];
+  children?: CatalogueItem[];
 }
 
-export const ChildrenDataSelectedDemo = () => {
-  const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
+export const Lark2ForumReadyWikiCatalogue = ({ data }: {
+  data: CatalogueItem[];
+}) => {
+  const selectedCatalogueKeys = useLarkStore(state => state.selectedCatalogueKeys) || [];
+  const setSelectedCatalogueKeys = useLarkStore(state => state.setSelectedCatalogueKeys) || (() => {
+  });
+
+  useEffect(() => {
+    // 初始化时选中所有可选行
+    const allRowKeys = getAllRowKeys(data);
+    setSelectedCatalogueKeys(allRowKeys);
+  }, []);
 
   const columns = useMemo(
     () => [
@@ -24,7 +35,7 @@ export const ChildrenDataSelectedDemo = () => {
         title: '文档标题',
         dataIndex: 'title',
         key: 'title',
-        render: (text: string, record: Item, index: number) => {
+        render: (text: string, record: CatalogueItem, index: number) => {
           return <span title={text} style={{
             display: 'inline-block',
             maxWidth: '160px',
@@ -38,7 +49,7 @@ export const ChildrenDataSelectedDemo = () => {
         title: '选项',
         dataIndex: 'option',
         key: 'option',
-        render: (text: string, record: Item, index: number) => {
+        render: (text: string, record: CatalogueItem, index: number) => {
           switch (record.option) {
             case "overwrite":
               return <Tag color="orange">覆盖</Tag>;
@@ -53,42 +64,12 @@ export const ChildrenDataSelectedDemo = () => {
     []
   );
 
-  const data: Item[] = useMemo(
-    () => [
-      {
-        larkToken: 'JFc9wwd0PigNlqkv7mncst5Qnne',
-        title: '1. 团队建设分析',
-        option: 'overwrite',
-        children: [
-          {
-            larkToken: 'UqjVwGXbri6DhHkyB02cy0ABnU2',
-            title: '1.1 本赛季成绩目标',
-            option: 'overwrite',
-            children: [
-              {
-                larkToken: 'WcCQwUJvsib02CkLgtNcGq3LnAc',
-                title: '1.1.1 本赛季成绩与目标的对比',
-                option: 'insert',
-              }
-            ]
-          }
-        ]
-      },
-      {
-        larkToken: 'NlnWwEXqOiKnuPkoW3QcgDjSnkd',
-        title: '1.2 本赛季技术突破目标',
-        option: 'insert',
-      }
-    ],
-    []
-  );
-
   // 自定义禁用逻辑
-  const isRecordDisabled = (record: Item) => {
+  const isRecordDisabled = (record: CatalogueItem) => {
     return false;
   };
 
-  const traverse = (data: Item[], res: string[]) => {
+  const traverse = (data: CatalogueItem[], res: string[]) => {
     for (let record of data) {
       const children = get(record, 'children');
       const disabled = isRecordDisabled(record);
@@ -102,14 +83,14 @@ export const ChildrenDataSelectedDemo = () => {
     }
   };
 
-  const getAllRowKeys = (data: Item[]) => {
+  const getAllRowKeys = (data: CatalogueItem[]) => {
     const allRowKeys: string[] = [];
     traverse(data, allRowKeys);
     console.log('allRowKeys', allRowKeys);
     return allRowKeys;
   };
 
-  const findShouldSelectRowKeys = (record: Item, selected: boolean): string[] => {
+  const findShouldSelectRowKeys = (record: CatalogueItem, selected: boolean): string[] => {
     let shouldSelectRowKeys: string[];
     const children = get(record, 'children');
     let childrenRowKeys: string[] = [];
@@ -119,43 +100,43 @@ export const ChildrenDataSelectedDemo = () => {
 
     const key = getKey(record);
     if (!selected) {
-      shouldSelectRowKeys = [...selectedRowKeys];
+      shouldSelectRowKeys = [...selectedCatalogueKeys];
       pullAll(shouldSelectRowKeys, [key, ...childrenRowKeys]);
     } else {
-      shouldSelectRowKeys = union(selectedRowKeys, [key, ...childrenRowKeys]);
+      shouldSelectRowKeys = union(selectedCatalogueKeys, [key, ...childrenRowKeys]);
     }
     return shouldSelectRowKeys;
   };
 
   // 选中一行时需要选中自己可选行
   const doSelect = useCallback(
-    (record: Item | undefined, selected: boolean) => {
+    (record: CatalogueItem | undefined, selected: boolean) => {
       if (!record) return;
       const rowKeys = findShouldSelectRowKeys(record, selected);
-      setSelectedRowKeys(rowKeys);
+      setSelectedCatalogueKeys(rowKeys);
       console.log('select', record, rowKeys);
     },
-    [selectedRowKeys, rowKey, childrenRecordName]
+    [selectedCatalogueKeys, rowKey, childrenRecordName]
   );
 
   // 找出所有可选的行
-  const doSelectAll = useCallback((selected: boolean, selectedRows: Item[]) => {
+  const doSelectAll = useCallback((selected: boolean, selectedRows: CatalogueItem[]) => {
     console.log(selected);
     let rowKeys: string[] = [];
     if (selected) {
       rowKeys = getAllRowKeys(data);
     }
-    setSelectedRowKeys(rowKeys);
+    setSelectedCatalogueKeys(rowKeys);
   }, []);
 
   // @ts-ignore
-  const rowSelection: RowSelection<Item> = useMemo(
+  const rowSelection: RowSelection<CatalogueItem> = useMemo(
     () => ({
-      selectedRowKeys,
+      selectedRowKeys: selectedCatalogueKeys,
       onSelect: doSelect,
       onSelectAll: doSelectAll,
     }),
-    [selectedRowKeys, doSelect, doSelectAll]
+    [selectedCatalogueKeys, doSelect, doSelectAll]
   );
 
   return (

@@ -8,6 +8,7 @@ interface State {
   state: LarkConvertState,
   message?: LarkConvertMessage,
   forumObject?: ForumObject,
+  selectedCatalogueKeys?: string[],
 }
 
 interface Actions {
@@ -15,6 +16,7 @@ interface Actions {
   setState: (state: LarkConvertState) => void,
   setMessage: (message?: LarkConvertMessage) => void,
   setForumObject: (object: ForumObject) => void,
+  setSelectedCatalogueKeys?: (keys: string[]) => void,
 }
 
 export const useLarkStore = create<State & Actions>((set) => ({
@@ -22,10 +24,12 @@ export const useLarkStore = create<State & Actions>((set) => ({
   state: LarkConvertState.Initializing,
   message: undefined,
   forumObject: undefined,
+  selectedCatalogueKeys: [],
   setClient: (client?: lark.Client) => set(() => ({ client })),
   setState: (state: LarkConvertState) => set(() => ({ state })),
   setMessage: (message?: LarkConvertMessage) => set(() => ({ message })),
   setForumObject: (forumObject: ForumObject) => set(() => ({ forumObject })),
+  setSelectedCatalogueKeys: (keys: string[]) => set(() => ({ selectedCatalogueKeys: keys })),
 }));
 
 export interface LarkConvertMessage {
