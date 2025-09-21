@@ -214,10 +214,43 @@ export class DocxConverter {
   async ConvertPageBlock(block: lark.Block): Promise<string> {
     let html = '';
     let children = this.GetChildren(block.block_id!);
+
+    let ulArr = [] as string[]; // 用于存储未闭合的ul标签
+    let olArr = [] as string[]; // 用于存储未闭合的ol标签
+
+    const convertUnclosedTags = () => {
+      let tempHtml = '';
+      if (ulArr.length > 0) {
+        tempHtml += `<ul>${ulArr.join('')}</ul>`;
+        ulArr = [];
+      }
+      if (olArr.length > 0) {
+        tempHtml += `<ol>${olArr.join('')}</ol>`;
+        olArr = [];
+      }
+      return tempHtml;
+    }
+
     for (const [index, child] of children.entries()) {
       this.onProgress?.(index / children.length);
-      html += await this.ConvertBlockToHTML(child);
+      const childHtml = await this.ConvertBlockToHTML(child);
+      switch (child.block_type) {
+        case BlockType.Bullet:
+          ulArr.push(childHtml);
+          break;
+        case BlockType.Ordered:
+          olArr.push(childHtml);
+          break;
+        default:
+          // 在遇到非列表块时，先处理未闭合的列表标签
+          html += convertUnclosedTags();
+          html += childHtml;
+          break;
+      }
     }
+    // 最后处理未闭合的列表标签
+    html += convertUnclosedTags();
+
     this.onProgress?.(1);
     return html;
   }
