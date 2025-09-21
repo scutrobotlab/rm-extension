@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getTitleFromLarkObject, LarkConvertState, LarkObject } from "@/utils/lark/convert_status.ts";
-import { useLarkStore } from "@/entrypoints/popup/store/lark_store.ts";
+import { LarkConvertMessage, useLarkStore } from "@/entrypoints/popup/store/lark_store.ts";
 import { Button, Card, Form, Layout, Row, Space, TextArea, Typography } from "@douyinfe/semi-ui";
 import { AxiosError } from "axios";
 import { larkErrorMsg } from "@/utils/lark/errors.ts";
@@ -8,11 +8,70 @@ import { IconLink } from "@douyinfe/semi-icons";
 import { sendMessage } from "webext-bridge/popup";
 import { ConvertLarkToForumResponse, MessageId } from "@/entrypoints/message.ts";
 import * as lark from "@summer-lights/larksuiteoapi-node-sdk";
+import { ForumObject } from "@/utils/robomaster/convert.ts";
 
 enum ReadyDocumentState {
   CheckForumUrl = 1, // 检查论坛URL
   InputLarkUrl = 2, // 输入飞书文档URL
   Ready = 3, // 准备就绪
+}
+
+export function getForumObject(url: string): {
+  object?: ForumObject,
+  error?: {
+    title: string,
+    description: string,
+  }
+} {
+  const urlObj = new URL(url);
+  const domain = urlObj.hostname;
+  const pathname = urlObj.pathname;
+  if (domain !== 'bbs.robomaster.com') {
+    return {
+      error: { title: '不支持导入', description: '请先前往 RoboMaster 论坛网站，再重新尝试导入。' }
+    }
+  }
+  if (pathname.startsWith('/article/')) {
+    // article - /article/{postId}
+    const postId = pathname.split('/')[2];
+    if (!postId) {
+      return {
+        error: { title: '无法导入', description: '无法解析文章ID，请检查URL是否正确。' }
+      }
+    }
+    return {
+      object: { type: 'document', draft: false, document: { postId } },
+    }
+  } else if (pathname.startsWith('/faq/')) {
+    // faq - /faq/{postId}
+    const postId = pathname.split('/')[2];
+    if (!postId) {
+      return {
+        error: { title: '无法导入', description: '无法解析FAQ ID，请检查URL是否正确。' },
+      }
+    }
+    return {
+      object: { type: 'faq', draft: false, faq: { postId } },
+    }
+  } else if (pathname.startsWith('/wiki/')) {
+    // wiki - /wiki/{wikiId}/{postId}
+    const parts = pathname.split('/');
+    const wikiId = parts[2];
+    const postId = parts[3];
+    if (!wikiId || !postId) {
+      return {
+        error: { title: '无法导入', description: '无法解析Wiki ID或文章ID，请检查URL是否正确。' }
+      }
+    }
+    return {
+      object: { type: 'wiki-page', draft: false, wikiPage: { wikiId, postId } },
+    }
+  } else {
+    // TODO: 正在编辑器草稿页面
+    return {
+      error: { title: '不支持导入', description: '请先前往你可以编辑的文章、FAQ或Wiki页面，再重新尝试导入。' }
+    }
+  }
 }
 
 export function Lark2ForumReady() {
@@ -35,55 +94,6 @@ export function Lark2ForumReady() {
       description,
     });
   }
-
-  const parseUrl = (url: string) => {
-    const urlObj = new URL(url);
-    const domain = urlObj.hostname;
-    const pathname = urlObj.pathname;
-    if (domain !== 'bbs.robomaster.com') {
-      onError('不支持导入', '请先前往 RoboMaster 论坛网站，再重新尝试导入。');
-      return;
-    }
-    if (pathname.startsWith('/article/')) {
-      // article - /article/{postId}
-      const postId = pathname.split('/')[2];
-      if (!postId) {
-        onError('无法导入', '无法解析文章ID，请检查URL是否正确。');
-        return;
-      }
-      setForumObject({ type: 'document', draft: false, document: { postId } });
-    } else if (pathname.startsWith('/faq/')) {
-      // faq - /faq/{postId}
-      const postId = pathname.split('/')[2];
-      if (!postId) {
-        onError('无法导入', '无法解析FAQ ID，请检查URL是否正确。');
-        return;
-      }
-      setForumObject({ type: 'faq', draft: false, faq: { postId } });
-    } else if (pathname.startsWith('/wiki/')) {
-      // wiki - /wiki/{wikiId}/{postId}
-      const parts = pathname.split('/');
-      const wikiId = parts[2];
-      const postId = parts[3];
-      if (!wikiId || !postId) {
-        onError('无法导入', '无法解析Wiki ID或文章ID，请检查URL是否正确。');
-        return;
-      }
-      setForumObject({ type: 'wiki-page', draft: false, wikiPage: { wikiId, postId } });
-    } else {
-      // TODO: 正在编辑器草稿页面
-      onError('不支持导入', '请先前往你可以编辑的文章、FAQ或Wiki页面，再重新尝试导入。');
-      return;
-    }
-
-    setLoading(false);
-    setReadyState(ReadyDocumentState.InputLarkUrl);
-    setMessage({
-      type: 'info',
-      title: '完善信息',
-      description: '请将需要导入的飞书文档链接填写到下方输入框。',
-    })
-  };
 
   const checkLarkUrl = (url: string) => {
     const onLarkUrlError = (msg: string | undefined) => {
@@ -179,7 +189,21 @@ export function Lark2ForumReady() {
       chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
         if (tabs && tabs.length > 0 && tabs[0].url) {
           const url = tabs[0].url;
-          parseUrl(url);
+          const { object, error } = getForumObject(url);
+          setLoading(false);
+          if (error) {
+            onError(error.title, error.description);
+            return;
+          }
+          if (object) {
+            setForumObject(object);
+            setMessage({
+              type: 'info',
+              title: '完善信息',
+              description: '请将需要导入的飞书文档链接填写到下方输入框。',
+            })
+          }
+          setReadyState(ReadyDocumentState.InputLarkUrl);
         }
       });
     })()
