@@ -31,6 +31,7 @@ interface ConvertLarkToForumTask {
   larkToken: string,
   forumWikiId?: string,
   forumPostId: string,
+  reuseObjects: boolean,
 }
 
 async function convertLarkToForum(req: ConvertLarkToForumRequest) {
@@ -45,6 +46,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
     const tasks: ConvertLarkToForumTask[] = [];
     let task = {
       draft: req.draft,
+      reuseObjects: req.reuseObjects,
     } as ConvertLarkToForumTask;
     // 解析来源的飞书文档
     switch (req.larkObject.type) {
@@ -157,7 +159,7 @@ async function convertLarkToForumTask({ client, task, wikiNode, updateTaskProgre
     client,
     blocks,
     onProgress,
-    source: { data: postData },
+    source: { data: postData, reuseObjects: task.reuseObjects },
   });
   const result = await converter.Convert();
 

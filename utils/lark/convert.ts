@@ -22,6 +22,7 @@ import {
 
 export interface DocxConvertSource {
   data: DevelopersServerRestPostsInfoIdPost200ResponseData,
+  reuseObjects?: boolean; // 是否复用对象存储已有的图片和文件
   headImgItems?: HeadImgItem[];
 }
 
@@ -443,7 +444,7 @@ export class DocxConverter {
     const token = block.file?.token!;
     // 优先复用已经上传的文件
     const fileItem = this.source?.data.fileItems?.find(item => item.src.includes(token));
-    if (fileItem) {
+    if (fileItem && this.source?.reuseObjects) {
       console.log('Reusing existing file:', fileItem.src);
       this.attachments.push({
         name: fileItem.name,
@@ -535,7 +536,7 @@ export class DocxConverter {
     const token = block.image.token!;
     // 优先复用已经上传的图片
     const headImgItem = this.source?.headImgItems?.find(item => item.url.includes(token));
-    if (headImgItem) {
+    if (headImgItem && this.source?.reuseObjects) {
       // console.log('Reusing existing image:', headImgItem.url);
       this.headImgItems.push(headImgItem);
       return `<img src="${headImgItem.url}" alt="${headImgItem.alt || 'Image'}" />`;

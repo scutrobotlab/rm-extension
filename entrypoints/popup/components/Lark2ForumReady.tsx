@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { getTitleFromLarkObject, LarkConvertState, LarkObject } from "@/utils/lark/convert_status.ts";
 import { useLarkStore } from "@/entrypoints/popup/store/lark_store.ts";
-import { Button, Form, Layout, TextArea, Typography } from "@douyinfe/semi-ui";
+import { Button, Card, Form, Layout, Row, Space, TextArea, Typography } from "@douyinfe/semi-ui";
 import { AxiosError } from "axios";
 import { larkErrorMsg } from "@/utils/lark/errors.ts";
 import { IconLink } from "@douyinfe/semi-icons";
@@ -213,19 +213,29 @@ export function Lark2ForumReady() {
           {readyState === ReadyDocumentState.Ready && <div>
               <Text link={{ href: larkUrl, target: '_blank' }}
                     icon={<IconLink/>} underline>{getTitleFromLarkObject(larkObject!)}</Text>
-              <Form onSubmit={async (values) => {
-                const draft = values['draft'] as boolean;
-                const resp = await sendMessage<ConvertLarkToForumResponse>(MessageId.ConvertLarkToForum, {
-                  draft: draft,
-                  larkObject: { ...larkObject! },
-                  forumObject: { ...forumObject! },
-                }, 'background')
-                if (!resp.success) {
-                  onError('导入失败', resp.message || '未知错误');
-                  return;
-                }
-              }}>
-                  <Form.Switch field={'draft'} label='作为草稿导入' defaultValue={false}/>
+              <Form style={{ marginTop: '1rem' }}
+                    onSubmit={async (values) => {
+                      const draft = values['draft'] as boolean;
+                      const reuseObjects = values['reuseObjects'] as boolean;
+                      const resp = await sendMessage<ConvertLarkToForumResponse>(MessageId.ConvertLarkToForum, {
+                        draft: draft,
+                        larkObject: { ...larkObject! },
+                        forumObject: { ...forumObject! },
+                        reuseObjects: reuseObjects,
+                      }, 'background')
+                      if (!resp.success) {
+                        onError('导入失败', resp.message || '未知错误');
+                        return;
+                      }
+                    }}
+                    initValues={{
+                      draft: false,
+                      reuseObjects: true,
+                    }}>
+                  <Card>
+                      <Form.Switch field={'draft'} label='作为草稿导入' labelPosition='left'/>
+                      <Form.Switch field={'reuseObjects'} label='复用已上传的资源' labelPosition='left'/>
+                  </Card>
                   <Button style={{ marginTop: '1rem' }} htmlType={'submit'}>开始执行</Button>
               </Form>
           </div>}

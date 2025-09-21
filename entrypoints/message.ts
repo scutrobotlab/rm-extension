@@ -25,6 +25,7 @@ export interface ConvertLarkToForumRequest extends MessageRequest {
   draft: boolean;
   larkObject: LarkObject;
   forumObject: ForumObject;
+  reuseObjects: boolean;
 }
 
 export interface ConvertLarkToForumResponse extends MessageResponse {
