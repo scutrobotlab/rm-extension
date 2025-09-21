@@ -24,11 +24,13 @@ export function Index() {
                 飞书文档转 RM 论坛文章
               </Button>
             </Link>
-            <Button
-              iconPosition={'right'}
-              icon={<IconArrowRight/>}>
-              飞书知识库转 RM 论坛专栏
-            </Button>
+            <Link to={'/lark2forum?type=wiki'}>
+              <Button
+                iconPosition={'right'}
+                icon={<IconArrowRight/>}>
+                飞书知识库转 RM 论坛专栏
+              </Button>
+            </Link>
           </Space>
         </Card>
 

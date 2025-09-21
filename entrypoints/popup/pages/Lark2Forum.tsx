@@ -13,6 +13,7 @@ import { Lark2ForumCanceled } from "@/entrypoints/popup/components/Lark2ForumCan
 import { NewLarkClient } from "@/utils/lark/client.ts";
 import { Lark2ForumNoClient } from "@/entrypoints/popup/components/Lark2ForumNoClient.tsx";
 import { Lark2ForumInitializing } from "@/entrypoints/popup/components/Lark2ForumInitializing.tsx";
+import { Lark2ForumReadyWiki } from "@/entrypoints/popup/components/Lark2ForumReadyWiki.tsx";
 
 export function Lark2Forum() {
   const state = useLarkStore(state => state.state);
@@ -86,9 +87,10 @@ export function Lark2Forum() {
       />}
       {state === LarkConvertState.Initializing && <Lark2ForumInitializing/>}
       {state === LarkConvertState.NoClient && <Lark2ForumNoClient/>}
-      {state === LarkConvertState.Ready && (
-        type === 'document' && <Lark2ForumReadyDocument/>
-      )}
+      {state === LarkConvertState.Ready && <>
+        {type === 'document' && <Lark2ForumReadyDocument/>}
+        {type === 'wiki' && <Lark2ForumReadyWiki/>}
+      </>}
       {state === LarkConvertState.Converting && <Lark2ForumConverting/>}
       {state === LarkConvertState.Success && <Lark2ForumSuccess/>}
       {state === LarkConvertState.Failed && <Lark2ForumFailed/>}
