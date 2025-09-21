@@ -181,7 +181,7 @@ async function convertLarkToForumTask({ client, task, wikiNode, updateTaskProgre
     directory: postData.directory,
     parentId: wikiNode?.parentId || '',
     prevId: wikiNode?.prevId || '',
-    references: postData.references,
+    references: postData.references || [],
   });
   if (!response.data.success) {
     throw new Error(`转换失败[${response.data.code}]: ${response.data.message}`);
