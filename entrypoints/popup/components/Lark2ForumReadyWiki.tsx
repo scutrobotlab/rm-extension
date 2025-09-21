@@ -78,7 +78,7 @@ export function Lark2ForumReadyWiki() {
         setMessage({
           type: 'info',
           title: '选择文档',
-          description: '请在下方选择需要导入的目录和文档。',
+          description: '请选择需要导入的目录和文档，同名目录和文档会被自动覆盖。',
         })
       }
     })();
@@ -144,7 +144,7 @@ export function Lark2ForumReadyWiki() {
 
           {/* 选择目录 */}
           {readyState === ReadyWikiState.SelectCatalogue && <div>
-              <Lark2ForumReadyWikiCatalogue data={catalogueData}/>
+              <Lark2ForumReadyWikiCatalogue data={catalogueData} loading={loading}/>
               <Button onClick={onReady} style={{ marginTop: '1rem' }}>下一步</Button>
           </div>}
 

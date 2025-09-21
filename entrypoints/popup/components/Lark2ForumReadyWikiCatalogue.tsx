@@ -16,8 +16,9 @@ export interface CatalogueItem {
   children?: CatalogueItem[];
 }
 
-export const Lark2ForumReadyWikiCatalogue = ({ data }: {
+export const Lark2ForumReadyWikiCatalogue = ({ data, loading }: {
   data: CatalogueItem[];
+  loading: boolean;
 }) => {
   const selectedCatalogueKeys = useLarkStore(state => state.selectedCatalogueKeys) || [];
   const setSelectedCatalogueKeys = useLarkStore(state => state.setSelectedCatalogueKeys) || (() => {
@@ -141,6 +142,7 @@ export const Lark2ForumReadyWikiCatalogue = ({ data }: {
 
   return (
     <Table
+      loading={loading}
       columns={columns}
       rowKey={rowKey}
       childrenRecordName={childrenRecordName}
