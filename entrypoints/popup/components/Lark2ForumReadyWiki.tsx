@@ -67,7 +67,11 @@ export function Lark2ForumReadyWiki() {
       if (object) {
         setLarkObject(object);
         setReadyState(ReadyWikiState.SelectCatalogue);
-        // TODO: 选择目录
+        setMessage({
+          type: 'info',
+          title: '选择文档',
+          description: '请在下方选择需要导入的目录和文档。',
+        })
       }
     })();
   }
