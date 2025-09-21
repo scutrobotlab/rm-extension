@@ -33,7 +33,7 @@ export interface LarkObject {
 export interface CatalogueItem {
   larkToken: string;
   title: string;
-  option: 'overwrite' | 'insert' | 'unknown';
+  option: 'overwrite' | 'insert' | 'none';
   forumPostId?: string;
   forumNode?: WikiNode;
   children?: CatalogueItem[];

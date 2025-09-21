@@ -37,7 +37,7 @@ export function Lark2ForumReadyWiki() {
   const [larkUrlError, setLarkUrlError] = useState<string | undefined>(undefined);
   const [larkObject, setLarkObject] = useState<LarkObject | undefined>(undefined);
   const [loading, setLoading] = useState(false);
-  const [catalogueData, setCatalogueData] = useState<CatalogueItem[]>([]);
+  const [catalogueRoot, setCatalogueRoot] = useState<CatalogueItem | undefined>(undefined);
 
   const onError = (title: string, description: string) => {
     setMessage({
@@ -98,6 +98,7 @@ export function Lark2ForumReadyWiki() {
       // 使用 Promise.all 并行处理所有子项
       const nodePromises = data?.items?.map(async (child) => {
         const forumChildNode = forumNode?.children?.find(n => n.title === child.title);
+        const forumPostId = forumChildNode?.postsId.toString();
         let children: CatalogueItem[] = [];
         if (child?.has_child) {
           // 递归加载子节点，但多个子节点的加载是并行的
@@ -107,8 +108,8 @@ export function Lark2ForumReadyWiki() {
           larkToken: child.node_token!,
           title: child.title!,
           children: children.length > 0 ? children : undefined,
-          forumPostId: forumChildNode?.postsId,
-          forumNode: wikiNodeMap[forumChildNode?.key!],
+          forumPostId: forumPostId,
+          forumNode: forumChildNode ? wikiNodeMap[forumPostId!] : undefined,
           option: forumChildNode ? 'overwrite' : 'insert',
         } as CatalogueItem;
       }) || [];
@@ -117,8 +118,16 @@ export function Lark2ForumReadyWiki() {
     }
 
     try {
-      const catalogue = await loadCatalogue(object.wikiTree.spaceId, object.wikiTree.rootToken, treeRoot);
-      setCatalogueData(catalogue);
+      const children = await loadCatalogue(object.wikiTree.spaceId, object.wikiTree.rootToken, treeRoot);
+      const catalogueRoot: CatalogueItem = {
+        larkToken: object.wikiTree.rootToken,
+        title: object.wikiTree.title,
+        children: children,
+        forumPostId: treeRoot.postsId.toString(),
+        forumNode: wikiNodeMap[treeRoot.postsId.toString()],
+        option: 'none',
+      }
+      setCatalogueRoot(catalogueRoot);
     } catch (error) {
       onError('加载目录失败', error instanceof AxiosError ? error.message : '未知错误');
     }
@@ -206,7 +215,7 @@ export function Lark2ForumReadyWiki() {
 
           {/* 选择目录 */}
           {readyState === ReadyWikiState.SelectCatalogue && <div>
-              <Lark2ForumReadyWikiCatalogue data={catalogueData} loading={loading}/>
+              <Lark2ForumReadyWikiCatalogue data={catalogueRoot?.children || []} loading={loading}/>
               <Button onClick={onReady} style={{ marginTop: '1rem' }}>下一步</Button>
           </div>}
 
