@@ -56,7 +56,7 @@ export function Lark2ForumReadyDocument() {
   const onCheckLarkUrl = () => {
     setLoading(true);
     (async () => {
-      const { object, error } = await getLarkObject(client, larkUrl);
+      const { object, error } = await getLarkObject(client, larkUrl, 'document');
       setLoading(false);
       if (error) {
         setLarkUrlError(error);

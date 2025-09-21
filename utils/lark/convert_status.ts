@@ -23,6 +23,7 @@ export interface LarkObject {
     title: string; // wiki 页面标题
   },
   wikiTree?: {
+    spaceId: string; // wiki 空间 ID
     rootToken: string; // wiki 树根节点 token
     title: string; // wiki 空间标题
   },
@@ -39,7 +40,7 @@ export function getTitleFromLarkObject(larkObject: LarkObject): string | undefin
   return undefined;
 }
 
-export async function getLarkObject(client?: lark.Client, url?: string): Promise<{
+export async function getLarkObject(client: lark.Client | undefined, url: string | undefined, type: 'document' | 'wiki'): Promise<{
   object?: LarkObject,
   error?: string,
 }> {
@@ -56,58 +57,68 @@ export async function getLarkObject(client?: lark.Client, url?: string): Promise
     return { error: '请输入有效的飞书文档链接' }
   }
   const pathname = urlObj.pathname;
-  let type: 'docx' | 'wiki-page' | undefined = undefined;
   let token: string | undefined = undefined;
-  if (pathname.startsWith('/docs/')) {
-    return { error: '请输入有效的飞书文档链接' }
-  } else if (pathname.startsWith('/docx/')) {
-    // docx - /docx/{token}
-    type = 'docx';
-    token = pathname.split('/')[2];
-    if (!token) {
-      return { error: '请检查URL是否正确。' }
-    }
-  } else if (pathname.startsWith('/wiki/')) {
-    // wiki - /wiki/{token}
-    type = 'wiki-page';
-    token = pathname.split('/')[2];
-    if (!token) {
-      return { error: '请检查URL是否正确。' }
-    }
-  } else {
-    return { error: '请检查URL是否正确。' }
-  }
-
   try {
-    const resp = await client!.docx.document.get({
-      path: {
-        document_id: token,
-      }
-    });
-    const title = resp.data?.document?.title
     switch (type) {
-      case 'docx':
-        return {
-          object: {
-            type: 'docx',
-            docx: { documentId: token!, title: title || '未命名文档', }
+      case 'document':
+        if (pathname.startsWith('/docs/')) {
+          return { error: '请输入有效的飞书文档链接' }
+        } else if (pathname.startsWith('/docx/')) {
+          // docx - /docx/{token}
+          token = pathname.split('/')[2];
+          if (!token) {
+            return { error: '请检查URL是否正确。' }
           }
-        };
-      case 'wiki-page':
-        return {
-          object: {
-            type: 'wiki-page',
-            wikiPage: { token: token!, title: title || '未命名文档', }
+          const resp = await client.docx.document.get({
+            path: { document_id: token, }
+          });
+          const title = resp.data?.document?.title
+          if (title) {
+            return { object: { type: 'docx', docx: { documentId: token, title } } };
           }
-        };
+        } else if (pathname.startsWith('/wiki/')) {
+          // wiki - /wiki/{token}
+          token = pathname.split('/')[2];
+          if (!token) {
+            return { error: '请检查URL是否正确。' }
+          }
+          const resp = await client.docx.document.get({
+            path: { document_id: token, }
+          });
+          const title = resp.data?.document?.title
+          if (title) {
+            return { object: { type: 'wiki-page', wikiPage: { token, title } } };
+          }
+        } else {
+          return { error: '请检查URL是否正确。' }
+        }
+        return { error: '请检查URL是否正确。' }
+      case 'wiki':
+        // wiki - /wiki/{token}
+        token = pathname.split('/')[2];
+        if (!token) {
+          return { error: '请检查URL是否正确。' }
+        }
+        const resp = await client.wiki.space.getNode({
+          params: { token: token, }
+        })
+        const title = resp.data?.node?.title
+        if (title) {
+          return {
+            object: {
+              type: 'wiki-tree',
+              wikiTree: { spaceId: resp.data!.node!.space_id!, rootToken: token, title }
+            }
+          };
+        }
+        return { error: '请检查URL是否正确。' }
       default:
-        return { error: '不支持的飞书文档链接，请检查URL是否正确。' }
+        return { error: '请检查URL是否正确。' }
     }
   } catch (e) {
     if (e instanceof AxiosError) {
       return { error: larkErrorMsg(e) || '请检查URL是否正确。' }
     }
+    return { error: '未知错误。' }
   }
-
-  return { error: '请检查URL是否正确。' }
 }

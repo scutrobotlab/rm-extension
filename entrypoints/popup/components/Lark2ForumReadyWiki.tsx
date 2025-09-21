@@ -31,6 +31,8 @@ export function Lark2ForumReadyWiki() {
   const [larkObject, setLarkObject] = useState<LarkObject | undefined>(undefined);
   const [loading, setLoading] = useState(false);
 
+  const catalogueData: CatalogueItem[] = [];
+
   const onError = (title: string, description: string) => {
     setMessage({
       type: 'danger',
@@ -61,7 +63,10 @@ export function Lark2ForumReadyWiki() {
   const onCheckLarkUrl = () => {
     setLoading(true);
     (async () => {
-      const { object, error } = await getLarkObject(client, larkUrl);
+      const { object, error } = await getLarkObject(client, larkUrl, 'wiki');
+      client?.wiki.spaceNode.listWithIterator({
+        path: { space_id: object?.wikiTree?.rootToken },
+      })
       setLoading(false);
       if (error) {
         setLarkUrlError(error);
@@ -116,33 +121,6 @@ export function Lark2ForumReadyWiki() {
     })()
   }, []);
 
-  const data: CatalogueItem[] = [
-    {
-      larkToken: 'JFc9wwd0PigNlqkv7mncst5Qnne',
-      title: '1. 团队建设分析',
-      option: 'overwrite',
-      children: [
-        {
-          larkToken: 'UqjVwGXbri6DhHkyB02cy0ABnU2',
-          title: '1.1 本赛季成绩目标',
-          option: 'overwrite',
-          children: [
-            {
-              larkToken: 'WcCQwUJvsib02CkLgtNcGq3LnAc',
-              title: '1.1.1 本赛季成绩与目标的对比',
-              option: 'insert',
-            }
-          ]
-        }
-      ]
-    },
-    {
-      larkToken: 'NlnWwEXqOiKnuPkoW3QcgDjSnkd',
-      title: '1.2 本赛季技术突破目标',
-      option: 'insert',
-    }
-  ];
-
   const { Text } = Typography;
   return (
     <>
@@ -166,7 +144,7 @@ export function Lark2ForumReadyWiki() {
 
           {/* 选择目录 */}
           {readyState === ReadyWikiState.SelectCatalogue && <div>
-              <Lark2ForumReadyWikiCatalogue data={data}/>
+              <Lark2ForumReadyWikiCatalogue data={catalogueData}/>
               <Button onClick={onReady} style={{ marginTop: '1rem' }}>下一步</Button>
           </div>}
 
