@@ -74,6 +74,79 @@ export function getForumObject(url: string): {
   }
 }
 
+export async function getLarkObject(client?: lark.Client, url?: string): Promise<{
+  object?: LarkObject,
+  error?: string,
+}> {
+  if (!client) {
+    return { error: '飞书客户端未初始化，请先初始化。' }
+  }
+  if (!url) {
+    return { error: '请输入飞书文档链接' }
+  }
+  let urlObj: URL;
+  try {
+    urlObj = new URL(url);
+  } catch (e) {
+    return { error: '请输入有效的飞书文档链接' }
+  }
+  const pathname = urlObj.pathname;
+  let type: 'docx' | 'wiki-page' | undefined = undefined;
+  let token: string | undefined = undefined;
+  if (pathname.startsWith('/docs/')) {
+    return { error: '请输入有效的飞书文档链接' }
+  } else if (pathname.startsWith('/docx/')) {
+    // docx - /docx/{token}
+    type = 'docx';
+    token = pathname.split('/')[2];
+    if (!token) {
+      return { error: '请检查URL是否正确。' }
+    }
+  } else if (pathname.startsWith('/wiki/')) {
+    // wiki - /wiki/{token}
+    type = 'wiki-page';
+    token = pathname.split('/')[2];
+    if (!token) {
+      return { error: '请检查URL是否正确。' }
+    }
+  } else {
+    return { error: '请检查URL是否正确。' }
+  }
+
+  try {
+    const resp = await client!.docx.document.get({
+      path: {
+        document_id: token,
+      }
+    });
+    const title = resp.data?.document?.title
+    switch (type) {
+      case 'docx':
+        return {
+          object: {
+            type: 'docx',
+            docx: { documentId: token!, title: title || '未命名文档', }
+          }
+        };
+      case 'wiki-page':
+        return {
+          object: {
+            type: 'wiki-page',
+            wikiPage: { token: token!, title: title || '未命名文档', }
+          }
+        };
+      default:
+        return { error: '不支持的飞书文档链接，请检查URL是否正确。' }
+    }
+  } catch (e) {
+    if (e instanceof AxiosError) {
+      return { error: larkErrorMsg(e) || '请检查URL是否正确。' }
+    }
+  }
+
+  return { error: '请检查URL是否正确。' }
+}
+
 export function Lark2ForumReady() {
   const client = useLarkStore(state => state.client);
   const setState = useLarkStore(state => state.setState);
@@ -95,89 +168,23 @@ export function Lark2ForumReady() {
     });
   }
 
-  const checkLarkUrl = (url: string) => {
-    const onLarkUrlError = (msg: string | undefined) => {
-      setLarkUrlError(msg);
-      if (msg) setLoading(false);
-    }
-    setLarkUrlError(undefined);
-    if (!url) {
-      onLarkUrlError('请输入飞书文档链接');
-      return;
-    }
-    let urlObj: URL;
-    try {
-      urlObj = new URL(url);
-    } catch (e) {
-      onLarkUrlError('请输入有效的飞书文档链接');
-      return;
-    }
-    const pathname = urlObj.pathname;
-    let type: 'docx' | 'wiki-page' | undefined = undefined;
-    let token: string | undefined = undefined;
-    if (pathname.startsWith('/docs/')) {
-      onLarkUrlError('不支持旧版文档链接');
-      return;
-    } else if (pathname.startsWith('/docx/')) {
-      // docx - /docx/{token}
-      type = 'docx';
-      token = pathname.split('/')[2];
-      if (!token) {
-        onLarkUrlError('无法解析文档ID，请检查URL是否正确。');
-        return;
-      }
-    } else if (pathname.startsWith('/wiki/')) {
-      // wiki - /wiki/{token}
-      type = 'wiki-page';
-      token = pathname.split('/')[2];
-      if (!token) {
-        onLarkUrlError('无法解析Wiki ID，请检查URL是否正确。');
-        return;
-      }
-    } else {
-      onLarkUrlError('不支持的飞书文档链接，请检查URL是否正确。');
-      return;
-    }
-
+  const onCheckLarkUrl = () => {
+    setLoading(true);
     (async () => {
-      if (!client) {
-        onLarkUrlError('飞书客户端未初始化，请先初始化。');
+      const { object, error } = await getLarkObject(client, larkUrl);
+      setLoading(false);
+      if (error) {
+        setLarkUrlError(error);
         return;
       }
-      try {
-        const resp = await client!.docx.document.get({
-          path: {
-            document_id: token,
-          }
-        });
-        const title = resp.data?.document?.title
-        switch (type) {
-          case 'docx':
-            setLarkObject({
-              type: 'docx',
-              docx: { documentId: token!, title: title || '未命名文档', }
-            });
-            break;
-          case 'wiki-page':
-            setLarkObject({
-              type: 'wiki-page',
-              wikiPage: { token: token!, title: title || '未命名文档', }
-            });
-            break;
-        }
-
-        setLoading(false);
+      if (object) {
+        setLarkObject(object);
         setReadyState(ReadyDocumentState.Ready);
         setMessage({
           type: 'success',
           title: '准备就绪',
           description: '已成功解析飞书文档链接，点击下方按钮开始导入。',
-        })
-      } catch (e) {
-        if (e instanceof AxiosError) {
-          onLarkUrlError(larkErrorMsg(e));
-          return;
-        }
+        });
       }
     })();
   }
@@ -224,10 +231,7 @@ export function Lark2ForumReady() {
                   value={larkUrl}
                   onChange={setLarkUrl}
               ></TextArea>
-              <Button onClick={() => {
-                setLoading(true);
-                checkLarkUrl(larkUrl);
-              }} loading={loading} style={{ marginTop: '1rem' }}>下一步</Button>
+              <Button onClick={onCheckLarkUrl} loading={loading} style={{ marginTop: '1rem' }}>下一步</Button>
             {larkUrlError && <div style={{ marginTop: '0.5rem' }}>
                 <Typography.Text type={'danger'}>{larkUrlError}</Typography.Text>
             </div>}
