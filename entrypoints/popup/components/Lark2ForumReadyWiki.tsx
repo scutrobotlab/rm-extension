@@ -10,6 +10,7 @@ import {
   CatalogueItem,
   Lark2ForumReadyWikiCatalogue
 } from "@/entrypoints/popup/components/Lark2ForumReadyWikiCatalogue.tsx";
+import { AxiosError } from "axios";
 
 enum ReadyWikiState {
   CheckForumUrl = 1, // 检查论坛URL
@@ -93,10 +94,13 @@ export function Lark2ForumReadyWiki() {
 
       return await Promise.all(nodePromises);
     }
-    const catalogue = await loadCatalogue(object.wikiTree.spaceId, object.wikiTree.rootToken);
-    setCatalogueData(catalogue);
-    console.log('catalogue', catalogue);
 
+    try {
+      const catalogue = await loadCatalogue(object.wikiTree.spaceId, object.wikiTree.rootToken);
+      setCatalogueData(catalogue);
+    } catch (error) {
+      onError('加载目录失败', error instanceof AxiosError ? error.message : '未知错误');
+    }
     setLoading(false);
   }
 
@@ -104,9 +108,6 @@ export function Lark2ForumReadyWiki() {
     setLoading(true);
     (async () => {
       const { object, error } = await getLarkObject(client, larkUrl, 'wiki');
-      client?.wiki.spaceNode.listWithIterator({
-        path: { space_id: object?.wikiTree?.rootToken },
-      })
       setLoading(false);
       if (error) {
         setLarkUrlError(error);
