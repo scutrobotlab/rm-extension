@@ -38,9 +38,7 @@ export const Lark2ForumReadyWikiCatalogue = ({ data, loading }: {
         key: 'title',
         width: '200px',
         render: (text: string, record: CatalogueItem, index: number) => {
-          return <span title={text} style={{
-            display: 'inline-block',
-            maxWidth: '160px',
+          return <span style={{
             whiteSpace: 'nowrap',
             overflow: 'hidden',
             textOverflow: 'ellipsis'
@@ -88,7 +86,7 @@ export const Lark2ForumReadyWikiCatalogue = ({ data, loading }: {
   const getAllRowKeys = (data: CatalogueItem[]) => {
     const allRowKeys: string[] = [];
     traverse(data, allRowKeys);
-    console.log('allRowKeys', allRowKeys);
+    // console.log('allRowKeys', allRowKeys);
     return allRowKeys;
   };
 
@@ -116,14 +114,14 @@ export const Lark2ForumReadyWikiCatalogue = ({ data, loading }: {
       if (!record) return;
       const rowKeys = findShouldSelectRowKeys(record, selected);
       setSelectedCatalogueKeys(rowKeys);
-      console.log('select', record, rowKeys);
+      // console.log('select', record, rowKeys);
     },
     [selectedCatalogueKeys, rowKey, childrenRecordName, data]
   );
 
   // 找出所有可选的行
   const doSelectAll = useCallback((selected: boolean, selectedRows: CatalogueItem[]) => {
-    console.log(selected);
+    // console.log(selected);
     let rowKeys: string[] = [];
     if (selected) {
       rowKeys = getAllRowKeys(data);
