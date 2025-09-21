@@ -1,150 +1,16 @@
 import { useEffect, useState } from "react";
-import { getTitleFromLarkObject, LarkConvertState, LarkObject } from "@/utils/lark/convert_status.ts";
-import { LarkConvertMessage, useLarkStore } from "@/entrypoints/popup/store/lark_store.ts";
-import { Button, Card, Form, Layout, Row, Space, TextArea, Typography } from "@douyinfe/semi-ui";
-import { AxiosError } from "axios";
-import { larkErrorMsg } from "@/utils/lark/errors.ts";
+import { getLarkObject, getTitleFromLarkObject, LarkConvertState, LarkObject } from "@/utils/lark/convert_status.ts";
+import { useLarkStore } from "@/entrypoints/popup/store/lark_store.ts";
+import { Button, Card, Form, Layout, TextArea, Typography } from "@douyinfe/semi-ui";
 import { IconLink } from "@douyinfe/semi-icons";
 import { sendMessage } from "webext-bridge/popup";
 import { ConvertLarkToForumResponse, MessageId } from "@/entrypoints/message.ts";
-import * as lark from "@summer-lights/larksuiteoapi-node-sdk";
-import { ForumObject } from "@/utils/robomaster/convert.ts";
+import { getForumObject } from "@/utils/robomaster/convert.ts";
 
 enum ReadyDocumentState {
   CheckForumUrl = 1, // 检查论坛URL
   InputLarkUrl = 2, // 输入飞书文档URL
   Ready = 3, // 准备就绪
-}
-
-export function getForumObject(url: string): {
-  object?: ForumObject,
-  error?: {
-    title: string,
-    description: string,
-  }
-} {
-  const urlObj = new URL(url);
-  const domain = urlObj.hostname;
-  const pathname = urlObj.pathname;
-  if (domain !== 'bbs.robomaster.com') {
-    return {
-      error: { title: '不支持导入', description: '请先前往 RoboMaster 论坛网站，再重新尝试导入。' }
-    }
-  }
-  if (pathname.startsWith('/article/')) {
-    // article - /article/{postId}
-    const postId = pathname.split('/')[2];
-    if (!postId) {
-      return {
-        error: { title: '无法导入', description: '无法解析文章ID，请检查URL是否正确。' }
-      }
-    }
-    return {
-      object: { type: 'document', draft: false, document: { postId } },
-    }
-  } else if (pathname.startsWith('/faq/')) {
-    // faq - /faq/{postId}
-    const postId = pathname.split('/')[2];
-    if (!postId) {
-      return {
-        error: { title: '无法导入', description: '无法解析FAQ ID，请检查URL是否正确。' },
-      }
-    }
-    return {
-      object: { type: 'faq', draft: false, faq: { postId } },
-    }
-  } else if (pathname.startsWith('/wiki/')) {
-    // wiki - /wiki/{wikiId}/{postId}
-    const parts = pathname.split('/');
-    const wikiId = parts[2];
-    const postId = parts[3];
-    if (!wikiId || !postId) {
-      return {
-        error: { title: '无法导入', description: '无法解析Wiki ID或文章ID，请检查URL是否正确。' }
-      }
-    }
-    return {
-      object: { type: 'wiki-page', draft: false, wikiPage: { wikiId, postId } },
-    }
-  } else {
-    // TODO: 正在编辑器草稿页面
-    return {
-      error: { title: '不支持导入', description: '请先前往你可以编辑的文章、FAQ或Wiki页面，再重新尝试导入。' }
-    }
-  }
-}
-
-export async function getLarkObject(client?: lark.Client, url?: string): Promise<{
-  object?: LarkObject,
-  error?: string,
-}> {
-  if (!client) {
-    return { error: '飞书客户端未初始化，请先初始化。' }
-  }
-  if (!url) {
-    return { error: '请输入飞书文档链接' }
-  }
-  let urlObj: URL;
-  try {
-    urlObj = new URL(url);
-  } catch (e) {
-    return { error: '请输入有效的飞书文档链接' }
-  }
-  const pathname = urlObj.pathname;
-  let type: 'docx' | 'wiki-page' | undefined = undefined;
-  let token: string | undefined = undefined;
-  if (pathname.startsWith('/docs/')) {
-    return { error: '请输入有效的飞书文档链接' }
-  } else if (pathname.startsWith('/docx/')) {
-    // docx - /docx/{token}
-    type = 'docx';
-    token = pathname.split('/')[2];
-    if (!token) {
-      return { error: '请检查URL是否正确。' }
-    }
-  } else if (pathname.startsWith('/wiki/')) {
-    // wiki - /wiki/{token}
-    type = 'wiki-page';
-    token = pathname.split('/')[2];
-    if (!token) {
-      return { error: '请检查URL是否正确。' }
-    }
-  } else {
-    return { error: '请检查URL是否正确。' }
-  }
-
-  try {
-    const resp = await client!.docx.document.get({
-      path: {
-        document_id: token,
-      }
-    });
-    const title = resp.data?.document?.title
-    switch (type) {
-      case 'docx':
-        return {
-          object: {
-            type: 'docx',
-            docx: { documentId: token!, title: title || '未命名文档', }
-          }
-        };
-      case 'wiki-page':
-        return {
-          object: {
-            type: 'wiki-page',
-            wikiPage: { token: token!, title: title || '未命名文档', }
-          }
-        };
-      default:
-        return { error: '不支持的飞书文档链接，请检查URL是否正确。' }
-    }
-  } catch (e) {
-    if (e instanceof AxiosError) {
-      return { error: larkErrorMsg(e) || '请检查URL是否正确。' }
-    }
-  }
-
-  return { error: '请检查URL是否正确。' }
 }
 
 export function Lark2ForumReady() {
@@ -166,6 +32,25 @@ export function Lark2ForumReady() {
       title,
       description,
     });
+  }
+
+  const onGetForumObject = (url: string) => {
+    setLoading(true);
+    const { object, error } = getForumObject(url);
+    setLoading(false);
+    if (error) {
+      onError(error.title, error.description);
+      return;
+    }
+    if (object) {
+      setReadyState(ReadyDocumentState.InputLarkUrl);
+      setForumObject(object);
+      setMessage({
+        type: 'info',
+        title: '完善信息',
+        description: '请将需要导入的飞书文档链接填写到下方输入框。',
+      })
+    }
   }
 
   const onCheckLarkUrl = () => {
@@ -211,21 +96,7 @@ export function Lark2ForumReady() {
       chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
         if (tabs && tabs.length > 0 && tabs[0].url) {
           const url = tabs[0].url;
-          const { object, error } = getForumObject(url);
-          setLoading(false);
-          if (error) {
-            onError(error.title, error.description);
-            return;
-          }
-          if (object) {
-            setForumObject(object);
-            setMessage({
-              type: 'info',
-              title: '完善信息',
-              description: '请将需要导入的飞书文档链接填写到下方输入框。',
-            })
-          }
-          setReadyState(ReadyDocumentState.InputLarkUrl);
+          onGetForumObject(url);
         }
       });
     })()
