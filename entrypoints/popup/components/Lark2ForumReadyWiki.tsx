@@ -1,15 +1,18 @@
 import { useEffect, useState } from "react";
-import { getLarkObject, getTitleFromLarkObject, LarkConvertState, LarkObject } from "@/utils/lark/convert_status.ts";
+import {
+  CatalogueItem,
+  getLarkObject,
+  getTitleFromLarkObject,
+  LarkConvertState,
+  LarkObject
+} from "@/utils/lark/convert_status.ts";
 import { useLarkStore } from "@/entrypoints/popup/store/lark_store.ts";
 import { Button, Card, Form, Layout, TextArea, Typography } from "@douyinfe/semi-ui";
 import { IconLink } from "@douyinfe/semi-icons";
 import { sendMessage } from "webext-bridge/popup";
 import { ConvertLarkToForumResponse, MessageId } from "@/entrypoints/message.ts";
 import { getForumObject } from "@/utils/robomaster/convert.ts";
-import {
-  CatalogueItem,
-  Lark2ForumReadyWikiCatalogue
-} from "@/entrypoints/popup/components/Lark2ForumReadyWikiCatalogue.tsx";
+import { Lark2ForumReadyWikiCatalogue } from "@/entrypoints/popup/components/Lark2ForumReadyWikiCatalogue.tsx";
 import { AxiosError } from "axios";
 import { RoboMasterBBSApi } from "@/utils/robomaster/auth.ts";
 import { WikiTreeNode } from "@/utils/robomaster/openapi";

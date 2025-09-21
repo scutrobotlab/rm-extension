@@ -29,6 +29,14 @@ export interface LarkObject {
   },
 }
 
+export interface CatalogueItem {
+  larkToken: string;
+  title: string;
+  option: 'overwrite' | 'insert' | 'unknown';
+  forumPostId?: string;
+  children?: CatalogueItem[];
+}
+
 export function getTitleFromLarkObject(larkObject: LarkObject): string | undefined {
   if (larkObject.type === 'docx') {
     return larkObject.docx?.title;

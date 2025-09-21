@@ -3,18 +3,11 @@ import { get, union, pullAll } from 'lodash-es';
 import { Table, Tag } from '@douyinfe/semi-ui';
 import { RowSelection } from "@douyinfe/semi-ui/lib/es/table/interface";
 import { useLarkStore } from "@/entrypoints/popup/store/lark_store.ts";
+import { CatalogueItem } from "@/utils/lark/convert_status.ts";
 
 const childrenRecordName = 'children';
 const rowKey = 'larkToken';
 const getKey = (record: CatalogueItem): string => get(record, rowKey, 'key');
-
-export interface CatalogueItem {
-  larkToken: string;
-  title: string;
-  option: 'overwrite' | 'insert' | 'unknown';
-  forumPostId?: string;
-  children?: CatalogueItem[];
-}
 
 export const Lark2ForumReadyWikiCatalogue = ({ data, loading }: {
   data: CatalogueItem[];
