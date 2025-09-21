@@ -150,10 +150,9 @@ export function Lark2ForumReadyWiki() {
   }
 
   const onSubmit = async (values: any) => {
-    const draft = values['draft'] as boolean;
     const reuseObjects = values['reuseObjects'] as boolean;
     const resp = await sendMessage<ConvertLarkToForumResponse>(MessageId.ConvertLarkToForum, {
-      draft: draft,
+      draft: false,
       larkObject: { ...larkObject! },
       forumObject: { ...forumObject! },
       reuseObjects: reuseObjects,
@@ -210,11 +209,9 @@ export function Lark2ForumReadyWiki() {
                     icon={<IconLink/>} underline>{getTitleFromLarkObject(larkObject!)}</Text>
               <Form style={{ marginTop: '1rem' }} onSubmit={onSubmit}
                     initValues={{
-                      draft: false,
                       reuseObjects: true,
                     }}>
                   <Card>
-                      <Form.Switch field={'draft'} label='作为草稿导入' labelPosition='left'/>
                       <Form.Switch field={'reuseObjects'} label='复用已上传的资源' labelPosition='left'/>
                   </Card>
                   <Button style={{ marginTop: '1rem' }} htmlType={'submit'}>开始执行</Button>
