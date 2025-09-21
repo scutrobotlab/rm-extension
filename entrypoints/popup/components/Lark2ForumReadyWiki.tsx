@@ -6,11 +6,13 @@ import { IconLink } from "@douyinfe/semi-icons";
 import { sendMessage } from "webext-bridge/popup";
 import { ConvertLarkToForumResponse, MessageId } from "@/entrypoints/message.ts";
 import { getForumObject } from "@/utils/robomaster/convert.ts";
+import { ChildrenDataSelectedDemo } from "@/entrypoints/popup/components/ChildrenDataSelectedDemo.tsx";
 
 enum ReadyWikiState {
   CheckForumUrl = 1, // 检查论坛URL
   InputLarkUrl = 2, // 输入飞书文档URL
-  Ready = 3, // 准备就绪
+  SelectCatalogue = 3, // 选择目录
+  Ready = 4, // 准备就绪
 }
 
 export function Lark2ForumReadyWiki() {
@@ -64,12 +66,8 @@ export function Lark2ForumReadyWiki() {
       }
       if (object) {
         setLarkObject(object);
-        setReadyState(ReadyWikiState.Ready);
-        setMessage({
-          type: 'success',
-          title: '准备就绪',
-          description: '已成功解析飞书文档链接，点击下方按钮开始导入。',
-        });
+        setReadyState(ReadyWikiState.SelectCatalogue);
+        // TODO: 选择目录
       }
     })();
   }
@@ -121,6 +119,11 @@ export function Lark2ForumReadyWiki() {
             {larkUrlError && <div style={{ marginTop: '0.5rem' }}>
                 <Typography.Text type={'danger'}>{larkUrlError}</Typography.Text>
             </div>}
+          </div>}
+
+          {/* 选择目录 */}
+          {readyState === ReadyWikiState.SelectCatalogue && <div>
+              <ChildrenDataSelectedDemo/>
           </div>}
 
           {/* 准备就绪 */}
