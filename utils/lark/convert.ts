@@ -343,20 +343,14 @@ export class DocxConverter {
       if (text_element_style.italic) {
         html = `<em>${html}</em>`;
       }
-      if (text_element_style.strikethrough) {
-        html = `<s>${html}</s>`;
-      }
       if (text_element_style.underline) {
         html = `<u>${html}</u>`;
       }
+      if (text_element_style.strikethrough) {
+        html = `<s>${html}</s>`;
+      }
       if (text_element_style.inline_code) {
         html = `<code>${html}</code>`;
-      }
-      if (text_element_style.background_color) {
-        const color = FontBackgroundColorHex[text_element_style.background_color as FontColor];
-        if (color) {
-          style.push(`background-color: ${color};`);
-        }
       }
       if (text_element_style.text_color) {
         const color = FontColorHex[text_element_style.text_color as FontColor];
@@ -364,10 +358,16 @@ export class DocxConverter {
           style.push(`color: ${color};`);
         }
       }
+      if (text_element_style.background_color) {
+        const color = FontBackgroundColorHex[text_element_style.background_color as FontColor];
+        if (color) {
+          style.push(`background-color: ${color};`);
+        }
+      }
       if (text_element_style.link) {
         // 去除URL转义
         const url = decodeURIComponent(text_element_style.link.url);
-        html = `<a href="${url}" target="_blank" rel="noopener noreferrer">${html}</a>`;
+        html = `<a href="${url}" target="_blank">${html}</a>`;
       }
       if (style.length > 0) {
         html = `<span style="${style.join(' ')}">${html}</span>`;

@@ -275,21 +275,21 @@ export enum FontBackgroundColor {
 
 // 字体背景色对应的十六进制颜色值
 export const FontBackgroundColorHex = {
-  [FontBackgroundColor.LightRed]: '#FBBFBD',
-  [FontBackgroundColor.LightOrange]: '#FFDDB6',
-  [FontBackgroundColor.LightYellow]: '#FFF897',
-  [FontBackgroundColor.LightGreen]: '#C6F0C1',
-  [FontBackgroundColor.LightBlue]: '#CEDCFE',
-  [FontBackgroundColor.LightPurple]: '#DCC9FC',
-  [FontBackgroundColor.PaleGray]: '#E1E1E1',
-  [FontBackgroundColor.Red]: '#EF4444',
-  [FontBackgroundColor.Orange]: '#F97316',
-  [FontBackgroundColor.Yellow]: '#EAB308',
-  [FontBackgroundColor.Green]: '#22C55E',
-  [FontBackgroundColor.Blue]: '#3B82F6',
-  [FontBackgroundColor.Purple]: '#A855F7',
-  [FontBackgroundColor.Gray]: '#6B7280',
-  [FontBackgroundColor.LightGray]: '#D1D5DB',
+  [FontBackgroundColor.LightRed]: 'rgb(251, 191, 189)',
+  [FontBackgroundColor.LightOrange]: 'rgb(255, 221, 182)',
+  [FontBackgroundColor.LightYellow]: 'rgb(255, 248, 151)',
+  [FontBackgroundColor.LightGreen]: 'rgb(198, 240, 193)',
+  [FontBackgroundColor.LightBlue]: 'rgb(206, 220, 254)',
+  [FontBackgroundColor.LightPurple]: 'rgb(220, 201, 252)',
+  [FontBackgroundColor.PaleGray]: 'rgb(225, 225, 225)',
+  [FontBackgroundColor.Red]: 'rgb(239, 68, 68)',
+  [FontBackgroundColor.Orange]: 'rgb(249, 115, 22)',
+  [FontBackgroundColor.Yellow]: 'rgb(234, 179, 8)',
+  [FontBackgroundColor.Green]: 'rgb(34, 197, 94)',
+  [FontBackgroundColor.Blue]: 'rgb(59, 130, 246)',
+  [FontBackgroundColor.Purple]: 'rgb(168, 85, 247)',
+  [FontBackgroundColor.Gray]: 'rgb(107, 114, 128)',
+  [FontBackgroundColor.LightGray]: 'rgb(209, 213, 219)',
 }
 
 // 字体色
@@ -305,13 +305,13 @@ export enum FontColor {
 
 // 字体色对应的十六进制颜色值
 export const FontColorHex = {
-  [FontColor.Red]: '#EF4444',
-  [FontColor.Orange]: '#F97316',
-  [FontColor.Yellow]: '#EAB308',
-  [FontColor.Green]: '#22C55E',
-  [FontColor.Blue]: '#3B82F6',
-  [FontColor.Purple]: '#A855F7',
-  [FontColor.Gray]: '#6B7280',
+  [FontColor.Red]: 'rgb(239, 68, 68)',
+  [FontColor.Orange]: 'rgb(249, 115, 22)',
+  [FontColor.Yellow]: 'rgb(234, 179, 8)',
+  [FontColor.Green]: 'rgb(34, 197, 94)',
+  [FontColor.Blue]: 'rgb(59, 130, 246)',
+  [FontColor.Purple]: 'rgb(168, 85, 247)',
+  [FontColor.Gray]: 'rgb(107, 114, 128)',
 }
 
 // 内嵌 Block 支持的类型
