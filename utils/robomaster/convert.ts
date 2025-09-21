@@ -29,7 +29,7 @@ export function getPostIdFromForumObject(forumObject: ForumObject): string | und
   }
 }
 
-export function getForumObject(url: string): {
+export function getForumObject(url: string, type: 'document' | 'wiki'): {
   object?: ForumObject,
   error?: {
     title: string,
@@ -44,45 +44,69 @@ export function getForumObject(url: string): {
       error: { title: '不支持导入', description: '请先前往 RoboMaster 论坛网站，再重新尝试导入。' }
     }
   }
-  if (pathname.startsWith('/article/')) {
-    // article - /article/{postId}
-    const postId = pathname.split('/')[2];
-    if (!postId) {
-      return {
-        error: { title: '无法导入', description: '无法解析文章ID，请检查URL是否正确。' }
+  switch (type) {
+    case "document":
+      // 文章、FAQ、Wiki 页面
+      if (pathname.startsWith('/article/')) {
+        // article - /article/{postId}
+        const postId = pathname.split('/')[2];
+        if (!postId) {
+          return {
+            error: { title: '无法导入', description: '无法解析文章ID，请检查URL是否正确。' }
+          }
+        }
+        return {
+          object: { type: 'document', draft: false, document: { postId } },
+        }
+      } else if (pathname.startsWith('/faq/')) {
+        // faq - /faq/{postId}
+        const postId = pathname.split('/')[2];
+        if (!postId) {
+          return {
+            error: { title: '无法导入', description: '无法解析FAQ ID，请检查URL是否正确。' },
+          }
+        }
+        return {
+          object: { type: 'faq', draft: false, faq: { postId } },
+        }
+      } else if (pathname.startsWith('/wiki/')) {
+        // wiki-page - /wiki/{wikiId}/{postId}
+        const parts = pathname.split('/');
+        const wikiId = parts[2];
+        const postId = parts[3];
+        if (!wikiId || !postId) {
+          return {
+            error: { title: '无法导入', description: '无法解析Wiki ID或文章ID，请检查URL是否正确。' }
+          }
+        }
+        return {
+          object: { type: 'wiki-page', draft: false, wikiPage: { wikiId, postId } },
+        }
+      } else {
+        // TODO: 正在编辑器草稿页面
+        return {
+          error: { title: '不支持导入', description: '请先前往你可以编辑的文章、FAQ或Wiki页面，再重新尝试导入。' }
+        }
       }
-    }
-    return {
-      object: { type: 'document', draft: false, document: { postId } },
-    }
-  } else if (pathname.startsWith('/faq/')) {
-    // faq - /faq/{postId}
-    const postId = pathname.split('/')[2];
-    if (!postId) {
-      return {
-        error: { title: '无法导入', description: '无法解析FAQ ID，请检查URL是否正确。' },
+    case 'wiki':
+      // wiki-space - /wiki/{wikiId}/**
+      if (pathname.startsWith('/wiki/')) {
+        // wiki-space - /wiki/{wikiId}/**
+        const parts = pathname.split('/');
+        const wikiId = parts[2];
+        if (!wikiId) {
+          return {
+            error: { title: '无法导入', description: '无法解析Wiki ID，请检查URL是否正确。' }
+          }
+        }
+        return {
+          object: { type: 'wiki-space', draft: false, wikiSpace: { wikiId } },
+        }
       }
-    }
-    return {
-      object: { type: 'faq', draft: false, faq: { postId } },
-    }
-  } else if (pathname.startsWith('/wiki/')) {
-    // wiki - /wiki/{wikiId}/{postId}
-    const parts = pathname.split('/');
-    const wikiId = parts[2];
-    const postId = parts[3];
-    if (!wikiId || !postId) {
       return {
-        error: { title: '无法导入', description: '无法解析Wiki ID或文章ID，请检查URL是否正确。' }
+        error: { title: '不支持导入', description: '请先前往你可以编辑的Wiki页面，再重新尝试导入。' }
       }
-    }
-    return {
-      object: { type: 'wiki-page', draft: false, wikiPage: { wikiId, postId } },
-    }
-  } else {
-    // TODO: 正在编辑器草稿页面
-    return {
-      error: { title: '不支持导入', description: '请先前往你可以编辑的文章、FAQ或Wiki页面，再重新尝试导入。' }
-    }
+    default:
+      throw new Error(`Unsupported forum object type: ${type}`);
   }
 }

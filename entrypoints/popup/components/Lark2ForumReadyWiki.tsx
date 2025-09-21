@@ -36,7 +36,7 @@ export function Lark2ForumReadyWiki() {
 
   const onGetForumObject = (url: string) => {
     setLoading(true);
-    const { object, error } = getForumObject(url);
+    const { object, error } = getForumObject(url, 'wiki');
     setLoading(false);
     if (error) {
       onError(error.title, error.description);

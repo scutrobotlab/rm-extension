@@ -36,7 +36,7 @@ export function Lark2ForumReadyDocument() {
 
   const onGetForumObject = (url: string) => {
     setLoading(true);
-    const { object, error } = getForumObject(url);
+    const { object, error } = getForumObject(url, 'document');
     setLoading(false);
     if (error) {
       onError(error.title, error.description);
