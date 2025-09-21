@@ -1,13 +1,24 @@
 import React, { useMemo, useState, useCallback } from 'react';
 import { get, union, pullAll } from 'lodash-es';
 import { Table } from '@douyinfe/semi-ui';
+import { RowSelection } from "@douyinfe/semi-ui/lib/es/table/interface";
 
 const childrenRecordName = 'children';
 const rowKey = 'key';
-const getKey = record => get(record, rowKey, 'key');
+const getKey = (record: Item): string => get(record, rowKey, 'key');
+
+interface Item {
+  key: string;
+  dataKey: string;
+  name: string;
+  type: string;
+  description: string;
+  default: string;
+  children?: Item[];
+}
 
 export const ChildrenDataSelectedDemo = () => {
-  const [selectedRowKeys, setSelectedRowKeys] = useState([]);
+  const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
 
   const columns = useMemo(
     () => [
@@ -43,10 +54,10 @@ export const ChildrenDataSelectedDemo = () => {
     []
   );
 
-  const data = useMemo(
+  const data: Item[] = useMemo(
     () => [
       {
-        key: 1,
+        key: '1',
         dataKey: 'videos_info',
         name: '视频信息',
         type: 'Object 对象',
@@ -54,7 +65,7 @@ export const ChildrenDataSelectedDemo = () => {
         default: '无',
         children: [
           {
-            key: 11,
+            key: '11',
             dataKey: 'status',
             name: '视频状态',
             type: 'Enum <Integer> 枚举',
@@ -62,7 +73,7 @@ export const ChildrenDataSelectedDemo = () => {
             default: '1',
           },
           {
-            key: 12,
+            key: '12',
             dataKey: 'vid',
             name: '视频 ID',
             type: 'String 字符串',
@@ -70,7 +81,7 @@ export const ChildrenDataSelectedDemo = () => {
             default: '无',
             children: [
               {
-                key: 121,
+                key: '121',
                 dataKey: 'video_url',
                 name: '视频地址',
                 type: 'String 字符串',
@@ -82,7 +93,7 @@ export const ChildrenDataSelectedDemo = () => {
         ],
       },
       {
-        key: 2,
+        key: '2',
         dataKey: 'text_info',
         name: '文本信息',
         type: 'Object 对象',
@@ -90,7 +101,7 @@ export const ChildrenDataSelectedDemo = () => {
         default: '无',
         children: [
           {
-            key: 21,
+            key: '21',
             dataKey: 'title',
             name: '视频标题',
             type: 'String 字符串',
@@ -98,7 +109,7 @@ export const ChildrenDataSelectedDemo = () => {
             default: '无',
           },
           {
-            key: 22,
+            key: '22',
             dataKey: 'video_description',
             name: '视频描述',
             type: 'String 字符串',
@@ -112,11 +123,11 @@ export const ChildrenDataSelectedDemo = () => {
   );
 
   // 自定义禁用逻辑
-  const isRecordDisabled = record => {
+  const isRecordDisabled = (record: Item) => {
     return false;
   };
 
-  const traverse = (data, res) => {
+  const traverse = (data: Item[], res: string[]) => {
     for (let record of data) {
       const children = get(record, 'children');
       const disabled = isRecordDisabled(record);
@@ -130,17 +141,17 @@ export const ChildrenDataSelectedDemo = () => {
     }
   };
 
-  const getAllRowKeys = data => {
-    const allRowKeys = [];
+  const getAllRowKeys = (data: Item[]) => {
+    const allRowKeys: string[] = [];
     traverse(data, allRowKeys);
     console.log('allRowKeys', allRowKeys);
     return allRowKeys;
   };
 
-  const findShouldSelectRowKeys = (record, selected) => {
-    let shouldSelectRowKeys;
+  const findShouldSelectRowKeys = (record: Item, selected: boolean): string[] => {
+    let shouldSelectRowKeys: string[];
     const children = get(record, 'children');
-    let childrenRowKeys = [];
+    let childrenRowKeys: string[] = [];
     if (Array.isArray(children)) {
       traverse(children, childrenRowKeys);
     }
@@ -157,7 +168,8 @@ export const ChildrenDataSelectedDemo = () => {
 
   // 选中一行时需要选中自己可选行
   const doSelect = useCallback(
-    (record, selected) => {
+    (record: Item | undefined, selected: boolean) => {
+      if (!record) return;
       const rowKeys = findShouldSelectRowKeys(record, selected);
       setSelectedRowKeys(rowKeys);
       console.log('select', record, rowKeys);
@@ -166,16 +178,17 @@ export const ChildrenDataSelectedDemo = () => {
   );
 
   // 找出所有可选的行
-  const doSelectAll = useCallback((selected, selectedRows) => {
+  const doSelectAll = useCallback((selected: boolean, selectedRows: Item[]) => {
     console.log(selected);
-    let rowKeys = [];
+    let rowKeys: string[] = [];
     if (selected) {
       rowKeys = getAllRowKeys(data);
     }
     setSelectedRowKeys(rowKeys);
   }, []);
 
-  const rowSelection = useMemo(
+  // @ts-ignore
+  const rowSelection: RowSelection<Item> = useMemo(
     () => ({
       selectedRowKeys,
       onSelect: doSelect,
