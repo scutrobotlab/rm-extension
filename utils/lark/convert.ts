@@ -246,9 +246,9 @@ export class DocxConverter {
       case BlockType.Heading9:
         return this.ConvertCommonTextBlock('h9', block.heading9?.elements || [], block.heading9?.style);
       case BlockType.Bullet:
-        return `<ul>${block.bullet?.elements.map(e => `<li>${this.ConvertTextElementToHTML(e)}</li>`).join('')}</ul>`;
+        return `${block.bullet?.elements.map(e => `<li>${this.ConvertTextElementToHTML(e)}</li>`).join('')}`;
       case BlockType.Ordered:
-        return `<ol>${block.ordered?.elements.map(e => `<li>${this.ConvertTextElementToHTML(e)}</li>`).join('')}</ol>`;
+        return `${block.ordered?.elements.map(e => `<li>${this.ConvertTextElementToHTML(e)}</li>`).join('')}`;
       case BlockType.Code:
         const className = CodeLanguageValue[block.code?.style?.language as CodeLanguage];
         return `<pre><code class="${className}">${block.code?.elements.map(e => this.ConvertTextElementToHTML(e)).join('')}</code></pre>`;
@@ -304,7 +304,7 @@ export class DocxConverter {
     } else if (element.mention_doc) {
       // @文档
       const { title, url } = element.mention_doc;
-      html = `<a href="${url}" target="_blank" rel="noopener noreferrer">${title}</a>`;
+      html = `<a href="${url}" target="_blank">${title}</a>`;
       text_element_style = element.mention_doc.text_element_style;
     } else if (element.reminder) {
       // 日期提醒
@@ -420,7 +420,7 @@ export class DocxConverter {
         }
       });
       const shareLink = linkResp.data?.share_link;
-      return `<a href="${shareLink}" target="_blank" rel="noopener noreferrer">跳转到飞书会话</a>`;
+      return `<a href="${shareLink}" target="_blank">跳转到飞书会话</a>`;
     } catch (error: AxiosError<any> | any) {
       console.log('Error generating chat link:', error);
       return `<p>生成会话链接失败: ${error.response?.data?.msg}</p>`;
