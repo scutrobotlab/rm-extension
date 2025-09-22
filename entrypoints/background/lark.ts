@@ -32,6 +32,8 @@ interface ConvertLarkToForumTask {
   forumWikiId?: string,
   forumPostId: string,
   reuseObjects: boolean,
+  parentId: string,
+  prevId: string,
 }
 
 async function convertLarkToForum(req: ConvertLarkToForumRequest) {
@@ -96,10 +98,13 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
           },
         }, 'popup');
       };
+
+      const node = wikiNodeMap?.[task.forumPostId];
+      task.parentId = node?.parentId || '';
+      task.prevId = node?.prevId || '';
       await convertLarkToForumTask({
         client,
         task,
-        wikiNode: wikiNodeMap?.[task.forumPostId],
         updateTaskProgress,
       });
     }
@@ -120,10 +125,9 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
   }
 }
 
-async function convertLarkToForumTask({ client, task, wikiNode, updateTaskProgress }: {
+async function convertLarkToForumTask({ client, task, updateTaskProgress }: {
   client: lark.Client,
   task: ConvertLarkToForumTask,
-  wikiNode?: WikiNode
   updateTaskProgress: (title: string, subProgress: number) => void,
 }) {
   const document = await client.docx.document.get({
@@ -179,8 +183,8 @@ async function convertLarkToForumTask({ client, task, wikiNode, updateTaskProgre
     fileItems: result.fileItems,
     wikiId: task.forumWikiId || '',
     directory: postData.directory,
-    parentId: wikiNode?.parentId || '',
-    prevId: wikiNode?.prevId || '',
+    parentId: task.parentId,
+    prevId: task.prevId,
     references: postData.references || [],
   });
   if (!response.data.success) {
