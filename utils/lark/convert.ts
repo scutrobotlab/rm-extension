@@ -250,6 +250,10 @@ export class DocxConverter {
     }
     // 最后处理未闭合的列表标签
     html += convertUnclosedTags();
+    if (html.length == 0) {
+      // 空页面块，添加一个空的段落
+      html = '<p><br></p>';
+    }
 
     this.onProgress?.(1);
     return html;
