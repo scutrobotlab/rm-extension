@@ -21,7 +21,7 @@ import {
 } from "@/utils/robomaster/openapi";
 
 export interface DocxConvertSource {
-  data: DevelopersServerRestPostsInfoIdPost200ResponseData,
+  data?: DevelopersServerRestPostsInfoIdPost200ResponseData,
   reuseObjects?: boolean; // 是否复用对象存储已有的图片和文件
   headImgItems?: HeadImgItem[];
 }
@@ -69,7 +69,7 @@ export class DocxConverter {
     this.source = params.source;
     if (this.source) {
       // 解析头图列表
-      this.source.headImgItems = JSON.parse(this.source.data.headImg || '[]');
+      this.source.headImgItems = JSON.parse(this.source.data?.headImg || '[]');
     }
   }
 
@@ -480,7 +480,7 @@ export class DocxConverter {
     if (!block.file) return `<p>无效的文件 Block: ${block.block_id}</p>`;
     const token = block.file?.token!;
     // 优先复用已经上传的文件
-    const fileItem = this.source?.data.fileItems?.find(item => item.src.includes(token));
+    const fileItem = this.source?.data?.fileItems?.find(item => item.src.includes(token));
     if (fileItem && this.source?.reuseObjects) {
       // console.log('Reusing existing file:', fileItem.src);
       this.attachments.push({
