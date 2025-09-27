@@ -29,14 +29,7 @@ export const Lark2ForumReadyWikiCatalogue = ({ data, loading }: {
         title: '文档标题',
         dataIndex: 'title',
         key: 'title',
-        width: '200px',
-        render: (text: string, record: CatalogueItem, index: number) => {
-          return <span style={{
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis'
-          }}>{text}</span>;
-        }
+        width: '260px',
       },
       {
         title: '选项',
