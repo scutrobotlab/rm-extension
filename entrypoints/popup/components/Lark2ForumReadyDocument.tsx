@@ -25,6 +25,7 @@ export function Lark2ForumReadyDocument() {
   const [larkUrlError, setLarkUrlError] = useState<string | undefined>(undefined);
   const [larkObject, setLarkObject] = useState<LarkObject | undefined>(undefined);
   const [loading, setLoading] = useState(false);
+  const [showDraft, setShowDraft] = useState(false);
 
   const onError = (title: string, description: string) => {
     setMessage({
@@ -43,6 +44,8 @@ export function Lark2ForumReadyDocument() {
       return;
     }
     if (object) {
+      console.log('forumObject', object);
+      setShowDraft(object.draft);
       setReadyState(ReadyDocumentState.InputLarkUrl);
       setForumObject(object);
       setMessage({
@@ -129,11 +132,11 @@ export function Lark2ForumReadyDocument() {
                     icon={<IconLink/>} underline>{getTitleFromLarkObject(larkObject!)}</Text>
               <Form style={{ marginTop: '1rem' }} onSubmit={onSubmit}
                     initValues={{
-                      draft: false,
+                      draft: showDraft,
                       reuseObjects: true,
                     }}>
                   <Card>
-                      <Form.Switch field={'draft'} label='作为草稿导入' labelPosition='left'/>
+                    {showDraft && <Form.Switch field={'draft'} label='保持草稿状态' labelPosition='left'/>}
                       <Form.Switch field={'reuseObjects'} label='复用已上传的资源' labelPosition='left'/>
                   </Card>
                   <Button style={{ marginTop: '1rem' }} htmlType={'submit'}>开始执行</Button>

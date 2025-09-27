@@ -36,6 +36,7 @@ interface ConvertLarkToForumTask {
   larkToken: string,
   forumWikiId?: string,
   forumPostId: string,
+  previousId?: string,
   reuseObjects: boolean,
   parentId: string,
   prevId: string,
@@ -73,18 +74,32 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
       switch (req.forumObject.type) {
         case "document":
           task.forumPostId = req.forumObject.document!.postId!;
+          task.previousId = req.forumObject.document!.previousId!;
           break;
         case "faq":
           task.forumPostId = req.forumObject.faq!.postId!;
+          task.previousId = req.forumObject.faq!.previousId!;
           break;
         case "wiki-page":
-          task.forumWikiId = req.forumObject.wikiPage!.wikiId!;
-          task.forumPostId = req.forumObject.wikiPage!.postId!;
-          const treeRoot = (await RoboMasterBBSApi.developersServerRestWikiInfoIdPost(task.forumWikiId!)).data?.data?.treeRoot;
-          const wikiNodeMap = buildWikiNodeMap(treeRoot);
-          const node = wikiNodeMap![task.forumPostId];
-          task.parentId = node.parentId!;
-          task.prevId = node.prevId!;
+          const wikiPage = req.forumObject.wikiPage!;
+          task.forumWikiId = wikiPage.wikiId!;
+          task.forumPostId = wikiPage.postId!;
+          task.previousId = req.forumObject.wikiPage!.previousId!;
+          if (wikiPage.parentNodeId && wikiPage.prevBrotherNodeId) {
+            task.parentId = wikiPage.parentNodeId;
+            task.prevId = wikiPage.prevBrotherNodeId;
+            console.log('Use provided parent and prev IDs:', wikiPage.parentNodeId, wikiPage.prevBrotherNodeId);
+          } else {
+            const treeRoot = (await RoboMasterBBSApi.developersServerRestWikiInfoIdPost(task.forumWikiId!)).data?.data?.treeRoot;
+            const wikiNodeMap = buildWikiNodeMap(treeRoot);
+            const node = wikiNodeMap![wikiPage.previousId ? wikiPage.previousId : task.forumPostId];
+            if (!node) {
+              throw new Error(`未找到对应的论坛节点: ${wikiPage.postId}`);
+            }
+            task.parentId = node.parentId!;
+            task.prevId = node.prevId!;
+            console.log('Lookup parent and prev IDs from wikiNodeMap:', task.parentId, task.prevId);
+          }
           break;
       }
 
@@ -359,7 +374,7 @@ async function convertLarkToForumTask({ client, task, updateTaskProgress }: {
 
   const newPostData: DevelopersServerRestWikiNodeNewPostRequest = {
     isPublish: false,
-    previousId: task.forumPostId,
+    previousId: task.previousId ? task.previousId : '',
     id: task.forumPostId,
     title: document.data?.document?.title || '',
     contactPic: postData?.contactPic || '',

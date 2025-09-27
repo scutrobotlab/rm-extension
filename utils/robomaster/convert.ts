@@ -3,13 +3,18 @@ export interface ForumObject {
   draft: boolean; // 是否为草稿
   document?: {
     postId: string; // 文章ID
+    previousId?: string;
   },
   faq?: {
     postId: string; // FAQ ID
+    previousId?: string;
   },
   wikiPage?: {
     wikiId: string; // Wiki ID
     postId: string; // 文章ID
+    previousId?: string;
+    parentNodeId?: string;
+    prevBrotherNodeId?: string;
   },
   wikiSpace?: {
     wikiId: string; // Wiki ID
@@ -82,8 +87,96 @@ export function getForumObject(url: string, type: 'document' | 'wiki'): {
         return {
           object: { type: 'wiki-page', draft: false, wikiPage: { wikiId, postId } },
         }
+      } else if (pathname.startsWith('/draft/editor')) {
+        // draft-new
+        // - /draft/editor/new?t=ARTICLE&draftId={draftId}
+        // - /draft/editor/new?t=FAQ&draftId={draftId}
+        // - /draft/editor/new?t=WIKI&wikiId={wikiId}&parentNodeId={parentNodeId}&prevBrotherNodeId={prevBrotherNodeId}&draftId={draftId}
+        // draft-update
+        // - /draft/editor/{postId}?t=ARTICLE&from=detail&draftId={draftId}
+        // - /draft/editor/{postId}?t=FAQ&from=detail&draftId={draftId}
+        // - /draft/editor/{postId}?t=WIKI&wikiId={wikiId}&from=detail&draftId={}draftId}
+
+        const params = urlObj.searchParams;
+        const draftId = params.get('draftId');
+        const wikiId = params.get('wikiId');
+        const parentNodeId = params.get('parentNodeId') || undefined;
+        const prevBrotherNodeId = params.get('prevBrotherNodeId') || undefined;
+        if (!draftId) {
+          return {
+            error: { title: '无法导入', description: '无法解析草稿ID，请检查URL是否正确。' }
+          }
+        }
+        const t = params.get('t');
+        if (!t) {
+          return {
+            error: { title: '无法导入', description: '无法解析对象类型，请检查URL是否正确。' }
+          }
+        }
+        if (pathname.startsWith('/draft/editor/new')) {
+          // 新建草稿
+          switch (t) {
+            case 'ARTICLE':
+              return {
+                object: { type: 'document', draft: true, document: { postId: draftId } },
+              }
+            case 'FAQ':
+              return {
+                object: { type: 'faq', draft: true, faq: { postId: draftId } },
+              }
+            case 'WIKI':
+              if (!wikiId) {
+                return {
+                  error: { title: '无法导入', description: '无法解析Wiki ID，请检查URL是否正确。' }
+                }
+              }
+              return {
+                object: {
+                  type: 'wiki-page',
+                  draft: true,
+                  wikiPage: { wikiId, postId: draftId, parentNodeId, prevBrotherNodeId }
+                },
+              }
+          }
+          return {
+            error: { title: '无法导入', description: '无法解析草稿类型，请检查URL是否正确。' }
+          }
+        } else {
+          // 更新草稿
+          const previousId = pathname.split('/')[3];
+          if (!previousId) {
+            return {
+              error: { title: '无法导入', description: '无法解析草稿所属文章ID，请检查URL是否正确。' }
+            }
+          }
+          switch (t) {
+            case 'ARTICLE':
+              return {
+                object: { type: 'document', draft: true, document: { postId: draftId, previousId } },
+              }
+            case 'FAQ':
+              return {
+                object: { type: 'faq', draft: true, faq: { postId: draftId, previousId } },
+              }
+            case 'WIKI':
+              if (!wikiId) {
+                return {
+                  error: { title: '无法导入', description: '无法解析Wiki ID，请检查URL是否正确。' }
+                }
+              }
+              return {
+                object: {
+                  type: 'wiki-page',
+                  draft: true,
+                  wikiPage: { wikiId, postId: draftId, previousId, parentNodeId, prevBrotherNodeId }
+                },
+              }
+          }
+          return {
+            error: { title: '无法导入', description: '无法解析草稿类型，请检查URL是否正确。' }
+          }
+        }
       } else {
-        // TODO: 正在编辑器草稿页面
         return {
           error: { title: '不支持导入', description: '请先前往你可以编辑的文章、FAQ或Wiki页面，再重新尝试导入。' }
         }
