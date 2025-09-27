@@ -91,7 +91,19 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
         treeRoot = (await RoboMasterBBSApi.developersServerRestWikiInfoIdPost(wikiId)).data?.data?.treeRoot;
         wikiNodeMap = buildWikiNodeMap(treeRoot);
 
-        const total = req.selectedCatalogueKeys.length;
+        const countTotal = (item: CatalogueItem): number => {
+          let count = 0;
+          if (item.option !== 'none') {
+            count += 1;
+          }
+          if (item.children) {
+            for (const child of item.children) {
+              count += countTotal(child);
+            }
+          }
+          return count;
+        }
+        const total = countTotal(catalogueRoot!);
         let finished = 0;
         const updateTaskProgress = (title: string, subProgress: number) => {
           const progress = Math.round(((finished + subProgress) / total) * 100);
@@ -118,7 +130,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
           if (!parent.children) {
             return;
           }
-          const newNodeIds: string[] = []; // 存储新创建的节点ID
+          const needFoundNodeIds: string[] = []; // 需要找到的新节点ID列表
 
           // 逆序遍历子节点
           for (const [index, child] of parent.children.reverse().entries()) {
@@ -198,7 +210,10 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
                 });
                 finished += 1;
                 child.forumPostId = newId.toString();
-                newNodeIds.push(newId.toString()); // 记录新节点ID
+                if (child.children?.find(item => item.option !== 'none')) {
+                  // 只有在有子节点需要处理时，才记录新节点ID，避免不必要的重载
+                  needFoundNodeIds.push(newId.toString()); // 记录新节点ID
+                }
                 console.log('Insert new node success:', child.title, newId, parentId, prevId);
                 break;
               default:
@@ -207,7 +222,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
             }
           }
           // 如果有节点插入，重新加载目录结构，直到所有新节点都出现在wikiNodeMap中
-          if (newNodeIds.length > 0) {
+          if (needFoundNodeIds.length > 0) {
             const maxRetries = 30; // 最大重试次数
             const retryInterval = 1000; // 重试间隔(毫秒)
             let retries = 0;
@@ -228,18 +243,18 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
               wikiNodeMap = buildWikiNodeMap(treeRoot);
 
               // 检查所有新节点是否都在wikiNodeMap中
-              allNodesFound = newNodeIds.every(nodeId => wikiNodeMap![nodeId] !== undefined);
+              allNodesFound = needFoundNodeIds.every(nodeId => wikiNodeMap![nodeId] !== undefined);
 
               if (!allNodesFound) {
                 retries++;
                 console.log(`New nodes not found in wikiNodeMap, retrying (${retries}/${maxRetries})...`);
                 await new Promise(resolve => setTimeout(resolve, retryInterval));
               } else {
-                console.log('All new nodes found in wikiNodeMap:', newNodeIds);
+                console.log('All new nodes found in wikiNodeMap:', needFoundNodeIds);
               }
             }
             if (!allNodesFound) {
-              throw new Error(`重新加载目录结构失败，部分新节点未找到，请稍后手动调整目录结构: ${newNodeIds.join(', ')}`);
+              throw new Error(`重新加载目录结构失败，部分新节点未找到，请稍后手动调整目录结构: ${needFoundNodeIds.join(', ')}`);
             }
             console.log('Reload wiki node map:', wikiNodeMap);
           }
