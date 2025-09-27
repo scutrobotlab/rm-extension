@@ -5,8 +5,12 @@ import {
   MessageId
 } from "@/entrypoints/message.ts";
 import { sendMessage } from "webext-bridge/background";
-import { LarkConvertState } from "@/utils/lark/convert_status.ts";
-import { WikiTreeNode } from "@/utils/robomaster/openapi";
+import { CatalogueItem, LarkConvertState } from "@/utils/lark/convert_status.ts";
+import {
+  DevelopersServerRestPostsInfoIdPost200ResponseData,
+  DevelopersServerRestWikiNodeNewPostRequest,
+  WikiTreeNode
+} from "@/utils/robomaster/openapi";
 import { buildWikiNodeMap, WikiNode, WikiNodeMap } from "@/utils/robomaster/wiki.ts";
 import { RoboMasterBBSApi } from "@/utils/robomaster/auth.ts";
 import { NewLarkClient } from "@/utils/lark/client.ts";
@@ -43,6 +47,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
       type: 'info', title: '正在转换', description: '正在将飞书文档转换为论坛文章，请稍候...',
     },
   }, 'popup')
+  console.log('Convert Lark to Forum:', req);
 
   try {
     const tasks: ConvertLarkToForumTask[] = [];
@@ -59,11 +64,13 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
         task.larkToken = req.larkObject.wikiPage?.token!;
         break;
       case "wiki-tree":
-        throw new Error('TODO: Not implemented yet');
+        break;
     }
+    const client = await NewLarkClient();
     // 解析目标的论坛文章
     let treeRoot: WikiTreeNode | undefined = undefined;
     let wikiNodeMap: WikiNodeMap | undefined = undefined;
+    let catalogueRoot: CatalogueItem | undefined = req.catalogueRoot;
     switch (req.forumObject.type) {
       case "document":
         task.forumPostId = req.forumObject.document!.postId!;
@@ -74,40 +81,196 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
       case "wiki-page":
         task.forumWikiId = req.forumObject.wikiPage!.wikiId!;
         task.forumPostId = req.forumObject.wikiPage!.postId!;
-        const wikiInfo = await RoboMasterBBSApi.developersServerRestWikiInfoIdPost(task.forumWikiId!);
-        treeRoot = wikiInfo.data?.data?.treeRoot;
+        treeRoot = (await RoboMasterBBSApi.developersServerRestWikiInfoIdPost(task.forumWikiId!)).data?.data?.treeRoot;
         wikiNodeMap = buildWikiNodeMap(treeRoot);
         break;
       case "wiki-space":
-        throw new Error('TODO: Not implemented yet');
-    }
-    tasks.push(task);
-    // 开始执行转换任务
-    const client = await NewLarkClient();
-    const total = tasks.length;
-    for (const [index, task] of tasks.entries()) {
-      const updateTaskProgress = (title: string, subProgress: number) => {
-        const progress = Math.round(((index + subProgress) / total) * 100);
-        sendMessage<LarkConvertStateChangeResponse>(MessageId.LarkConvertStateChange, {
-          state: LarkConvertState.Converting,
-          message: {
-            type: 'info',
-            title: '正在转换',
-            description: `正在将飞书文档(${title})转换为论坛文章(${task.forumPostId})，请稍候...`,
-            progress: progress,
-          },
-        }, 'popup');
-      };
+        console.log('Convert wiki space with catalogue:', req.catalogueRoot);
+        const wikiId = req.forumObject.wikiSpace!.wikiId!;
+        treeRoot = (await RoboMasterBBSApi.developersServerRestWikiInfoIdPost(wikiId)).data?.data?.treeRoot;
+        wikiNodeMap = buildWikiNodeMap(treeRoot);
 
-      const node = wikiNodeMap?.[task.forumPostId];
-      task.parentId = node?.parentId || '';
-      task.prevId = node?.prevId || '';
-      await convertLarkToForumTask({
-        client,
-        task,
-        updateTaskProgress,
-      });
+        const total = req.selectedCatalogueKeys.length;
+        let finished = 0;
+        const updateTaskProgress = (title: string, subProgress: number) => {
+          const progress = Math.round(((finished + subProgress) / total) * 100);
+          let description: string;
+          if (task.forumPostId) {
+            description = `正在将飞书文档(${title})转换为论坛文章(${task.forumPostId})，已完成 ${finished}/${total}`;
+          } else {
+            description = `正在将飞书文档(${title})转换为论坛文章，已完成 ${finished}/${total}`;
+          }
+          sendMessage<LarkConvertStateChangeResponse>(MessageId.LarkConvertStateChange, {
+            state: LarkConvertState.Converting,
+            message: {
+              type: 'info',
+              title: '正在转换',
+              description: description,
+              progress: progress,
+            },
+          }, 'popup');
+        };
+
+        // 按照 catalogueRoot 的结构重建 treeRoot
+        // 在 traverse 函数内部的变量声明部分添加
+        const traverse = async (parent: CatalogueItem) => {
+          if (!parent.children) {
+            return;
+          }
+          const newNodeIds: string[] = []; // 存储新创建的节点ID
+
+          // 逆序遍历子节点
+          for (const [index, child] of parent.children.reverse().entries()) {
+            console.log('Process catalogue item:', child.title, child.option, child.larkToken, child.forumPostId, child.forumNode);
+            let currId: string;
+            let prevId: string;
+            if (!parent.forumPostId) {
+              throw new Error(`未找到对应的论坛节点: ${parent.title}`);
+            }
+            if (!wikiNodeMap) {
+              throw new Error(`未找到论坛目录结构: ${wikiId}`);
+            }
+            const parentId = wikiNodeMap![parent.forumPostId!]?.key.toString() || '';
+            if (!parentId) {
+              console.log('Parent ID not found in wikiNodeMap:', parent, wikiNodeMap);
+            }
+            switch (child.option) {
+              case "overwrite":
+                // 通过父节点和前置节点定位
+                if (!child.forumNode) {
+                  throw new Error(`未找到对应的论坛节点: ${child.title}`);
+                }
+                currId = child.forumPostId!;
+                prevId = child.forumNode.prevId!;
+                console.log(`Overwrite node ${child.title} ${currId} parent: ${parentId}, prev: ${prevId}`);
+
+                await convertLarkToForumTask({
+                  client,
+                  task: {
+                    draft: req.draft,
+                    larkToken: child.larkToken!,
+                    forumWikiId: wikiId,
+                    forumPostId: currId,
+                    reuseObjects: req.reuseObjects,
+                    parentId: parentId || '',
+                    prevId: prevId || '',
+                  },
+                  updateTaskProgress,
+                });
+                finished += 1;
+                console.log('Overwrite node success:', child.title, currId, parentId, prevId);
+                break;
+              case "insert":
+                // 插入模式，需要在父节点下新建节点，通过前置节点定位
+                if (child.forumNode) {
+                  throw new Error(`插入模式不允许指定论坛节点: ${child.title}`);
+                }
+                // 向前寻找第一个有 forumNode 的节点，作为前置节点
+                prevId = '';
+                for (let j = index + 1; j < parent.children!.length; j++) {
+                  const sibling = parent.children![j];
+                  if (sibling.forumNode) {
+                    prevId = sibling.forumNode.key.toString();
+                    break;
+                  }
+                }
+
+                console.log('Insert new node:', child.title, parentId, prevId);
+                const newId = await convertLarkToForumTask({
+                  client,
+                  task: {
+                    draft: req.draft,
+                    larkToken: child.larkToken!,
+                    forumWikiId: wikiId,
+                    forumPostId: '', // 新建节点
+                    reuseObjects: req.reuseObjects,
+                    parentId: parentId || '',
+                    prevId: prevId || '',
+                  },
+                  updateTaskProgress,
+                });
+                finished += 1;
+                child.forumPostId = newId.toString();
+                newNodeIds.push(newId.toString()); // 记录新节点ID
+                console.log('Insert new node success:', child.title, newId, parentId, prevId);
+                break;
+              default:
+                // 其他模式，不做处理
+                break;
+            }
+          }
+          // 如果有节点插入，重新加载目录结构，直到所有新节点都出现在wikiNodeMap中
+          if (newNodeIds.length > 0) {
+            const maxRetries = 30; // 最大重试次数
+            const retryInterval = 1000; // 重试间隔(毫秒)
+            let retries = 0;
+            let allNodesFound = false;
+
+            while (!allNodesFound && retries < maxRetries) {
+              await sendMessage<LarkConvertStateChangeResponse>(MessageId.LarkConvertStateChange, {
+                state: LarkConvertState.Converting,
+                message: {
+                  type: 'info',
+                  title: '正在转换',
+                  description: `新建节点已完成，正在重新加载目录结构，以确保新节点生效... (${retries + 1}/${maxRetries})`,
+                  progress: Math.round((finished / total) * 100),
+                },
+              }, 'popup');
+
+              treeRoot = (await RoboMasterBBSApi.developersServerRestWikiInfoIdPost(wikiId)).data?.data?.treeRoot;
+              wikiNodeMap = buildWikiNodeMap(treeRoot);
+
+              // 检查所有新节点是否都在wikiNodeMap中
+              allNodesFound = newNodeIds.every(nodeId => wikiNodeMap![nodeId] !== undefined);
+
+              if (!allNodesFound) {
+                retries++;
+                console.log(`New nodes not found in wikiNodeMap, retrying (${retries}/${maxRetries})...`);
+                await new Promise(resolve => setTimeout(resolve, retryInterval));
+              } else {
+                console.log('All new nodes found in wikiNodeMap:', newNodeIds);
+              }
+            }
+            if (!allNodesFound) {
+              throw new Error(`重新加载目录结构失败，部分新节点未找到，请稍后手动调整目录结构: ${newNodeIds.join(', ')}`);
+            }
+            console.log('Reload wiki node map:', wikiNodeMap);
+          }
+          for (const [index, child] of parent.children.entries()) {
+            if (child.children && child.children.length > 0) {
+              await traverse(child);
+            }
+          }
+        }
+        await traverse(catalogueRoot!);
+        break;
     }
+    // tasks.push(task);
+    // // 开始执行转换任务
+    // const total = tasks.length;
+    // for (const [index, task] of tasks.entries()) {
+    //   const updateTaskProgress = (title: string, subProgress: number) => {
+    //     const progress = Math.round(((index + subProgress) / total) * 100);
+    //     sendMessage<LarkConvertStateChangeResponse>(MessageId.LarkConvertStateChange, {
+    //       state: LarkConvertState.Converting,
+    //       message: {
+    //         type: 'info',
+    //         title: '正在转换',
+    //         description: `正在将飞书文档(${title})转换为论坛文章(${task.forumPostId})，请稍候...`,
+    //         progress: progress,
+    //       },
+    //     }, 'popup');
+    //   };
+    //
+    //   const node = wikiNodeMap?.[task.forumPostId];
+    //   task.parentId = node?.parentId || '';
+    //   task.prevId = node?.prevId || '';
+    //   await convertLarkToForumTask({
+    //     client,
+    //     task,
+    //     updateTaskProgress,
+    //   });
+    // }
     await sendMessage<LarkConvertStateChangeResponse>(MessageId.LarkConvertStateChange, {
       state: LarkConvertState.Success,
       message: {
@@ -129,7 +292,9 @@ async function convertLarkToForumTask({ client, task, updateTaskProgress }: {
   client: lark.Client,
   task: ConvertLarkToForumTask,
   updateTaskProgress: (title: string, subProgress: number) => void,
-}) {
+}): Promise<number> {
+  console.log('Convert task:', task);
+
   const document = await client.docx.document.get({
     path: {
       document_id: task.larkToken,
@@ -157,8 +322,10 @@ async function convertLarkToForumTask({ client, task, updateTaskProgress }: {
 
   // TODO: Draft support
 
-  const postInfo = await RoboMasterBBSApi.developersServerRestPostsInfoIdPost(task.forumPostId);
-  const postData = postInfo.data!.data;
+  let postData: DevelopersServerRestPostsInfoIdPost200ResponseData | undefined
+  if (task.forumPostId) {
+    postData = (await RoboMasterBBSApi.developersServerRestPostsInfoIdPost(task.forumPostId)).data!.data;
+  }
   const converter = new DocxConverter({
     client,
     blocks,
@@ -167,27 +334,66 @@ async function convertLarkToForumTask({ client, task, updateTaskProgress }: {
   });
   const result = await converter.Convert();
 
-  const response = await RoboMasterBBSApi.developersServerRestWikiNodeNewPost('', {
-    isPublish: !task.draft,
+  const newPostData: DevelopersServerRestWikiNodeNewPostRequest = {
+    isPublish: false,
     previousId: task.forumPostId,
     id: task.forumPostId,
     title: document.data?.document?.title || '',
-    contactPic: postData.contactPic || '',
-    contactText: postData.contactText || '',
+    contactPic: postData?.contactPic || '',
+    contactText: postData?.contactText || '',
     attachments: result.attachments,
     contentType: "HTML",
     htmlContent: result.html,
     markdownContent: "",
-    tagIds: postData.tags,
+    tagIds: postData?.tags || [],
     headImg: result.headImg,
     fileItems: result.fileItems,
     wikiId: task.forumWikiId || '',
-    directory: postData.directory,
+    directory: postData?.directory || '',
     parentId: task.parentId,
     prevId: task.prevId,
-    references: postData.references || [],
-  });
-  if (!response.data.success) {
-    throw new Error(`转换失败[${response.data.code}]: ${response.data.message}`);
+    references: postData?.references || [],
+  };
+
+  if (task.draft) {
+    // 以草稿状态保存
+    // 可以直接获得ID
+    console.log('Save draft post:', newPostData);
+    newPostData.isPublish = false;
+    const response = await RoboMasterBBSApi.developersServerRestWikiNodeNewPost('', newPostData);
+    if (!response.data.success) {
+      throw new Error(`转换失败[${response.data.code}]: ${response.data.message}`);
+    }
+    return response.data.data;
+  } else {
+    // 以发布状态保存
+    if (task.forumPostId) {
+      console.log('Publish existing post:', newPostData);
+      // 已经拥有ID，直接发布
+      newPostData.isPublish = true;
+      const response = await RoboMasterBBSApi.developersServerRestWikiNodeNewPost('', newPostData);
+      if (!response.data.success) {
+        throw new Error(`转换失败[${response.data.code}]: ${response.data.message}`);
+      }
+      return response.data.data;
+    } else {
+      console.log('Create and publish new post:', newPostData);
+      // 没有ID，需要先保存为草稿，再发布
+      newPostData.isPublish = false;
+      let response = await RoboMasterBBSApi.developersServerRestWikiNodeNewPost('', newPostData);
+      if (!response.data.success) {
+        throw new Error(`转换失败[${response.data.code}]: ${response.data.message}`);
+      }
+      const newId = response.data.data;
+      // 获取到ID后，发布
+      newPostData.isPublish = true;
+      newPostData.previousId = '';
+      newPostData.id = newId.toString();
+      response = await RoboMasterBBSApi.developersServerRestWikiNodeNewPost('', newPostData);
+      if (!response.data.success) {
+        throw new Error(`转换失败[${response.data.code}]: ${response.data.message}`);
+      }
+      return response.data.data;
+    }
   }
 }
