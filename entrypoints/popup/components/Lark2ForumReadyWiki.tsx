@@ -220,7 +220,7 @@ export function Lark2ForumReadyWiki() {
           {/* 选择目录 */}
           {readyState === ReadyWikiState.SelectCatalogue && <div>
               <Lark2ForumReadyWikiCatalogue data={catalogueRoot?.children || []} loading={loading}/>
-              <Button onClick={onReady} style={{ marginTop: '1rem' }}>下一步</Button>
+              <Button onClick={onReady} disabled={!catalogueRoot?.children} style={{ marginTop: '1rem' }}>下一步</Button>
           </div>}
 
           {/* 准备就绪 */}
