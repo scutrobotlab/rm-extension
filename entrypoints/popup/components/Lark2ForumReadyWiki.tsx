@@ -125,7 +125,7 @@ export function Lark2ForumReadyWiki() {
         children: children,
         forumPostId: treeRoot.postsId.toString(),
         forumNode: wikiNodeMap[treeRoot.postsId.toString()],
-        option: 'none',
+        option: 'empty-node',
       }
       setCatalogueRoot(catalogueRoot);
     } catch (error) {
@@ -168,6 +168,34 @@ export function Lark2ForumReadyWiki() {
   const onSubmit = async (values: any) => {
     const selectedCatalogueKeys = useLarkStore.getState().selectedCatalogueKeys;
     const reuseObjects = values['reuseObjects'] as boolean;
+
+    const traverse = (item: CatalogueItem): boolean => {
+      if (!selectedCatalogueKeys) {
+        return false;
+      }
+      let hasNodeSelected = false;
+      for (const child of item.children || []) {
+        if (traverse(child)) {
+          hasNodeSelected = true;
+        }
+      }
+      if (selectedCatalogueKeys!.includes(item.larkToken)) {
+        // 父节点被选中，保持不变
+        return true;
+      } else {
+        // 父节点未被选中
+        if (hasNodeSelected && !item.forumPostId) {
+          // 有子节点被选中且当前节点不存在于论坛中，设置为新建空节点
+          item.option = 'empty-node';
+        } else {
+          item.option = 'none';
+        }
+      }
+      return false;
+    }
+    traverse(catalogueRoot!);
+    console.log('Catalogue after selection:', catalogueRoot);
+
     // @ts-ignore
     const resp = await sendMessage<ConvertLarkToForumResponse>(MessageId.ConvertLarkToForum, {
       draft: false,
@@ -220,7 +248,8 @@ export function Lark2ForumReadyWiki() {
           {/* 选择目录 */}
           {readyState === ReadyWikiState.SelectCatalogue && <div>
               <Lark2ForumReadyWikiCatalogue data={catalogueRoot?.children || []} loading={loading}/>
-              <Button onClick={onReady} disabled={!catalogueRoot?.children} style={{ marginTop: '1rem' }}>下一步</Button>
+              <Button onClick={onReady} disabled={!catalogueRoot?.children}
+                      style={{ marginTop: '1rem' }}>下一步</Button>
           </div>}
 
           {/* 准备就绪 */}

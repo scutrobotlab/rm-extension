@@ -15,7 +15,7 @@ import { buildWikiNodeMap, WikiNode, WikiNodeMap } from "@/utils/robomaster/wiki
 import { RoboMasterBBSApi } from "@/utils/robomaster/auth.ts";
 import { NewLarkClient } from "@/utils/lark/client.ts";
 import * as lark from "@summer-lights/larksuiteoapi-node-sdk";
-import { DocxConverter } from "@/utils/lark/convert.ts";
+import { DocxConverter, DocxConvertResult } from "@/utils/lark/convert.ts";
 import { BridgeMessage } from "webext-bridge";
 
 export function onConvertLarkToForum(req: BridgeMessage<ConvertLarkToForumRequest>): ConvertLarkToForumResponse {
@@ -32,6 +32,7 @@ export function onConvertLarkToForum(req: BridgeMessage<ConvertLarkToForumReques
 
 interface ConvertLarkToForumTask {
   draft: boolean,
+  empty: boolean,
   larkToken: string,
   forumWikiId?: string,
   forumPostId: string,
@@ -122,6 +123,9 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
           // 逆序遍历子节点
           for (const [index, child] of parent.children.reverse().entries()) {
             console.log('Process catalogue item:', child.title, child.option, child.larkToken, child.forumPostId, child.forumNode);
+            if (child.option == 'none') {
+              continue;
+            }
             let currId: string;
             let prevId: string;
             if (!parent.forumPostId) {
@@ -148,6 +152,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
                   client,
                   task: {
                     draft: req.draft,
+                    empty: false,
                     larkToken: child.larkToken!,
                     forumWikiId: wikiId,
                     forumPostId: currId,
@@ -161,6 +166,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
                 console.log('Overwrite node success:', child.title, currId, parentId, prevId);
                 break;
               case "insert":
+              case "empty-node":
                 // 插入模式，需要在父节点下新建节点，通过前置节点定位
                 if (child.forumNode) {
                   throw new Error(`插入模式不允许指定论坛节点: ${child.title}`);
@@ -180,6 +186,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
                   client,
                   task: {
                     draft: req.draft,
+                    empty: child.option === 'empty-node',
                     larkToken: child.larkToken!,
                     forumWikiId: wikiId,
                     forumPostId: '', // 新建节点
@@ -326,13 +333,24 @@ async function convertLarkToForumTask({ client, task, updateTaskProgress }: {
   if (task.forumPostId) {
     postData = (await RoboMasterBBSApi.developersServerRestPostsInfoIdPost(task.forumPostId)).data!.data;
   }
-  const converter = new DocxConverter({
-    client,
-    blocks,
-    onProgress,
-    source: { data: postData, reuseObjects: task.reuseObjects },
-  });
-  const result = await converter.Convert();
+  let result: DocxConvertResult;
+  if (!task.empty) {
+    const converter = new DocxConverter({
+      client,
+      blocks,
+      onProgress,
+      source: { data: postData, reuseObjects: task.reuseObjects },
+    });
+    result = await converter.Convert();
+  } else {
+    result = {
+      html: '<p><br></p>',
+      headImg: '[]',
+      attachments: [],
+      fileItems: [],
+    } as DocxConvertResult;
+    onProgress(1);
+  }
 
   const newPostData: DevelopersServerRestWikiNodeNewPostRequest = {
     isPublish: false,
