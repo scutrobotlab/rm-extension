@@ -63,7 +63,8 @@ export function Lark2Forum() {
 
   return (
     <>
-      <HeaderTitle title="Lark2Forum"/>
+      {type === 'document' && <HeaderTitle title={"飞书文档导入论坛"} heading={3}/>}
+      {type === 'wiki' && <HeaderTitle title={"飞书知识库转论坛"} heading={3}/>}
       {message && <Banner
           style={{ margin: '1rem 0' }}
           fullMode={false}

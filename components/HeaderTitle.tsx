@@ -8,9 +8,10 @@ interface Props {
   title: string;
   showBack?: boolean;
   style?: React.CSSProperties;
+  heading?: 1 | 2 | 3 | 4 | 5 | 6;
 }
 
-export function HeaderTitle({ title, showBack = true, style }: Props) {
+export function HeaderTitle({ title, showBack = true, style, heading = 1 }: Props) {
   const { Header } = Layout;
   const navigate = useNavigate();
 
@@ -25,7 +26,7 @@ export function HeaderTitle({ title, showBack = true, style }: Props) {
             }}
           />
         )}
-        <Title heading={1}>{title}</Title>
+        <Title heading={heading}>{title}</Title>
       </Space>
     </Header>
   );
