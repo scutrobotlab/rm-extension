@@ -17,6 +17,8 @@ import { NewLarkClient } from "@/utils/lark/client.ts";
 import * as lark from "@summer-lights/larksuiteoapi-node-sdk";
 import { DocxConverter, DocxConvertResult } from "@/utils/lark/convert.ts";
 import { BridgeMessage } from "webext-bridge";
+import { AxiosError } from "axios";
+import { larkErrorMsg } from "@/utils/lark/errors.ts";
 
 export function onConvertLarkToForum(req: BridgeMessage<ConvertLarkToForumRequest>): ConvertLarkToForumResponse {
   (async () => {
@@ -305,11 +307,17 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
       },
     }, 'popup')
   } catch (e) {
+    let msg: string | undefined;
+    if (e instanceof AxiosError) {
+      msg = larkErrorMsg(e);
+    } else {
+      msg = (e as Error).message;
+    }
     await sendMessage<LarkConvertStateChangeResponse>(MessageId.LarkConvertStateChange, {
       state: LarkConvertState.Failed,
       message: {
         // @ts-ignore
-        type: 'danger', title: '转换失败', description: `转换飞书文档为论坛文章失败，错误信息: ${e.message}`,
+        type: 'danger', title: '转换失败', description: `转换飞书文档为论坛文章失败，错误信息: ${msg}`,
       },
     }, 'popup')
   }
