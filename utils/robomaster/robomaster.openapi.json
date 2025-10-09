@@ -18,6 +18,7 @@
             "name": "_meta_key",
             "in": "cookie",
             "description": "",
+            "required": false,
             "example": "CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us",
             "schema": {
               "type": "string",
@@ -229,6 +230,7 @@
             "name": "_meta_key",
             "in": "cookie",
             "description": "",
+            "required": false,
             "example": "CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us",
             "schema": {
               "type": "string",
@@ -240,6 +242,7 @@
             "in": "path",
             "description": "",
             "required": true,
+            "example": "",
             "schema": {
               "type": "string"
             }
@@ -349,7 +352,16 @@
                         "tags": {
                           "type": "array",
                           "items": {
-                            "type": "string"
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "description": "ID 编号"
+                              }
+                            },
+                            "required": [
+                              "id"
+                            ]
                           }
                         },
                         "solutionId": {

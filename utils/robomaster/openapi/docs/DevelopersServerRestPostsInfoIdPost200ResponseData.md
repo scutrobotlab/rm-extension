@@ -31,7 +31,7 @@ Name | Type | Description | Notes
 **originalUrl** | **string** |  | [default to undefined]
 **directory** | **string** |  | [default to undefined]
 **difficultyScore** | **number** |  | [default to undefined]
-**tags** | **Array&lt;string&gt;** |  | [default to undefined]
+**tags** | [**Array&lt;DevelopersServerRestPostsInfoIdPost200ResponseDataTagsInner&gt;**](DevelopersServerRestPostsInfoIdPost200ResponseDataTagsInner.md) |  | [default to undefined]
 **solutionId** | **string** |  | [default to undefined]
 **solution** | **object** |  | [default to undefined]
 **belongWikis** | **Array&lt;string&gt;** |  | [default to undefined]

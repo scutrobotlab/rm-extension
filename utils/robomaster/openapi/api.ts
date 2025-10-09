@@ -104,7 +104,7 @@ export interface DevelopersServerRestPostsInfoIdPost200ResponseData {
     'originalUrl': string | null;
     'directory': string;
     'difficultyScore': number;
-    'tags': Array<string>;
+    'tags': Array<DevelopersServerRestPostsInfoIdPost200ResponseDataTagsInner>;
     'solutionId': string | null;
     'solution': object | null;
     'belongWikis': Array<string>;
@@ -137,6 +137,12 @@ export interface DevelopersServerRestPostsInfoIdPost200ResponseDataFileItemsInne
     'downloads': number;
     'md5': string;
     'len': number;
+}
+export interface DevelopersServerRestPostsInfoIdPost200ResponseDataTagsInner {
+    /**
+     * ID 编号
+     */
+    'id': string;
 }
 export interface DevelopersServerRestPostsInfoIdPost200ResponseDataTeamInfo {
     'id': number;
