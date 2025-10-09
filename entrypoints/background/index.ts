@@ -10,8 +10,12 @@ export default defineBackground(() => {
   logger.info('Hello background!', { id: browser.runtime.id });
   initMessage();
 
-  // TODO: 仅供调试
-  LoadMetaKey().then();
+  if (import.meta.env.PROD) {
+    logger.info('Running in production mode.');
+  } else {
+    logger.info('Running in development mode.');
+    LoadMetaKey().then();
+  }
 });
 
 function initMessage() {
