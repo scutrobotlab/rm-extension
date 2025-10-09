@@ -95,7 +95,7 @@ export function getForumObject(url: string, type: 'document' | 'wiki'): {
         // draft-update
         // - /draft/editor/{postId}?t=ARTICLE&from=detail&draftId={draftId}
         // - /draft/editor/{postId}?t=FAQ&from=detail&draftId={draftId}
-        // - /draft/editor/{postId}?t=WIKI&wikiId={wikiId}&from=detail&draftId={}draftId}
+        // - /draft/editor/{postId}?t=WIKI&wikiId={wikiId}&from=detail&draftId={draftId}
 
         const params = urlObj.searchParams;
         const draftId = params.get('draftId');
@@ -104,7 +104,7 @@ export function getForumObject(url: string, type: 'document' | 'wiki'): {
         const prevBrotherNodeId = params.get('prevBrotherNodeId') || undefined;
         if (!draftId) {
           return {
-            error: { title: '无法导入', description: '无法解析草稿ID，请检查URL是否正确。' }
+            error: { title: '无法导入', description: '无法解析草稿ID，请点击右下角的保存草稿后重试。' }
           }
         }
         const t = params.get('t');
