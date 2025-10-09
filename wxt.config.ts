@@ -5,6 +5,7 @@ import commonjs from 'vite-plugin-commonjs';
 export default defineConfig({
   modules: ['@wxt-dev/module-react'],
   manifest: {
+    name: "RM Extension",
     permissions: [
       "storage",
       "cookies",
