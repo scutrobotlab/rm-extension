@@ -5,6 +5,8 @@ base.ts
 common.ts
 configuration.ts
 docs/DefaultApi.md
+docs/DevelopersServerRestArticleSavePostRequest.md
+docs/DevelopersServerRestFaqSavePostRequest.md
 docs/DevelopersServerRestFileOssStsPost200Response.md
 docs/DevelopersServerRestFileOssStsPost200ResponseData.md
 docs/DevelopersServerRestPostsInfoIdPost200Response.md

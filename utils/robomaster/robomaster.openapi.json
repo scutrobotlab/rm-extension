@@ -1644,6 +1644,392 @@
         },
         "security": []
       }
+    },
+    "/developers-server/rest/faq/save": {
+      "post": {
+        "summary": "创建保存 FAQ",
+        "deprecated": false,
+        "description": "",
+        "tags": [],
+        "parameters": [
+          {
+            "name": "_meta_key",
+            "in": "cookie",
+            "description": "",
+            "example": "CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us",
+            "schema": {
+              "type": "string",
+              "default": "CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "isPublish": {
+                    "type": "boolean"
+                  },
+                  "previousId": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "contactPic": {
+                    "type": "string"
+                  },
+                  "contactText": {
+                    "type": "string"
+                  },
+                  "attachments": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "description": "名称"
+                        },
+                        "src": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "src"
+                      ]
+                    }
+                  },
+                  "contentType": {
+                    "type": "string"
+                  },
+                  "htmlContent": {
+                    "type": "string"
+                  },
+                  "markdownContent": {
+                    "type": "string"
+                  },
+                  "tagIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "headImg": {
+                    "type": "string"
+                  },
+                  "fileItems": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "md5": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "src": {
+                          "type": "string"
+                        },
+                        "len": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "len",
+                        "md5",
+                        "name",
+                        "src"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "isPublish",
+                  "previousId",
+                  "id",
+                  "title",
+                  "contactPic",
+                  "contactText",
+                  "attachments",
+                  "contentType",
+                  "htmlContent",
+                  "markdownContent",
+                  "tagIds",
+                  "headImg",
+                  "fileItems"
+                ]
+              },
+              "example": {
+                "isPublish": true,
+                "previousId": "803661",
+                "id": "803908",
+                "title": "测试",
+                "contactPic": "",
+                "contactText": "QQ 1067088037",
+                "attachments": [],
+                "contentType": "HTML",
+                "htmlContent": "<p>123456</p>",
+                "markdownContent": "",
+                "tagIds": [],
+                "headImg": "[]",
+                "fileItems": [],
+                "wikiId": "18397041",
+                "directory": "[]",
+                "parentId": "18397049",
+                "prevId": "",
+                "references": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "success",
+                    "data"
+                  ]
+                },
+                "example": {
+                  "code": 0,
+                  "message": "success",
+                  "success": true,
+                  "data": 803661
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
+    },
+    "/developers-server/rest/article/save": {
+      "post": {
+        "summary": "创建保存文章",
+        "deprecated": false,
+        "description": "",
+        "tags": [],
+        "parameters": [
+          {
+            "name": "_meta_key",
+            "in": "cookie",
+            "description": "",
+            "example": "CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us",
+            "schema": {
+              "type": "string",
+              "default": "CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "isPublish": {
+                    "type": "boolean"
+                  },
+                  "previousId": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "contactPic": {
+                    "type": "string"
+                  },
+                  "contactText": {
+                    "type": "string"
+                  },
+                  "attachments": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "description": "名称"
+                        },
+                        "src": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "src"
+                      ]
+                    }
+                  },
+                  "contentType": {
+                    "type": "string"
+                  },
+                  "htmlContent": {
+                    "type": "string"
+                  },
+                  "markdownContent": {
+                    "type": "string"
+                  },
+                  "tagIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "headImg": {
+                    "type": "string"
+                  },
+                  "fileItems": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "md5": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "src": {
+                          "type": "string"
+                        },
+                        "len": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "len",
+                        "md5",
+                        "name",
+                        "src"
+                      ]
+                    }
+                  },
+                  "directory": {
+                    "type": "string"
+                  },
+                  "references": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {}
+                    }
+                  }
+                },
+                "required": [
+                  "isPublish",
+                  "previousId",
+                  "id",
+                  "title",
+                  "contactPic",
+                  "contactText",
+                  "attachments",
+                  "contentType",
+                  "htmlContent",
+                  "markdownContent",
+                  "tagIds",
+                  "headImg",
+                  "fileItems",
+                  "directory",
+                  "references"
+                ]
+              },
+              "example": {
+                "isPublish": true,
+                "previousId": "803661",
+                "id": "803908",
+                "title": "测试",
+                "contactPic": "",
+                "contactText": "QQ 1067088037",
+                "attachments": [],
+                "contentType": "HTML",
+                "htmlContent": "<p>123456</p>",
+                "markdownContent": "",
+                "tagIds": [],
+                "headImg": "[]",
+                "fileItems": [],
+                "wikiId": "18397041",
+                "directory": "[]",
+                "parentId": "18397049",
+                "prevId": "",
+                "references": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "success",
+                    "data"
+                  ]
+                },
+                "example": {
+                  "code": 0,
+                  "message": "success",
+                  "success": true,
+                  "data": 803661
+                }
+              }
+            },
+            "headers": {}
+          }
+        },
+        "security": []
+      }
     }
   },
   "components": {

@@ -23,6 +23,38 @@ import type { RequestArgs } from './base';
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS, BaseAPI, RequiredError, operationServerMap } from './base';
 
+export interface DevelopersServerRestArticleSavePostRequest {
+    'isPublish': boolean;
+    'previousId': string;
+    'id': string;
+    'title': string;
+    'contactPic': string;
+    'contactText': string;
+    'attachments': Array<DevelopersServerRestWikiNodeNewPostRequestAttachmentsInner>;
+    'contentType': string;
+    'htmlContent': string;
+    'markdownContent': string;
+    'tagIds': Array<string>;
+    'headImg': string;
+    'fileItems': Array<DevelopersServerRestWikiNodeNewPostRequestFileItemsInner>;
+    'directory': string;
+    'references': Array<object>;
+}
+export interface DevelopersServerRestFaqSavePostRequest {
+    'isPublish': boolean;
+    'previousId': string;
+    'id': string;
+    'title': string;
+    'contactPic': string;
+    'contactText': string;
+    'attachments': Array<DevelopersServerRestWikiNodeNewPostRequestAttachmentsInner>;
+    'contentType': string;
+    'htmlContent': string;
+    'markdownContent': string;
+    'tagIds': Array<string>;
+    'headImg': string;
+    'fileItems': Array<DevelopersServerRestWikiNodeNewPostRequestFileItemsInner>;
+}
 export interface DevelopersServerRestFileOssStsPost200Response {
     'code': number;
     'message': string;
@@ -222,6 +254,76 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
     return {
         /**
          * 
+         * @summary 创建保存文章
+         * @param {string} [metaKey] 
+         * @param {DevelopersServerRestArticleSavePostRequest} [developersServerRestArticleSavePostRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        developersServerRestArticleSavePost: async (metaKey?: string, developersServerRestArticleSavePostRequest?: DevelopersServerRestArticleSavePostRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/developers-server/rest/article/save`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(developersServerRestArticleSavePostRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 创建保存 FAQ
+         * @param {string} [metaKey] 
+         * @param {DevelopersServerRestFaqSavePostRequest} [developersServerRestFaqSavePostRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        developersServerRestFaqSavePost: async (metaKey?: string, developersServerRestFaqSavePostRequest?: DevelopersServerRestFaqSavePostRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/developers-server/rest/faq/save`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(developersServerRestFaqSavePostRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @summary 获取上传 OSS 地址
          * @param {string} [metaKey] 
          * @param {*} [options] Override http request option.
@@ -371,6 +473,34 @@ export const DefaultApiFp = function(configuration?: Configuration) {
     return {
         /**
          * 
+         * @summary 创建保存文章
+         * @param {string} [metaKey] 
+         * @param {DevelopersServerRestArticleSavePostRequest} [developersServerRestArticleSavePostRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async developersServerRestArticleSavePost(metaKey?: string, developersServerRestArticleSavePostRequest?: DevelopersServerRestArticleSavePostRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DevelopersServerRestWikiNodeNewPost200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.developersServerRestArticleSavePost(metaKey, developersServerRestArticleSavePostRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DefaultApi.developersServerRestArticleSavePost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 创建保存 FAQ
+         * @param {string} [metaKey] 
+         * @param {DevelopersServerRestFaqSavePostRequest} [developersServerRestFaqSavePostRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async developersServerRestFaqSavePost(metaKey?: string, developersServerRestFaqSavePostRequest?: DevelopersServerRestFaqSavePostRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<DevelopersServerRestWikiNodeNewPost200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.developersServerRestFaqSavePost(metaKey, developersServerRestFaqSavePostRequest, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DefaultApi.developersServerRestFaqSavePost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @summary 获取上传 OSS 地址
          * @param {string} [metaKey] 
          * @param {*} [options] Override http request option.
@@ -436,6 +566,28 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
     return {
         /**
          * 
+         * @summary 创建保存文章
+         * @param {string} [metaKey] 
+         * @param {DevelopersServerRestArticleSavePostRequest} [developersServerRestArticleSavePostRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        developersServerRestArticleSavePost(metaKey?: string, developersServerRestArticleSavePostRequest?: DevelopersServerRestArticleSavePostRequest, options?: RawAxiosRequestConfig): AxiosPromise<DevelopersServerRestWikiNodeNewPost200Response> {
+            return localVarFp.developersServerRestArticleSavePost(metaKey, developersServerRestArticleSavePostRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 创建保存 FAQ
+         * @param {string} [metaKey] 
+         * @param {DevelopersServerRestFaqSavePostRequest} [developersServerRestFaqSavePostRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        developersServerRestFaqSavePost(metaKey?: string, developersServerRestFaqSavePostRequest?: DevelopersServerRestFaqSavePostRequest, options?: RawAxiosRequestConfig): AxiosPromise<DevelopersServerRestWikiNodeNewPost200Response> {
+            return localVarFp.developersServerRestFaqSavePost(metaKey, developersServerRestFaqSavePostRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary 获取上传 OSS 地址
          * @param {string} [metaKey] 
          * @param {*} [options] Override http request option.
@@ -485,6 +637,30 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
  * DefaultApi - object-oriented interface
  */
 export class DefaultApi extends BaseAPI {
+    /**
+     * 
+     * @summary 创建保存文章
+     * @param {string} [metaKey] 
+     * @param {DevelopersServerRestArticleSavePostRequest} [developersServerRestArticleSavePostRequest] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public developersServerRestArticleSavePost(metaKey?: string, developersServerRestArticleSavePostRequest?: DevelopersServerRestArticleSavePostRequest, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).developersServerRestArticleSavePost(metaKey, developersServerRestArticleSavePostRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 创建保存 FAQ
+     * @param {string} [metaKey] 
+     * @param {DevelopersServerRestFaqSavePostRequest} [developersServerRestFaqSavePostRequest] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public developersServerRestFaqSavePost(metaKey?: string, developersServerRestFaqSavePostRequest?: DevelopersServerRestFaqSavePostRequest, options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).developersServerRestFaqSavePost(metaKey, developersServerRestFaqSavePostRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
     /**
      * 
      * @summary 获取上传 OSS 地址
