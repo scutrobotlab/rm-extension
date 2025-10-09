@@ -19,6 +19,9 @@ import {
   DevelopersServerRestPostsInfoIdPost200ResponseData,
   DevelopersServerRestWikiNodeNewPostRequestAttachmentsInner, DevelopersServerRestWikiNodeNewPostRequestFileItemsInner
 } from "@/utils/robomaster/openapi";
+import { Logger } from "tslog";
+
+const logger = new Logger({ name: "lark/convert" });
 
 export interface DocxConvertSource {
   data?: DevelopersServerRestPostsInfoIdPost200ResponseData,
@@ -459,7 +462,7 @@ export class DocxConverter {
       const shareLink = linkResp.data?.share_link;
       return `<a href="${shareLink}" target="_blank">跳转到飞书会话</a>`;
     } catch (error: AxiosError<any> | any) {
-      console.log('Error generating chat link:', error);
+      logger.debug('Error generating chat link:', error);
       return `<p>生成会话链接失败: ${error.response?.data?.msg}</p>`;
     }
   }
@@ -482,7 +485,7 @@ export class DocxConverter {
     // 优先复用已经上传的文件
     const fileItem = this.source?.data?.fileItems?.find(item => item.src.includes(token));
     if (fileItem && this.source?.reuseObjects) {
-      // console.log('Reusing existing file:', fileItem.src);
+      // logger.debug('Reusing existing file:', fileItem.src);
       this.attachments.push({
         name: fileItem.name,
         src: fileItem.src,
@@ -515,7 +518,7 @@ export class DocxConverter {
       });
       // 返回文件 HTML
       if (putResp.url) {
-        // console.log('Uploaded file to OSS:', putResp.url);
+        // logger.debug('Uploaded file to OSS:', putResp.url);
         // 记录附件
         this.attachments.push({
           name,
@@ -574,7 +577,7 @@ export class DocxConverter {
     // 优先复用已经上传的图片
     const headImgItem = this.source?.headImgItems?.find(item => item.url.includes(token));
     if (headImgItem && this.source?.reuseObjects) {
-      // console.log('Reusing existing image:', headImgItem.url);
+      // logger.debug('Reusing existing image:', headImgItem.url);
       this.headImgItems.push(headImgItem);
       return `<img src="${headImgItem.url}" alt="${headImgItem.alt || 'Image'}" />`;
     }
@@ -590,7 +593,7 @@ export class DocxConverter {
       const putResp = await oss.put(object, image);
       // 返回图片 HTML
       if (putResp.url) {
-        // console.log('Uploaded image to OSS:', putResp.url);
+        // logger.debug('Uploaded image to OSS:', putResp.url);
         this.headImgItems.push({ alt: 'Image', url: putResp.url });
         return `<img src="${putResp.url}" alt="Image" />`;
       }

@@ -1,5 +1,8 @@
 import { storage } from '#imports';
 import { Configuration, DefaultApi } from "@/utils/lark/openapi";
+import { Logger } from "tslog";
+
+const logger = new Logger({ name: "lark/auth" });
 
 export const BaseUrl = "https://open.feishu.cn";
 export const LarkApi = new DefaultApi(new Configuration({ basePath: BaseUrl }));
@@ -20,7 +23,7 @@ export async function GetAuthorization(): Promise<string> {
 export async function GetAccessToken(): Promise<string> {
   if (LarkAccessToken) {
     // 优先使用环境变量中的 Token，适用于测试和调试
-    console.log("Using Lark Access Token from environment variable");
+    logger.debug("Using Lark Access Token from environment variable");
     return LarkAccessToken;
   }
   const expiredAt = await storage.getItem<number>("local:lark_access_token_expired_at");
@@ -28,12 +31,12 @@ export async function GetAccessToken(): Promise<string> {
   const token = await storage.getItem<string>("local:lark_access_token");
   if (!expired && token) {
     // Token 未过期且存在，直接返回
-    console.log("Using cached Lark Access Token");
+    logger.debug("Using cached Lark Access Token");
     return token;
   }
 
   // Token 过期或不存在，重新获取
-  console.log("Fetching new Lark Access Token");
+  logger.debug("Fetching new Lark Access Token");
   const response = await LarkApi.openApisAuthV3TenantAccessTokenInternalPost(
     "",
     "application/json",

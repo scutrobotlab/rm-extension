@@ -1,4 +1,7 @@
 import { Configuration, DefaultApi } from "@/utils/robomaster/openapi";
+import { Logger } from "tslog";
+
+const logger = new Logger({ name: "robomaster/auth" });
 
 export const BaseUrl = "https://bbs.robomaster.com";
 export const RoboMasterBBSApi = new DefaultApi(new Configuration({ basePath: BaseUrl }));
@@ -10,7 +13,7 @@ const RMMetaKey = import.meta.env.WXT_RM_META_KEY;
 export async function LoadMetaKey(): Promise<void> {
   if (RMMetaKey) {
     // 使用环境变量中的 Key，适用于测试和调试
-    console.log("Using RoboMaster Meta Key from environment variable.");
+    logger.debug("Using RoboMaster Meta Key from environment variable.");
     await chrome.cookies.set({
       url: "https://www.robomaster.com/",
       name: "_meta_key",
@@ -19,7 +22,7 @@ export async function LoadMetaKey(): Promise<void> {
       path: "/",
     })
   } else {
-    console.warn("RoboMaster Meta Key not found.");
+    logger.warn("RoboMaster Meta Key not found.");
   }
 }
 

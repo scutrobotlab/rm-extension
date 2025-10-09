@@ -17,6 +17,9 @@ import { AxiosError } from "axios";
 import { RoboMasterBBSApi } from "@/utils/robomaster/auth.ts";
 import { WikiTreeNode } from "@/utils/robomaster/openapi";
 import { buildWikiNodeMap, WikiNodeMap } from "@/utils/robomaster/wiki.ts";
+import { Logger } from "tslog";
+
+const logger = new Logger({ name: "Lark2ForumReadyWiki" });
 
 enum ReadyWikiState {
   CheckForumUrl = 1, // 检查论坛URL
@@ -194,7 +197,7 @@ export function Lark2ForumReadyWiki() {
       return false;
     }
     traverse(catalogueRoot!);
-    console.log('Catalogue after selection:', catalogueRoot);
+    logger.debug('Catalogue after selection:', catalogueRoot);
 
     // @ts-ignore
     const resp = await sendMessage<ConvertLarkToForumResponse>(MessageId.ConvertLarkToForum, {

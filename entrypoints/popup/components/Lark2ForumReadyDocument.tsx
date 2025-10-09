@@ -6,6 +6,9 @@ import { IconLink } from "@douyinfe/semi-icons";
 import { sendMessage } from "webext-bridge/popup";
 import { ConvertLarkToForumResponse, MessageId } from "@/entrypoints/message.ts";
 import { getForumObject } from "@/utils/robomaster/convert.ts";
+import { Logger } from "tslog";
+
+const logger = new Logger({ name: "Lark2ForumReadyDocument" });
 
 enum ReadyDocumentState {
   CheckForumUrl = 1, // 检查论坛URL
@@ -44,7 +47,7 @@ export function Lark2ForumReadyDocument() {
       return;
     }
     if (object) {
-      console.log('forumObject', object);
+      logger.debug('forumObject', object);
       setShowDraft(object.draft);
       setReadyState(ReadyDocumentState.InputLarkUrl);
       setForumObject(object);

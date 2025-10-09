@@ -30,6 +30,7 @@
     "react-dom": "^19.1.1",
     "react-router-dom": "^7.8.2",
     "spark-md5": "^3.0.2",
+    "tslog": "^4.10.2",
     "webext-bridge": "^6.0.1",
     "zustand": "^5.0.8"
   },

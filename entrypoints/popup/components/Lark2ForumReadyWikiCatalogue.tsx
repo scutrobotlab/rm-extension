@@ -72,7 +72,7 @@ export const Lark2ForumReadyWikiCatalogue = ({ data, loading }: {
   const getAllRowKeys = (data: CatalogueItem[]) => {
     const allRowKeys: string[] = [];
     traverse(data, allRowKeys);
-    // console.log('allRowKeys', allRowKeys);
+    // logger.debug('allRowKeys', allRowKeys);
     return allRowKeys;
   };
 
@@ -100,14 +100,14 @@ export const Lark2ForumReadyWikiCatalogue = ({ data, loading }: {
       if (!record) return;
       const rowKeys = findShouldSelectRowKeys(record, selected);
       setSelectedCatalogueKeys(rowKeys);
-      // console.log('select', record, rowKeys);
+      // logger.debug('select', record, rowKeys);
     },
     [selectedCatalogueKeys, rowKey, childrenRecordName, data]
   );
 
   // 找出所有可选的行
   const doSelectAll = useCallback((selected: boolean, selectedRows: CatalogueItem[]) => {
-    // console.log(selected);
+    // logger.debug(selected);
     let rowKeys: string[] = [];
     if (selected) {
       rowKeys = getAllRowKeys(data);
