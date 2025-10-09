@@ -3,7 +3,10 @@ import commonjs from 'vite-plugin-commonjs';
 
 // See https://wxt.dev/api/config.html
 export default defineConfig({
-  modules: ['@wxt-dev/module-react'],
+  modules: [
+    '@wxt-dev/module-react',
+    '@wxt-dev/auto-icons'
+  ],
   manifest: {
     name: "RM Extension",
     permissions: [
