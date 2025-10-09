@@ -7,6 +7,7 @@ import {
 import { sendMessage } from "webext-bridge/background";
 import { CatalogueItem, LarkConvertState } from "@/utils/lark/convert_status.ts";
 import {
+  DevelopersServerRestArticleSavePostRequest,
   DevelopersServerRestPostsInfoIdPost200ResponseData,
   DevelopersServerRestWikiNodeNewPostRequest,
   WikiTreeNode
@@ -35,6 +36,7 @@ export function onConvertLarkToForum(req: BridgeMessage<ConvertLarkToForumReques
 interface ConvertLarkToForumTask {
   draft: boolean,
   empty: boolean,
+  type: 'ARTICLE' | 'FAQ' | 'WIKI',
   larkToken: string,
   forumWikiId?: string,
   forumPostId: string,
@@ -75,14 +77,17 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
       }
       switch (req.forumObject.type) {
         case "document":
+          task.type = 'ARTICLE';
           task.forumPostId = req.forumObject.document!.postId!;
           task.previousId = req.forumObject.document!.previousId!;
           break;
         case "faq":
+          task.type = 'FAQ';
           task.forumPostId = req.forumObject.faq!.postId!;
           task.previousId = req.forumObject.faq!.previousId!;
           break;
         case "wiki-page":
+          task.type = 'WIKI';
           const wikiPage = req.forumObject.wikiPage!;
           task.forumWikiId = wikiPage.wikiId!;
           task.forumPostId = wikiPage.postId!;
@@ -197,6 +202,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
                 task: {
                   draft: req.draft,
                   empty: false,
+                  type: 'WIKI',
                   larkToken: child.larkToken!,
                   forumWikiId: wikiId,
                   forumPostId: currId,
@@ -231,6 +237,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
                 task: {
                   draft: req.draft,
                   empty: child.option === 'empty-node',
+                  type: 'WIKI',
                   larkToken: child.larkToken!,
                   forumWikiId: wikiId,
                   forumPostId: '', // 新建节点
@@ -378,66 +385,123 @@ async function convertLarkToForumTask({ client, task, updateTaskProgress }: {
     onProgress(1);
   }
 
-  const newWikiData: DevelopersServerRestWikiNodeNewPostRequest = {
-    isPublish: false,
-    previousId: task.previousId ? task.previousId : '',
-    id: task.forumPostId,
-    title: document.data?.document?.title || '',
-    contactPic: postData?.contactPic || '',
-    contactText: postData?.contactText || '',
-    attachments: result.attachments,
-    contentType: "HTML",
-    htmlContent: result.html,
-    markdownContent: "",
-    tagIds: postData?.tags || [],
-    headImg: result.headImg,
-    fileItems: result.fileItems,
-    wikiId: task.forumWikiId || '',
-    directory: postData?.directory || '',
-    parentId: task.parentId,
-    prevId: task.prevId,
-    references: postData?.references || [],
-  };
+  switch (task.type) {
+    case 'ARTICLE':
+      const newArticleData: DevelopersServerRestArticleSavePostRequest = {
+        isPublish: !task.draft,
+        previousId: task.previousId ? task.previousId : '',
+        id: task.forumPostId,
+        title: document.data?.document?.title || '',
+        contactPic: postData?.contactPic || '',
+        contactText: postData?.contactText || '',
+        attachments: result.attachments,
+        contentType: "HTML",
+        htmlContent: result.html,
+        markdownContent: "",
+        tagIds: postData?.tags || [],
+        headImg: result.headImg,
+        fileItems: result.fileItems,
+        directory: postData?.directory || '',
+        references: postData?.references || [],
+      };
+      if (newArticleData.tagIds.length === 0) {
+        newArticleData.tagIds.push('73');
+      }
+      console.log('Save article post:', newArticleData);
+      const response = await RoboMasterBBSApi.developersServerRestArticleSavePost('', newArticleData);
+      if (!response.data.success) {
+        throw new Error(`转换失败[${response.data.code}]: ${response.data.message}`);
+      }
+      return response.data.data;
+    case "FAQ":
+      const newFaqData: DevelopersServerRestArticleSavePostRequest = {
+        isPublish: !task.draft,
+        previousId: task.previousId ? task.previousId : '',
+        id: task.forumPostId,
+        title: document.data?.document?.title || '',
+        contactPic: postData?.contactPic || '',
+        contactText: postData?.contactText || '',
+        attachments: result.attachments,
+        contentType: "HTML",
+        htmlContent: result.html,
+        markdownContent: "",
+        tagIds: postData?.tags || [],
+        headImg: result.headImg,
+        fileItems: result.fileItems,
+        directory: postData?.directory || '',
+        references: postData?.references || [],
+      };
+      if (newFaqData.tagIds.length === 0) {
+        newFaqData.tagIds.push('73');
+      }
+      console.log('Save FAQ post:', newFaqData);
+      const faqResponse = await RoboMasterBBSApi.developersServerRestFaqSavePost('', newFaqData);
+      if (!faqResponse.data.success) {
+        throw new Error(`转换失败[${faqResponse.data.code}]: ${faqResponse.data.message}`);
+      }
+      return faqResponse.data.data;
+    case "WIKI":
+      const newWikiData: DevelopersServerRestWikiNodeNewPostRequest = {
+        isPublish: false,
+        previousId: task.previousId ? task.previousId : '',
+        id: task.forumPostId,
+        title: document.data?.document?.title || '',
+        contactPic: postData?.contactPic || '',
+        contactText: postData?.contactText || '',
+        attachments: result.attachments,
+        contentType: "HTML",
+        htmlContent: result.html,
+        markdownContent: "",
+        tagIds: postData?.tags || [],
+        headImg: result.headImg,
+        fileItems: result.fileItems,
+        wikiId: task.forumWikiId || '',
+        directory: postData?.directory || '',
+        parentId: task.parentId,
+        prevId: task.prevId,
+        references: postData?.references || [],
+      };
 
-  if (task.draft) {
-    // 以草稿状态保存
-    // 可以直接获得ID
-    console.log('Save draft post:', newWikiData);
-    newWikiData.isPublish = false;
-    const response = await RoboMasterBBSApi.developersServerRestWikiNodeNewPost('', newWikiData);
-    if (!response.data.success) {
-      throw new Error(`转换失败[${response.data.code}]: ${response.data.message}`);
-    }
-    return response.data.data;
-  } else {
-    // 以发布状态保存
-    if (task.forumPostId) {
-      console.log('Publish existing post:', newWikiData);
-      // 已经拥有ID，直接发布
-      newWikiData.isPublish = true;
-      const response = await RoboMasterBBSApi.developersServerRestWikiNodeNewPost('', newWikiData);
-      if (!response.data.success) {
-        throw new Error(`转换失败[${response.data.code}]: ${response.data.message}`);
+      if (task.draft) {
+        // 以草稿状态保存
+        // 可以直接获得ID
+        console.log('Save draft post:', newWikiData);
+        newWikiData.isPublish = false;
+        const response = await RoboMasterBBSApi.developersServerRestWikiNodeNewPost('', newWikiData);
+        if (!response.data.success) {
+          throw new Error(`转换失败[${response.data.code}]: ${response.data.message}`);
+        }
+        return response.data.data;
+      } else {
+        // 以发布状态保存
+        if (task.forumPostId) {
+          console.log('Publish existing post:', newWikiData);
+          // 已经拥有ID，直接发布
+          newWikiData.isPublish = true;
+          const response = await RoboMasterBBSApi.developersServerRestWikiNodeNewPost('', newWikiData);
+          if (!response.data.success) {
+            throw new Error(`转换失败[${response.data.code}]: ${response.data.message}`);
+          }
+          return response.data.data;
+        } else {
+          console.log('Create and publish new post:', newWikiData);
+          // 没有ID，需要先保存为草稿，再发布
+          newWikiData.isPublish = false;
+          let response = await RoboMasterBBSApi.developersServerRestWikiNodeNewPost('', newWikiData);
+          if (!response.data.success) {
+            throw new Error(`转换失败[${response.data.code}]: ${response.data.message}`);
+          }
+          const newId = response.data.data;
+          // 获取到ID后，发布
+          newWikiData.isPublish = true;
+          newWikiData.previousId = '';
+          newWikiData.id = newId.toString();
+          response = await RoboMasterBBSApi.developersServerRestWikiNodeNewPost('', newWikiData);
+          if (!response.data.success) {
+            throw new Error(`转换失败[${response.data.code}]: ${response.data.message}`);
+          }
+          return response.data.data;
+        }
       }
-      return response.data.data;
-    } else {
-      console.log('Create and publish new post:', newWikiData);
-      // 没有ID，需要先保存为草稿，再发布
-      newWikiData.isPublish = false;
-      let response = await RoboMasterBBSApi.developersServerRestWikiNodeNewPost('', newWikiData);
-      if (!response.data.success) {
-        throw new Error(`转换失败[${response.data.code}]: ${response.data.message}`);
-      }
-      const newId = response.data.data;
-      // 获取到ID后，发布
-      newWikiData.isPublish = true;
-      newWikiData.previousId = '';
-      newWikiData.id = newId.toString();
-      response = await RoboMasterBBSApi.developersServerRestWikiNodeNewPost('', newWikiData);
-      if (!response.data.success) {
-        throw new Error(`转换失败[${response.data.code}]: ${response.data.message}`);
-      }
-      return response.data.data;
-    }
   }
 }
