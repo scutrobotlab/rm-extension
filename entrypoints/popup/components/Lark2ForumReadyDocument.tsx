@@ -103,6 +103,8 @@ export function Lark2ForumReadyDocument() {
         if (tabs && tabs.length > 0 && tabs[0].url) {
           const url = tabs[0].url;
           onGetForumObject(url);
+        } else {
+          onError('不支持导入', '请先前往 RoboMaster 论坛网站，再重新尝试导入。');
         }
       });
     })()
