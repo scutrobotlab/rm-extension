@@ -45,14 +45,14 @@ export function About() {
         width: '100%',
         maxWidth: '400px',
         backgroundColor: COLORS.card,
-        borderRadius: '16px',
+        borderRadius: '8px',
         padding: '24px',
         boxShadow: '0 2px 12px rgba(0, 0, 0, 0.04)',
         border: `1px solid ${COLORS.border}`
       }}>
         <Space vertical style={{ width: '100%' }}>
           {/* 主标题 - 增强了视觉焦点 */}
-          <div style={{ textAlign: 'center', marginBottom: '16px' }}>
+          <div style={{ textAlign: 'center', marginBottom: '8px' }}>
             <Title
               heading={4}
               style={{
@@ -95,7 +95,7 @@ export function About() {
           <Divider/>
 
           {/* 贡献者信息 - 优化了间距和对齐 */}
-          <div style={{ width: '100%' }}>
+          <div style={{ width: '100%', marginTop: '8px' }}>
             <div style={{ marginBottom: '16px' }}>
               <Text
                 strong size='small'
@@ -132,7 +132,7 @@ export function About() {
             opacity: 0.8,
             fontSize: '12px'
           }}>
-            <Text type='tertiary'>Version: {manifest.version}</Text>
+            <Text type='tertiary'>Version {manifest.version}</Text>
           </div>
         </Space>
       </div>
