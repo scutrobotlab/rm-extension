@@ -76,7 +76,7 @@ export function About() {
                   fontWeight: 600
                 }}
               />
-              <Paragraph style={{ marginTop: 6 }}>拓展 RM 无限可能</Paragraph>
+              <Paragraph style={{ marginTop: 6 }}>扩展 RM 无限可能</Paragraph>
             </Title>
 
             {/* 描述文本 - 优化了字体大小和颜色 */}

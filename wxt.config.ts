@@ -8,7 +8,7 @@ export default defineConfig({
     '@wxt-dev/auto-icons'
   ],
   manifest: {
-    name: "RM Extension - 拓展 RM 无限可能",
+    name: "RM Extension - 扩展 RM 无限可能",
     short_name: 'RM Extension',
     description: '浏览器里的 RoboMaster 助手，一键赋能 RMer 的晋级之路。',
     permissions: [
