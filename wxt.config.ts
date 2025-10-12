@@ -13,7 +13,6 @@ export default defineConfig({
     description: '浏览器里的 RoboMaster 助手，一键赋能 RMer 的晋级之路。',
     permissions: [
       "storage",
-      "cookies",
     ],
     host_permissions: [
       "https://open.feishu.cn/*",

@@ -1,4 +1,3 @@
-import { LoadMetaKey } from "@/utils/robomaster/auth.ts";
 import { onMessage } from "webext-bridge/background";
 import { MessageId } from "@/entrypoints/message.ts";
 import { onConvertLarkToForum } from "@/entrypoints/background/lark.ts";
@@ -14,7 +13,6 @@ export default defineBackground(() => {
     logger.info('Running in production mode.');
   } else {
     logger.info('Running in development mode.');
-    LoadMetaKey().then();
   }
 });
 
