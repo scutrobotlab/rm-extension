@@ -131,16 +131,19 @@ No authorization required
 ```typescript
 import {
     DefaultApi,
-    Configuration
+    Configuration,
+    DevelopersServerRestFileOssStsPostRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
 let metaKey: string; // (optional) (default to 'CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us')
+let developersServerRestFileOssStsPostRequest: DevelopersServerRestFileOssStsPostRequest; // (optional)
 
 const { status, data } = await apiInstance.developersServerRestFileOssStsPost(
-    metaKey
+    metaKey,
+    developersServerRestFileOssStsPostRequest
 );
 ```
 
@@ -148,6 +151,7 @@ const { status, data } = await apiInstance.developersServerRestFileOssStsPost(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
+| **developersServerRestFileOssStsPostRequest** | **DevelopersServerRestFileOssStsPostRequest**|  | |
 | **metaKey** | [**string**] |  | (optional) defaults to 'CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us'|
 
 
@@ -161,7 +165,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 

@@ -607,6 +607,24 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "objectKey": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "objectKey"
+                ]
+              },
+              "example": ""
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "",
