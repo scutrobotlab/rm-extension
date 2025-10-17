@@ -9,7 +9,6 @@ import {
   FontColorHex
 } from "@/utils/lark/block_enum";
 import { AxiosError } from "axios";
-import { RoboMasterBBSApi } from "@/utils/robomaster/auth";
 import { AliOSS } from "@/utils/robomaster/oss";
 import { DownloadFile } from "@/utils/lark/utils";
 import { CalculateBlobMD5 } from "@/utils/common/md5";
@@ -507,13 +506,10 @@ export class DocxConverter {
       const size = file.size || 0;
       // 计算文件 MD5
       const md5 = await CalculateBlobMD5(file);
-      // 获取阿里云 STS 凭证
-      const stsResp = await RoboMasterBBSApi.developersServerRestFileOssStsPost();
-      const stsData = stsResp.data.data;
-      const object = `${stsData.objectKey}/${token}/${name}`; // 使用文件 token 作为对象键，以便于再次上传时判断是否需要跳过
       // 上传到阿里云 OSS
       const oss = await AliOSS.GetInstance();
-      const putResp = await oss.put(object, file, {
+      const object = `${oss.data.objectKey}/${token}/${name}`; // 使用文件 token 作为对象键，以便于再次上传时判断是否需要跳过
+      const putResp = await oss.client.put(object, file, {
         headers: { 'Content-Disposition': `attachment; filename="${encodeURIComponent(name)}"` } // 设置下载时的文件名
       });
       // 返回文件 HTML
@@ -584,13 +580,10 @@ export class DocxConverter {
     try {
       // 下载图片
       const image = await DownloadFile(this.client, token);
-      // 获取阿里云 STS 凭证
-      const stsResp = await RoboMasterBBSApi.developersServerRestFileOssStsPost();
-      const stsData = stsResp.data.data;
-      const object = `${stsData.objectKey}/${token}`;
       // 上传到阿里云 OSS
       const oss = await AliOSS.GetInstance();
-      const putResp = await oss.put(object, image);
+      const object = `${oss.data.objectKey}/${token}`;
+      const putResp = await oss.client.put(object, image);
       // 返回图片 HTML
       if (putResp.url) {
         // logger.debug('Uploaded image to OSS:', putResp.url);

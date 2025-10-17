@@ -1,15 +1,16 @@
 // @ts-ignore
 import OSS from '@summer-lights/ali-oss';
 import { RoboMasterBBSApi } from "@/utils/robomaster/auth";
+import { DevelopersServerRestFileOssStsPost200ResponseData } from "@/utils/robomaster/openapi";
 
 // 阿里云 OSS 客户端单例
 export class AliOSS {
-  private static instance: OSS;
+  private static instance: OSSClient;
 
   private constructor() {
   }
 
-  public static async GetInstance(): Promise<OSS> {
+  public static async GetInstance(): Promise<OSSClient> {
     if (!AliOSS.instance) {
       AliOSS.instance = await NewOSSClient();
     }
@@ -17,12 +18,17 @@ export class AliOSS {
   }
 }
 
+export interface OSSClient {
+  client: OSS,
+  data: DevelopersServerRestFileOssStsPost200ResponseData,
+}
+
 // 新建 Aliyun OSS 客户端
-export async function NewOSSClient(): Promise<AliOSS> {
+export async function NewOSSClient(): Promise<OSSClient> {
   const stsResp = await RoboMasterBBSApi.developersServerRestFileOssStsPost();
   const stsData = stsResp.data.data;
 
-  return new OSS({
+  const oss = new OSS({
     region: stsData.region,
     accessKeyId: stsData.accessKeyId,
     accessKeySecret: stsData.accessKeySecret,
@@ -40,5 +46,10 @@ export async function NewOSSClient(): Promise<AliOSS> {
         stsToken: stsData.securityToken,
       };
     },
-  })
+  });
+
+  return {
+    client: oss,
+    data: stsData,
+  };
 }
