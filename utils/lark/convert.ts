@@ -119,7 +119,7 @@ export class DocxConverter {
   }
 
   // 转换指定块及其子块为HTML
-  async ConvertBlockToHTML(block: lark.Block): Promise<string> {
+  async ConvertBlockToHTML(block: lark.Block, indent: number = 0): Promise<string> {
     switch (block.block_type as BlockType) {
       case BlockType.Page:
         return await this.ConvertPageBlock(block);
@@ -136,7 +136,7 @@ export class DocxConverter {
       case BlockType.Bullet:
       case BlockType.Ordered:
       case BlockType.Code:
-        return await this.ConvertTextBlock(block);
+        return await this.ConvertTextBlock(block, indent);
       case BlockType.Quote:
       case BlockType.QuoteContainer:
         return await this.ConvertQuoteBlock(block);
@@ -262,10 +262,15 @@ export class DocxConverter {
   }
 
   // 转换文本块为HTML
-  async ConvertTextBlock(block: lark.Block): Promise<string> {
+  async ConvertTextBlock(block: lark.Block, indent: number = 0): Promise<string> {
     switch (block.block_type as BlockType) {
       case BlockType.Text:
-        return this.ConvertCommonTextBlock('p', block.text?.elements || [], block.text?.style);
+        let html = this.ConvertCommonTextBlock('p', block.text?.elements || [], block.text?.style, indent);
+        let children = this.GetChildren(block.block_id!);
+        for (const [index, child] of children.entries()) {
+          html += await this.ConvertBlockToHTML(child, indent + index + 1);
+        }
+        return html;
       case BlockType.Heading1:
         return this.ConvertCommonTextBlock('h1', block.heading1?.elements || [], block.heading1?.style);
       case BlockType.Heading2:
@@ -297,9 +302,13 @@ export class DocxConverter {
   }
 
   // 通用文本块转换
-  private ConvertCommonTextBlock(tag: string, elements: Array<TextElement>, style?: TextStyle): string {
+  private ConvertCommonTextBlock(tag: string, elements: Array<TextElement>, style?: TextStyle, indent: number = 0): string {
     const styleStr = this.ConvertTextStyleToHTML(style);
-    const content = elements.map(e => this.ConvertTextElementToHTML(e)).join('');
+    let content = elements.map(e => this.ConvertTextElementToHTML(e)).join('');
+    if (indent > 0) {
+      // 缩进内容
+      content = '&nbsp;&nbsp;&nbsp;&nbsp;'.repeat(indent) + content;
+    }
     if (styleStr && styleStr.length > 0) {
       return `<${tag} style="${styleStr}">${content}</${tag}>`;
     } else {
