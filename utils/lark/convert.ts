@@ -311,9 +311,49 @@ export class DocxConverter {
 
     // 处理子块
     let children = this.GetChildren(block.block_id!);
-    for (const [index, child] of children.entries()) {
-      html += await this.ConvertBlockToHTML(child, indent + index + 1);
+    if (children.length === 0) {
+      // 没有子块，直接返回当前HTML
+      return html;
     }
+
+    let listHtml = '';
+    let ulArr = [] as string[]; // 用于存储未闭合的ul标签
+    let olArr = [] as string[]; // 用于存储未闭合的ol标签
+
+    // 处理子块
+    for (const [index, child] of children.entries()) {
+      const _indent = indent + index + 1; // 子块缩进级别
+      const childHtml = await this.ConvertBlockToHTML(child, _indent);
+
+      // 根据子块类型添加到对应的列表中
+      if (child.block_type === BlockType.Bullet) {
+        ulArr.push(childHtml);
+      } else if (child.block_type === BlockType.Ordered) {
+        olArr.push(childHtml);
+      } else {
+        // 如果有未闭合的列表标签，先闭合它们
+        if (ulArr.length > 0) {
+          listHtml += `<ul>${ulArr.join('')}</ul>`;
+          ulArr = [];
+        }
+        if (olArr.length > 0) {
+          listHtml += `<ol>${olArr.join('')}</ol>`;
+          olArr = [];
+        }
+        // 添加非列表内容
+        listHtml += childHtml;
+      }
+    }
+
+    // 处理剩余的未闭合列表标签
+    if (ulArr.length > 0) {
+      listHtml += `<ul>${ulArr.join('')}</ul>`;
+    }
+    if (olArr.length > 0) {
+      listHtml += `<ol>${olArr.join('')}</ol>`;
+    }
+    html += listHtml;
+
     return html;
   }
 
