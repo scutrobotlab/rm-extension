@@ -514,20 +514,24 @@ export class DocxConverter {
       });
       // 返回文件 HTML
       if (putResp.url) {
-        // logger.debug('Uploaded file to OSS:', putResp.url);
+        // 幽默论坛
+        // fileItems 中存在 URL 编码的链接会返回 500 Internal Server Error
+        // 因此在调用论坛接口前需要进行 URL 解码
+        const decodedUrl = decodeURIComponent(putResp.url);
+        logger.debug('Uploaded file to OSS:', decodedUrl);
         // 记录附件
         this.attachments.push({
           name,
-          src: putResp.url,
+          src: decodedUrl,
         });
         // 记录文件项
         this.fileItems.push({
           md5,
           name,
-          src: putResp.url,
+          src: decodedUrl,
           len: size,
         });
-        return `<p><a data-w-e-type="attachment" data-w-e-is-void data-w-e-is-inline href="${putResp.url}" data-file-name="${name}"
+        return `<p><a data-w-e-type="attachment" data-w-e-is-void data-w-e-is-inline href="${decodedUrl}" data-file-name="${name}"
         data-file-md5="${md5}" data-file-len="${size}" data-file-key="${object}" data-file-state="uploadSuccess">${name}</a></p>`;
       }
       return `<p>文件上传失败: ${block.file?.name}</p>`;
