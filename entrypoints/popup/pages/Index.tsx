@@ -1,5 +1,5 @@
 import { Button, Card, Layout, Space, Typography } from "@douyinfe/semi-ui";
-import { IconArrowRight, IconInfoCircle, IconSetting } from "@douyinfe/semi-icons";
+import { IconArrowRight, IconHelpCircle, IconInfoCircle, IconSetting } from "@douyinfe/semi-icons";
 import { Link } from "react-router-dom";
 import { HeaderTitle } from "@/components/HeaderTitle.tsx";
 
@@ -38,23 +38,35 @@ export function Index() {
           style={{ width: '100%' }}
           title='设置与帮助'>
           <Space
-            vertical={false}
+            vertical={true}
             align={'start'}>
             <Button
               onClick={async () => {
-                await chrome.runtime.openOptionsPage();
+                await chrome.tabs.create({ url: 'https://bbs.robomaster.com/article/814495' });
               }}
               iconPosition={'right'}
-              icon={<IconSetting/>}>
-              选项
+              icon={<IconHelpCircle/>}>
+              使用说明书
             </Button>
-            <Link to={'/about'}>
+            <Space
+              vertical={false}
+              align={'start'}>
               <Button
+                onClick={async () => {
+                  await chrome.runtime.openOptionsPage();
+                }}
                 iconPosition={'right'}
-                icon={<IconInfoCircle/>}>
-                关于
+                icon={<IconSetting/>}>
+                选项
               </Button>
-            </Link>
+              <Link to={'/about'}>
+                <Button
+                  iconPosition={'right'}
+                  icon={<IconInfoCircle/>}>
+                  关于
+                </Button>
+              </Link>
+            </Space>
           </Space>
         </Card>
       </Space>
