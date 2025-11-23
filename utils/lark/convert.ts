@@ -263,42 +263,58 @@ export class DocxConverter {
 
   // 转换文本块为HTML
   async ConvertTextBlock(block: lark.Block, indent: number = 0): Promise<string> {
+    let html: string;
     switch (block.block_type as BlockType) {
       case BlockType.Text:
-        let html = this.ConvertCommonTextBlock('p', block.text?.elements || [], block.text?.style, indent);
-        let children = this.GetChildren(block.block_id!);
-        for (const [index, child] of children.entries()) {
-          html += await this.ConvertBlockToHTML(child, indent + index + 1);
-        }
-        return html;
+        html = this.ConvertCommonTextBlock('p', block.text?.elements || [], block.text?.style, indent);
+        break;
       case BlockType.Heading1:
-        return this.ConvertCommonTextBlock('h1', block.heading1?.elements || [], block.heading1?.style);
+        html = this.ConvertCommonTextBlock('h1', block.heading1?.elements || [], block.heading1?.style);
+        break;
       case BlockType.Heading2:
-        return this.ConvertCommonTextBlock('h2', block.heading2?.elements || [], block.heading2?.style);
+        html = this.ConvertCommonTextBlock('h2', block.heading2?.elements || [], block.heading2?.style);
+        break;
       case BlockType.Heading3:
-        return this.ConvertCommonTextBlock('h3', block.heading3?.elements || [], block.heading3?.style);
+        html = this.ConvertCommonTextBlock('h3', block.heading3?.elements || [], block.heading3?.style);
+        break;
       case BlockType.Heading4:
-        return this.ConvertCommonTextBlock('h4', block.heading4?.elements || [], block.heading4?.style);
+        html = this.ConvertCommonTextBlock('h4', block.heading4?.elements || [], block.heading4?.style);
+        break;
       case BlockType.Heading5:
-        return this.ConvertCommonTextBlock('h5', block.heading5?.elements || [], block.heading5?.style);
+        html = this.ConvertCommonTextBlock('h5', block.heading5?.elements || [], block.heading5?.style);
+        break;
       case BlockType.Heading6:
-        return this.ConvertCommonTextBlock('h6', block.heading6?.elements || [], block.heading6?.style);
+        html = this.ConvertCommonTextBlock('h6', block.heading6?.elements || [], block.heading6?.style);
+        break;
       case BlockType.Heading7:
-        return this.ConvertCommonTextBlock('h7', block.heading7?.elements || [], block.heading7?.style);
+        html = this.ConvertCommonTextBlock('h7', block.heading7?.elements || [], block.heading7?.style);
+        break;
       case BlockType.Heading8:
-        return this.ConvertCommonTextBlock('h8', block.heading8?.elements || [], block.heading8?.style);
+        html = this.ConvertCommonTextBlock('h8', block.heading8?.elements || [], block.heading8?.style);
+        break;
       case BlockType.Heading9:
-        return this.ConvertCommonTextBlock('h9', block.heading9?.elements || [], block.heading9?.style);
+        html = this.ConvertCommonTextBlock('h9', block.heading9?.elements || [], block.heading9?.style);
+        break;
       case BlockType.Bullet:
-        return `${block.bullet?.elements.map(e => `<li>${this.ConvertTextElementToHTML(e)}</li>`).join('')}`;
+        html = `${block.bullet?.elements.map(e => `<li>${this.ConvertTextElementToHTML(e)}</li>`).join('')}`;
+        break;
       case BlockType.Ordered:
-        return `${block.ordered?.elements.map(e => `<li>${this.ConvertTextElementToHTML(e)}</li>`).join('')}`;
+        html = `${block.ordered?.elements.map(e => `<li>${this.ConvertTextElementToHTML(e)}</li>`).join('')}`;
+        break;
       case BlockType.Code:
         const className = CodeLanguageValue[block.code?.style?.language as CodeLanguage];
-        return `<pre><code class="${className}">${block.code?.elements.map(e => this.ConvertTextElementToHTML(e)).join('')}</code></pre>`;
+        html = `<pre><code class="${className}">${block.code?.elements.map(e => this.ConvertTextElementToHTML(e)).join('')}</code></pre>`;
+        break;
       default:
         return `<p>不支持的文本 Block 类型: ${block.block_type}</p>`;
     }
+
+    // 处理子块
+    let children = this.GetChildren(block.block_id!);
+    for (const [index, child] of children.entries()) {
+      html += await this.ConvertBlockToHTML(child, indent + index + 1);
+    }
+    return html;
   }
 
   // 通用文本块转换
