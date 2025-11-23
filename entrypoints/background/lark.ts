@@ -265,7 +265,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
         }
         // 如果有节点插入，重新加载目录结构，直到所有新节点都出现在wikiNodeMap中
         if (needFoundNodeIds.length > 0) {
-          const maxRetries = 30; // 最大重试次数
+          const maxRetries = 180; // 最大重试次数
           const retryInterval = 1000; // 重试间隔(毫秒)
           let retries = 0;
           let allNodesFound = false;
