@@ -414,7 +414,7 @@ async function convertLarkToForumTask({ client, task, updateTaskProgress }: {
     case 'ARTICLE':
       const newArticleData: DevelopersServerRestArticleSavePostRequest = {
         isPublish: !task.draft,
-        previousId: task.previousId ? task.previousId : '',
+        previousId: task.previousId ? task.previousId : task.forumPostId,
         id: task.forumPostId,
         title: document.data?.document?.title || '',
         contactPic: postData?.contactPic || '',
@@ -441,7 +441,7 @@ async function convertLarkToForumTask({ client, task, updateTaskProgress }: {
     case "FAQ":
       const newFaqData: DevelopersServerRestArticleSavePostRequest = {
         isPublish: !task.draft,
-        previousId: task.previousId ? task.previousId : '',
+        previousId: task.previousId ? task.previousId : task.forumPostId,
         id: task.forumPostId,
         title: document.data?.document?.title || '',
         contactPic: postData?.contactPic || '',
@@ -468,7 +468,7 @@ async function convertLarkToForumTask({ client, task, updateTaskProgress }: {
     case "WIKI":
       const newWikiData: DevelopersServerRestWikiNodeNewPostRequest = {
         isPublish: false,
-        previousId: task.previousId ? task.previousId : '',
+        previousId: task.previousId ? task.previousId : task.forumPostId,
         id: task.forumPostId,
         title: document.data?.document?.title || '',
         contactPic: postData?.contactPic || '',
