@@ -7,8 +7,8 @@ import {
   LarkObject
 } from "@/utils/lark/convert_status.ts";
 import { useLarkStore } from "@/entrypoints/popup/store/lark_store.ts";
-import { Button, Card, Form, Layout, TextArea, Typography } from "@douyinfe/semi-ui";
-import { IconLink } from "@douyinfe/semi-icons";
+import { Button, Card, Form, Layout, TextArea, Tooltip, Typography } from "@douyinfe/semi-ui";
+import { IconInfoCircle, IconLink } from "@douyinfe/semi-icons";
 import { sendMessage } from "webext-bridge/popup";
 import { ConvertLarkToForumResponse, MessageId } from "@/entrypoints/message.ts";
 import { getForumObject } from "@/utils/robomaster/convert.ts";
@@ -268,7 +268,16 @@ export function Lark2ForumReadyWiki() {
                     }}>
                   <Card>
                       <Form.Switch field={'reuseObjects'} label='复用已上传的资源' labelPosition='left'/>
-                      <Form.Switch field={'advancedFeatures'} label='添加引用并解锁完整功能' labelPosition='left' style={{ marginTop: '0.5rem' }}/>
+                      <div style={{ marginTop: '0.5rem', display: 'flex', alignItems: 'center' }}>
+                          <Tooltip
+                              content='开启后将解锁完整功能，并自动在本轮导入的第一个顶级节点中引用 RM Extension 说明书'>
+                              <div style={{ display: 'flex', alignItems: 'center' }}>
+                                  <Form.Switch field={'advancedFeatures'} label='解锁完整功能并引用'
+                                               labelPosition='left'/>
+                                  <IconInfoCircle style={{ marginLeft: '0.5rem', cursor: 'help', color: '#666' }}/>
+                              </div>
+                          </Tooltip>
+                      </div>
                   </Card>
                   <Button style={{ marginTop: '1rem' }} htmlType={'submit'}>开始执行</Button>
               </Form>
