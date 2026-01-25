@@ -697,13 +697,50 @@ export class DocxConverter {
       html += `</colgroup>`;
     }
     html += `<tbody>`;
+    
+    // 创建二维数组跟踪被合并的单元格
+    const mergedCells: boolean[][] = [];
+    for (let r = 0; r < property.row_size; r++) {
+      mergedCells[r] = [];
+      for (let c = 0; c < property.column_size; c++) {
+        mergedCells[r][c] = false;
+      }
+    }
+    
     // 行
     for (let r = 0; r < property.row_size; r++) {
       html += `<tr>`;
       // 列
       for (let c = 0; c < property.column_size; c++) {
+        // 如果这个单元格已经被合并（被其他单元格占用），跳过
+        if (mergedCells[r][c]) {
+          continue;
+        }
+        
         // 计算单元格索引
-        const cell = table.cells?.[r * property.column_size + c];
+        const cellIndex = r * property.column_size + c;
+        const cell = table.cells?.[cellIndex];
+        const mergeInfo = property.merge_info?.[cellIndex];
+        
+        // 获取合并信息
+        const rowSpan = mergeInfo?.row_span || 1;
+        const colSpan = mergeInfo?.col_span || 1;
+        
+        // 标记被合并的单元格区域
+        for (let dr = 0; dr < rowSpan; dr++) {
+          for (let dc = 0; dc < colSpan; dc++) {
+            if (dr === 0 && dc === 0) {
+              // 起始单元格，不标记为已合并
+              continue;
+            }
+            const targetRow = r + dr;
+            const targetCol = c + dc;
+            if (targetRow < property.row_size && targetCol < property.column_size) {
+              mergedCells[targetRow][targetCol] = true;
+            }
+          }
+        }
+        
         if (cell) {
           // 获取单元格块
           const block = this.GetBlockById(cell);
@@ -711,23 +748,13 @@ export class DocxConverter {
             // 转换单元格内容
             const cellContent = await this.ConvertBlockToHTML(block);
             // 根据 header_row 判断：如果 header_row 为 true，第一行使用 th，否则使用 td
-            if (property.header_row && r === 0) {
-              // 表头行：第一行使用 th
-              html += `<th colspan="1" rowspan="1" width="auto" style="">${cellContent}</th>`;
-            } else {
-              // 普通单元格：使用 td
-              html += `<td colspan="1" rowspan="1" width="auto" style="">${cellContent}</td>`;
-            }
+            const tag = property.header_row && r === 0 ? 'th' : 'td';
+            html += `<${tag} colspan="${colSpan}" rowspan="${rowSpan}" width="auto" style="">${cellContent}</${tag}>`;
           }
         } else {
           // 空单元格：根据 header_row 判断使用 th 还是 td
-          if (property.header_row && r === 0) {
-            // 表头行的空单元格使用 th
-            html += `<th></th>`;
-          } else {
-            // 普通空单元格使用 td
-            html += `<td></td>`;
-          }
+          const tag = property.header_row && r === 0 ? 'th' : 'td';
+          html += `<${tag} colspan="${colSpan}" rowspan="${rowSpan}" width="auto" style=""></${tag}>`;
         }
       }
       html += `</tr>`;
