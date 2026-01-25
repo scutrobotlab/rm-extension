@@ -123,7 +123,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
             type: 'info',
             title: '正在转换',
             description: `正在将飞书文档(${title})转换为论坛文章(${task.forumPostId})，请稍候...`,
-            progress: Math.round(subProgress * 100),
+            progress: Math.min(99, Math.round(subProgress * 100)),
           },
         }, 'popup');
       };
@@ -163,7 +163,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
             type: 'info',
             title: '正在转换',
             description: `正在将飞书文档(${title})转换为论坛文章，已完成 ${finished}/${total}`,
-            progress: progress,
+            progress: Math.min(99, progress),
           },
         }, 'popup');
       };
@@ -298,7 +298,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
                 type: 'info',
                 title: '正在转换',
                 description: `新建节点已完成，正在重新加载目录结构，以确保新节点生效... (${retries + 1}/${maxRetries})`,
-                progress: Math.round((finished / total) * 100),
+                progress: Math.min(99, Math.round((finished / total) * 100)),
               },
             }, 'popup');
 
