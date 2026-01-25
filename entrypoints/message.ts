@@ -29,6 +29,7 @@ export interface ConvertLarkToForumRequest extends MessageRequest {
   catalogueRoot: CatalogueItem;
   selectedCatalogueKeys: string[];
   advancedFeatures?: boolean;
+  convertUserMentions?: boolean; // 是否将 @用户 的 openid 转换为用户名
 }
 
 export interface ConvertLarkToForumResponse extends MessageResponse {

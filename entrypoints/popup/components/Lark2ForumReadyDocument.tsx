@@ -83,11 +83,13 @@ export function Lark2ForumReadyDocument() {
   const onSubmit = async (values: any) => {
     const draft = values['draft'] as boolean;
     const reuseObjects = values['reuseObjects'] as boolean;
+    const convertUserMentions = values['convertUserMentions'] as boolean;
     const resp = await sendMessage<ConvertLarkToForumResponse>(MessageId.ConvertLarkToForum, {
       draft: draft,
       larkObject: { ...larkObject! },
       forumObject: { ...forumObject! },
       reuseObjects: reuseObjects,
+      convertUserMentions: convertUserMentions,
     }, 'background')
     if (!resp.success) {
       onError('导入失败', resp.message || '未知错误');
@@ -139,10 +141,12 @@ export function Lark2ForumReadyDocument() {
                     initValues={{
                       draft: showDraft,
                       reuseObjects: true,
+                      convertUserMentions: true,
                     }}>
                   <Card>
                     {showDraft && <Form.Switch field={'draft'} label='保持草稿状态' labelPosition='left'/>}
                       <Form.Switch field={'reuseObjects'} label='复用已上传的资源' labelPosition='left'/>
+                      <Form.Switch field={'convertUserMentions'} label='将 @用户 转换为用户名' labelPosition='left' style={{ marginTop: '0.5rem' }}/>
                   </Card>
                   <Button style={{ marginTop: '1rem' }} htmlType={'submit'}>开始执行</Button>
               </Form>

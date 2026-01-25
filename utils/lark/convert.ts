@@ -50,14 +50,14 @@ export class DocxConverter {
   headImgItems: HeadImgItem[] = [];
   fileItems: DevelopersServerRestWikiNodeNewPostRequestFileItemsInner[] = [];
   userCache: Map<string, string> = new Map(); // 用户ID到用户名的映射缓存
-  advancedFeatures: boolean; // 是否开启高级功能
+  convertUserMentions: boolean; // 是否将 @用户 的 openid 转换为用户名
 
   constructor(params: {
     client: lark.Client,
     blocks: lark.Block[],
     onProgress?: (progress: number) => void,
     source?: DocxConvertSource,
-    advancedFeatures: boolean,
+    convertUserMentions: boolean,
   }) {
     this.client = params.client;
     this.blockMap = new Map();
@@ -76,7 +76,7 @@ export class DocxConverter {
       // 解析头图列表
       this.source.headImgItems = JSON.parse(this.source.data?.headImg || '[]');
     }
-    this.advancedFeatures = params.advancedFeatures;
+    this.convertUserMentions = params.convertUserMentions;
   }
 
   // 获取指定ID的块
@@ -173,7 +173,7 @@ export class DocxConverter {
   async Convert(): Promise<DocxConvertResult> {
     if (this.pageBlock) {
       // 如果需要获取用户姓名，先收集所有用户ID并批量获取用户信息
-      if (this.advancedFeatures) {
+      if (this.convertUserMentions) {
         const userIds = new Set<string>();
         this.collectUserIds(this.pageBlock, userIds);
         if (userIds.size > 0) {

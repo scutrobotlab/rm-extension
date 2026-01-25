@@ -49,6 +49,7 @@ interface ConvertLarkToForumTask {
   prevId: string,
   advancedFeatures?: boolean,
   targetLarkTokenForReference?: string, // 用于标识应该在哪个文档中添加引用（仅用于 wiki 模式）
+  convertUserMentions?: boolean, // 是否将 @用户 的 openid 转换为用户名
 }
 
 async function convertLarkToForum(req: ConvertLarkToForumRequest) {
@@ -69,6 +70,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
         draft: req.draft,
         reuseObjects: req.reuseObjects,
         advancedFeatures: req.advancedFeatures,
+        convertUserMentions: req.convertUserMentions,
       } as ConvertLarkToForumTask;
       // 解析来源的飞书文档
       switch (req.larkObject.type) {
@@ -231,6 +233,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
                   prevId: prevId || '',
                   advancedFeatures: req.advancedFeatures,
                   targetLarkTokenForReference: targetLarkTokenForReference,
+                  convertUserMentions: req.convertUserMentions,
                 },
                 updateTaskProgress,
               });
@@ -268,6 +271,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
                   prevId: prevId || '',
                   advancedFeatures: req.advancedFeatures,
                   targetLarkTokenForReference: targetLarkTokenForReference,
+                  convertUserMentions: req.convertUserMentions,
                 },
                 updateTaskProgress,
               });
@@ -397,7 +401,7 @@ async function convertLarkToForumTask({ client, task, updateTaskProgress }: {
       blocks,
       onProgress,
       source: { data: postData, reuseObjects: task.reuseObjects },
-      advancedFeatures: task.advancedFeatures !== false, // 默认开启高级功能
+      convertUserMentions: task.convertUserMentions !== false, // 默认开启转换用户名称
     });
     result = await converter.Convert();
   } else {

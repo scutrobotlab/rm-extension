@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   CatalogueItem,
   getLarkObject,
@@ -41,6 +41,8 @@ export function Lark2ForumReadyWiki() {
   const [larkObject, setLarkObject] = useState<LarkObject | undefined>(undefined);
   const [loading, setLoading] = useState(false);
   const [catalogueRoot, setCatalogueRoot] = useState<CatalogueItem | undefined>(undefined);
+  const [advancedFeaturesEnabled, setAdvancedFeaturesEnabled] = useState(true);
+  const formApiRef = useRef<any>(null);
 
   const onError = (title: string, description: string) => {
     setMessage({
@@ -172,6 +174,7 @@ export function Lark2ForumReadyWiki() {
     const selectedCatalogueKeys = useLarkStore.getState().selectedCatalogueKeys;
     const reuseObjects = values['reuseObjects'] as boolean;
     const advancedFeatures = values['advancedFeatures'] as boolean;
+    const convertUserMentions = values['convertUserMentions'] as boolean;
 
     const traverse = (item: CatalogueItem): boolean => {
       if (!selectedCatalogueKeys) {
@@ -209,6 +212,7 @@ export function Lark2ForumReadyWiki() {
       catalogueRoot: { ...catalogueRoot! },
       selectedCatalogueKeys,
       advancedFeatures: advancedFeatures,
+      convertUserMentions: convertUserMentions,
     }, 'background')
     if (!resp.success) {
       onError('导入失败', resp.message || '未知错误');
@@ -265,19 +269,42 @@ export function Lark2ForumReadyWiki() {
                     initValues={{
                       reuseObjects: true,
                       advancedFeatures: true,
+                      convertUserMentions: true,
+                    }}
+                    getFormApi={(formApi: any) => {
+                      formApiRef.current = formApi;
                     }}>
                   <Card>
                       <Form.Switch field={'reuseObjects'} label='复用已上传的资源' labelPosition='left'/>
-                      <div style={{ marginTop: '0.5rem', display: 'flex', alignItems: 'center' }}>
+                  </Card>
+                  <Card style={{ marginTop: '1rem' }}>
+                      <div style={{ display: 'flex', alignItems: 'center' }}>
                           <Tooltip
                               content='开启后将解锁完整功能，并自动在本轮导入的第一个顶级节点中引用 RM Extension 说明书'>
                               <div style={{ display: 'flex', alignItems: 'center' }}>
-                                  <Form.Switch field={'advancedFeatures'} label='解锁完整功能并引用'
-                                               labelPosition='left'/>
+                                  <Form.Switch 
+                                      field={'advancedFeatures'} 
+                                      label='解锁完整功能并引用'
+                                      labelPosition='left'
+                                      onChange={(value: boolean) => {
+                                        setAdvancedFeaturesEnabled(value);
+                                        if (!value && formApiRef.current) {
+                                          // 如果关闭高级功能，也关闭转换用户名称
+                                          formApiRef.current.setValue('convertUserMentions', false);
+                                        }
+                                      }}
+                                  />
                                   <IconInfoCircle style={{ marginLeft: '0.5rem', cursor: 'help', color: '#666' }}/>
                               </div>
                           </Tooltip>
                       </div>
+                      <Form.Switch 
+                          field={'convertUserMentions'} 
+                          label='将 @用户 转换为用户名' 
+                          labelPosition='left' 
+                          style={{ marginTop: '0.5rem' }}
+                          disabled={!advancedFeaturesEnabled}
+                      />
                   </Card>
                   <Button style={{ marginTop: '1rem' }} htmlType={'submit'}>开始执行</Button>
               </Form>
