@@ -639,12 +639,18 @@ export class DocxConverter {
   async ConvertImageBlock(block: lark.Block): Promise<string> {
     if (!block.image?.token) return `<p>无效的图片 Block: ${block.block_id}</p>`;
     const token = block.image.token!;
+    const caption = block.image.caption?.content;
+    const altText = caption || 'Image';
     // 优先复用已经上传的图片
     const headImgItem = this.source?.headImgItems?.find(item => item.url.includes(token));
     if (headImgItem && this.source?.reuseObjects) {
       // logger.debug('Reusing existing image:', headImgItem.url);
       this.headImgItems.push(headImgItem);
-      return `<p><img src="${headImgItem.url}" alt="${headImgItem.alt || 'Image'}" /></p>`;
+      const imgHtml = `<img src="${headImgItem.url}" alt="${altText}" />`;
+      if (caption) {
+        return `<p>${imgHtml}</p><p style="text-align: center;">${caption}</p>`;
+      }
+      return `<p>${imgHtml}</p>`;
     }
     try {
       // 下载图片
@@ -656,8 +662,12 @@ export class DocxConverter {
       // 返回图片 HTML
       if (putResp.url) {
         // logger.debug('Uploaded image to OSS:', putResp.url);
-        this.headImgItems.push({ alt: 'Image', url: putResp.url });
-        return `<p><img src="${putResp.url}" alt="Image" /></p>`;
+        this.headImgItems.push({ alt: altText, url: putResp.url });
+        const imgHtml = `<img src="${putResp.url}" alt="${altText}" />`;
+        if (caption) {
+          return `<p>${imgHtml}</p><p style="text-align: center;">${caption}</p>`;
+        }
+        return `<p>${imgHtml}</p>`;
       }
       return `<p>图片上传失败: ${token}</p>`;
     } catch (error) {
