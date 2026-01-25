@@ -322,7 +322,7 @@ export class DocxConverter {
 
     // 处理子块
     for (const [index, child] of children.entries()) {
-      const _indent = indent + index + 1; // 子块缩进级别
+      const _indent = indent + 1; // 子块缩进级别（所有同级子块使用相同的缩进级别）
       const childHtml = await this.ConvertBlockToHTML(child, _indent);
 
       // 根据子块类型添加到对应的列表中
@@ -361,9 +361,14 @@ export class DocxConverter {
   private ConvertCommonTextBlock(tag: string, elements: Array<TextElement>, style?: TextStyle, indent: number = 0): string {
     const styleStr = this.ConvertTextStyleToHTML(style);
     let content = elements.map(e => this.ConvertTextElementToHTML(e)).join('');
-    if (indent > 0) {
+    // 计算实际缩进：基础缩进 + indentation_level 额外缩进
+    let actualIndent = indent;
+    if (style?.indentation_level === 'OneLevelIndent') {
+      actualIndent += 1;
+    }
+    if (actualIndent > 0) {
       // 缩进内容
-      content = '&nbsp;&nbsp;&nbsp;&nbsp;'.repeat(indent) + content;
+      content = '&nbsp;&nbsp;&nbsp;&nbsp;'.repeat(actualIndent) + content;
     }
     if (styleStr && styleStr.length > 0) {
       return `<${tag} style="${styleStr}">${content}</${tag}>`;
