@@ -49,6 +49,7 @@ export class DocxConverter {
   attachments: DevelopersServerRestWikiNodeNewPostRequestAttachmentsInner[] = [];
   headImgItems: HeadImgItem[] = [];
   fileItems: DevelopersServerRestWikiNodeNewPostRequestFileItemsInner[] = [];
+  userCache: Map<string, string> = new Map(); // 用户ID到用户名的映射缓存
 
   constructor(params: {
     client: lark.Client,
@@ -98,8 +99,83 @@ export class DocxConverter {
     return [];
   }
 
+  // 收集所有需要转换的用户ID
+  private collectUserIds(block: lark.Block, userIds: Set<string>): void {
+    // 检查当前块中的用户提及
+    if (block.text?.elements) {
+      block.text.elements.forEach(element => {
+        if (element.mention_user?.user_id) {
+          userIds.add(element.mention_user.user_id);
+        }
+      });
+    }
+    if (block.bullet?.elements) {
+      block.bullet.elements.forEach(element => {
+        if (element.mention_user?.user_id) {
+          userIds.add(element.mention_user.user_id);
+        }
+      });
+    }
+    if (block.ordered?.elements) {
+      block.ordered.elements.forEach(element => {
+        if (element.mention_user?.user_id) {
+          userIds.add(element.mention_user.user_id);
+        }
+      });
+    }
+    if (block.code?.elements) {
+      block.code.elements.forEach(element => {
+        if (element.mention_user?.user_id) {
+          userIds.add(element.mention_user.user_id);
+        }
+      });
+    }
+    // 递归处理子块
+    if (block.children) {
+      block.children.forEach(childId => {
+        const childBlock = this.GetBlockById(childId);
+        if (childBlock) {
+          this.collectUserIds(childBlock, userIds);
+        }
+      });
+    }
+  }
+
+  // 批量获取用户信息
+  private async batchFetchUserInfo(userIds: string[]): Promise<void> {
+    if (userIds.length === 0) {
+      return;
+    }
+    try {
+      const response = await this.client.contact.v3.user.batch({
+        params: {
+          user_ids: userIds,
+          user_id_type: 'open_id',
+          department_id_type: 'open_department_id',
+        },
+      });
+      if (response.data?.items) {
+        response.data.items.forEach((user: any) => {
+          if (user.open_id && user.name) {
+            this.userCache.set(user.open_id, user.name);
+          }
+        });
+      }
+    } catch (error) {
+      logger.error('Failed to batch fetch user info:', error);
+      // 如果批量获取失败，不影响转换流程，使用 open_id 作为 fallback
+    }
+  }
+
   async Convert(): Promise<DocxConvertResult> {
     if (this.pageBlock) {
+      // 先收集所有用户ID并批量获取用户信息
+      const userIds = new Set<string>();
+      this.collectUserIds(this.pageBlock, userIds);
+      if (userIds.size > 0) {
+        await this.batchFetchUserInfo(Array.from(userIds));
+      }
+      
       const html = await this.ConvertBlockToHTML(this.pageBlock);
       return {
         html,
@@ -408,7 +484,13 @@ export class DocxConverter {
       text_element_style = element.text_run.text_element_style;
     } else if (element.mention_user) {
       // @用户
-      html = `@${element.mention_user.user_id}`;
+      const userId = element.mention_user.user_id;
+      const userName = this.userCache.get(userId);
+      if (userName) {
+        html = `${userName}`;
+      } else {
+        html = `@${userId}`;
+      }
       text_element_style = element.mention_user.text_element_style;
     } else if (element.mention_doc) {
       // @文档
