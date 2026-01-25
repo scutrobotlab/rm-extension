@@ -397,6 +397,7 @@ async function convertLarkToForumTask({ client, task, updateTaskProgress }: {
       blocks,
       onProgress,
       source: { data: postData, reuseObjects: task.reuseObjects },
+      advancedFeatures: task.advancedFeatures !== false, // 默认开启高级功能
     });
     result = await converter.Convert();
   } else {
@@ -484,6 +485,7 @@ async function convertLarkToForumTask({ client, task, updateTaskProgress }: {
         parentId: task.parentId,
         prevId: task.prevId,
         references: (() => {
+          // return postData?.references || [];
           const targetPostId = 814495;
           const refs = postData?.references || [];
           // 只在 wiki 模式下，且开启了高级功能，且当前文档是目标文档时才添加引用
