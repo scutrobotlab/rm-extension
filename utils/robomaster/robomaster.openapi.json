@@ -600,10 +600,10 @@
             "name": "_meta_key",
             "in": "cookie",
             "description": "",
-            "example": "CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us",
+            "example": "CN_mtJ7iK0a0ZFM2c6Zm04kZhtF9q0VB__5fkIjBwlOBOaWwgVoxwiUQVat3g6izvW7GMR8bk6taYFQj51hKiFAF_jEbS3T4ukMctEUtlmF3o84PgJupeAAjAyeaAqyE3avOQ_v2",
             "schema": {
               "type": "string",
-              "default": "CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us"
+              "default": "CN_mtJ7iK0a0ZFM2c6Zm04kZhtF9q0VB__5fkIjBwlOBOaWwgVoxwiUQVat3g6izvW7GMR8bk6taYFQj51hKiFAF_jEbS3T4ukMctEUtlmF3o84PgJupeAAjAyeaAqyE3avOQ_v2"
             }
           }
         ],
@@ -615,10 +615,14 @@
                 "properties": {
                   "objectKey": {
                     "type": "string"
+                  },
+                  "fileName": {
+                    "type": "string"
                   }
                 },
                 "required": [
-                  "objectKey"
+                  "objectKey",
+                  "fileName"
                 ]
               },
               "example": ""
@@ -708,10 +712,10 @@
             "name": "_meta_key",
             "in": "cookie",
             "description": "",
-            "example": "CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us",
+            "example": "CN_mtJ7iK0a0ZFM2c6Zm04kZhtF9q0VB__5fkIjBwlOBOaWwgVoxwiUQVat3g6izvW7GMR8bk6taYFQj51hKiFAF_jEbS3T4ukMctEUtlmF3o84PgJupeAAjAyeaAqyE3avOQ_v2",
             "schema": {
               "type": "string",
-              "default": "CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us"
+              "default": "CN_mtJ7iK0a0ZFM2c6Zm04kZhtF9q0VB__5fkIjBwlOBOaWwgVoxwiUQVat3g6izvW7GMR8bk6taYFQj51hKiFAF_jEbS3T4ukMctEUtlmF3o84PgJupeAAjAyeaAqyE3avOQ_v2"
             }
           },
           {
@@ -1686,10 +1690,10 @@
             "name": "_meta_key",
             "in": "cookie",
             "description": "",
-            "example": "CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us",
+            "example": "CN_mtJ7iK0a0ZFM2c6Zm04kZhtF9q0VB__5fkIjBwlOBOaWwgVoxwiUQVat3g6izvW7GMR8bk6taYFQj51hKiFAF_jEbS3T4ukMctEUtlmF3o84PgJupeAAjAyeaAqyE3avOQ_v2",
             "schema": {
               "type": "string",
-              "default": "CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us"
+              "default": "CN_mtJ7iK0a0ZFM2c6Zm04kZhtF9q0VB__5fkIjBwlOBOaWwgVoxwiUQVat3g6izvW7GMR8bk6taYFQj51hKiFAF_jEbS3T4ukMctEUtlmF3o84PgJupeAAjAyeaAqyE3avOQ_v2"
             }
           }
         ],
@@ -1873,10 +1877,10 @@
             "name": "_meta_key",
             "in": "cookie",
             "description": "",
-            "example": "CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us",
+            "example": "CN_mtJ7iK0a0ZFM2c6Zm04kZhtF9q0VB__5fkIjBwlOBOaWwgVoxwiUQVat3g6izvW7GMR8bk6taYFQj51hKiFAF_jEbS3T4ukMctEUtlmF3o84PgJupeAAjAyeaAqyE3avOQ_v2",
             "schema": {
               "type": "string",
-              "default": "CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us"
+              "default": "CN_mtJ7iK0a0ZFM2c6Zm04kZhtF9q0VB__5fkIjBwlOBOaWwgVoxwiUQVat3g6izvW7GMR8bk6taYFQj51hKiFAF_jEbS3T4ukMctEUtlmF3o84PgJupeAAjAyeaAqyE3avOQ_v2"
             }
           }
         ],
@@ -2105,6 +2109,7 @@
         ]
       }
     },
+    "responses": {},
     "securitySchemes": {}
   },
   "servers": [],

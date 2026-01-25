@@ -9,7 +9,7 @@ import {
   FontColorHex
 } from "@/utils/lark/block_enum";
 import { AxiosError } from "axios";
-import { AliOSS } from "@/utils/robomaster/oss";
+import { NewOSSClient } from "@/utils/robomaster/oss";
 import { DownloadFile } from "@/utils/lark/utils";
 import { CalculateBlobMD5 } from "@/utils/common/md5";
 import katex from "katex";
@@ -572,8 +572,8 @@ export class DocxConverter {
       // 计算文件 MD5
       const md5 = await CalculateBlobMD5(file);
       // 上传到阿里云 OSS
-      const oss = await AliOSS.GetInstance();
-      const object = `${oss.data.objectKey}/${token}/${name}`; // 使用文件 token 作为对象键，以便于再次上传时判断是否需要跳过
+      const oss = await NewOSSClient(`${token}/${name}`); // 使用文件 token 作为对象键，以便于再次上传时判断是否需要跳过
+      const object = oss.data.objectKey;
       const putResp = await oss.client.put(object, file, {
         headers: { 'Content-Disposition': `attachment; filename="${encodeURIComponent(name)}"` } // 设置下载时的文件名
       });
@@ -650,8 +650,8 @@ export class DocxConverter {
       // 下载图片
       const image = await DownloadFile(this.client, token);
       // 上传到阿里云 OSS
-      const oss = await AliOSS.GetInstance();
-      const object = `${oss.data.objectKey}/${token}`;
+      const oss = await NewOSSClient(token);
+      const object = oss.data.objectKey;
       const putResp = await oss.client.put(object, image);
       // 返回图片 HTML
       if (putResp.url) {

@@ -28,7 +28,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let metaKey: string; // (optional) (default to 'CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us')
+let metaKey: string; // (optional) (default to 'CN_mtJ7iK0a0ZFM2c6Zm04kZhtF9q0VB__5fkIjBwlOBOaWwgVoxwiUQVat3g6izvW7GMR8bk6taYFQj51hKiFAF_jEbS3T4ukMctEUtlmF3o84PgJupeAAjAyeaAqyE3avOQ_v2')
 let developersServerRestArticleSavePostRequest: DevelopersServerRestArticleSavePostRequest; // (optional)
 
 const { status, data } = await apiInstance.developersServerRestArticleSavePost(
@@ -42,7 +42,7 @@ const { status, data } = await apiInstance.developersServerRestArticleSavePost(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **developersServerRestArticleSavePostRequest** | **DevelopersServerRestArticleSavePostRequest**|  | |
-| **metaKey** | [**string**] |  | (optional) defaults to 'CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us'|
+| **metaKey** | [**string**] |  | (optional) defaults to 'CN_mtJ7iK0a0ZFM2c6Zm04kZhtF9q0VB__5fkIjBwlOBOaWwgVoxwiUQVat3g6izvW7GMR8bk6taYFQj51hKiFAF_jEbS3T4ukMctEUtlmF3o84PgJupeAAjAyeaAqyE3avOQ_v2'|
 
 
 ### Return type
@@ -83,7 +83,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let metaKey: string; // (optional) (default to 'CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us')
+let metaKey: string; // (optional) (default to 'CN_mtJ7iK0a0ZFM2c6Zm04kZhtF9q0VB__5fkIjBwlOBOaWwgVoxwiUQVat3g6izvW7GMR8bk6taYFQj51hKiFAF_jEbS3T4ukMctEUtlmF3o84PgJupeAAjAyeaAqyE3avOQ_v2')
 let developersServerRestFaqSavePostRequest: DevelopersServerRestFaqSavePostRequest; // (optional)
 
 const { status, data } = await apiInstance.developersServerRestFaqSavePost(
@@ -97,7 +97,7 @@ const { status, data } = await apiInstance.developersServerRestFaqSavePost(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **developersServerRestFaqSavePostRequest** | **DevelopersServerRestFaqSavePostRequest**|  | |
-| **metaKey** | [**string**] |  | (optional) defaults to 'CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us'|
+| **metaKey** | [**string**] |  | (optional) defaults to 'CN_mtJ7iK0a0ZFM2c6Zm04kZhtF9q0VB__5fkIjBwlOBOaWwgVoxwiUQVat3g6izvW7GMR8bk6taYFQj51hKiFAF_jEbS3T4ukMctEUtlmF3o84PgJupeAAjAyeaAqyE3avOQ_v2'|
 
 
 ### Return type
@@ -138,7 +138,7 @@ import {
 const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
-let metaKey: string; // (optional) (default to 'CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us')
+let metaKey: string; // (optional) (default to 'CN_mtJ7iK0a0ZFM2c6Zm04kZhtF9q0VB__5fkIjBwlOBOaWwgVoxwiUQVat3g6izvW7GMR8bk6taYFQj51hKiFAF_jEbS3T4ukMctEUtlmF3o84PgJupeAAjAyeaAqyE3avOQ_v2')
 let developersServerRestFileOssStsPostRequest: DevelopersServerRestFileOssStsPostRequest; // (optional)
 
 const { status, data } = await apiInstance.developersServerRestFileOssStsPost(
@@ -152,7 +152,7 @@ const { status, data } = await apiInstance.developersServerRestFileOssStsPost(
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **developersServerRestFileOssStsPostRequest** | **DevelopersServerRestFileOssStsPostRequest**|  | |
-| **metaKey** | [**string**] |  | (optional) defaults to 'CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us'|
+| **metaKey** | [**string**] |  | (optional) defaults to 'CN_mtJ7iK0a0ZFM2c6Zm04kZhtF9q0VB__5fkIjBwlOBOaWwgVoxwiUQVat3g6izvW7GMR8bk6taYFQj51hKiFAF_jEbS3T4ukMctEUtlmF3o84PgJupeAAjAyeaAqyE3avOQ_v2'|
 
 
 ### Return type
@@ -247,7 +247,7 @@ const configuration = new Configuration();
 const apiInstance = new DefaultApi(configuration);
 
 let id: string; // (default to undefined)
-let metaKey: string; // (optional) (default to 'CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us')
+let metaKey: string; // (optional) (default to 'CN_mtJ7iK0a0ZFM2c6Zm04kZhtF9q0VB__5fkIjBwlOBOaWwgVoxwiUQVat3g6izvW7GMR8bk6taYFQj51hKiFAF_jEbS3T4ukMctEUtlmF3o84PgJupeAAjAyeaAqyE3avOQ_v2')
 let body: object; // (optional)
 
 const { status, data } = await apiInstance.developersServerRestWikiInfoIdPost(
@@ -263,7 +263,7 @@ const { status, data } = await apiInstance.developersServerRestWikiInfoIdPost(
 |------------- | ------------- | ------------- | -------------|
 | **body** | **object**|  | |
 | **id** | [**string**] |  | defaults to undefined|
-| **metaKey** | [**string**] |  | (optional) defaults to 'CN_ylXma9vCgeWar2Ddc7Fxll9TsuuYgYWzV4SFfvR8I_kexiUpZu0P99xy4FGUNepUqux1AFg08Cq-8NWIoNkEcjSOsdYd8f-slmsCAQi62us'|
+| **metaKey** | [**string**] |  | (optional) defaults to 'CN_mtJ7iK0a0ZFM2c6Zm04kZhtF9q0VB__5fkIjBwlOBOaWwgVoxwiUQVat3g6izvW7GMR8bk6taYFQj51hKiFAF_jEbS3T4ukMctEUtlmF3o84PgJupeAAjAyeaAqyE3avOQ_v2'|
 
 
 ### Return type

@@ -73,6 +73,7 @@ export interface DevelopersServerRestFileOssStsPost200ResponseData {
 }
 export interface DevelopersServerRestFileOssStsPostRequest {
     'objectKey': string;
+    'fileName': string;
 }
 export interface DevelopersServerRestPostsInfoIdPost200Response {
     'code': number;

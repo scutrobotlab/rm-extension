@@ -6,6 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **objectKey** | **string** |  | [default to undefined]
+**fileName** | **string** |  | [default to undefined]
 
 ## Example
 
@@ -14,6 +15,7 @@ import { DevelopersServerRestFileOssStsPostRequest } from './api';
 
 const instance: DevelopersServerRestFileOssStsPostRequest = {
     objectKey,
+    fileName,
 };
 ```
 
