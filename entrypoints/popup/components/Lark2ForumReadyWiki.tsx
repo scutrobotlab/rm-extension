@@ -171,6 +171,7 @@ export function Lark2ForumReadyWiki() {
   const onSubmit = async (values: any) => {
     const selectedCatalogueKeys = useLarkStore.getState().selectedCatalogueKeys;
     const reuseObjects = values['reuseObjects'] as boolean;
+    const advancedFeatures = values['advancedFeatures'] as boolean;
 
     const traverse = (item: CatalogueItem): boolean => {
       if (!selectedCatalogueKeys) {
@@ -207,6 +208,7 @@ export function Lark2ForumReadyWiki() {
       reuseObjects: reuseObjects,
       catalogueRoot: { ...catalogueRoot! },
       selectedCatalogueKeys,
+      advancedFeatures: advancedFeatures,
     }, 'background')
     if (!resp.success) {
       onError('导入失败', resp.message || '未知错误');
@@ -262,9 +264,11 @@ export function Lark2ForumReadyWiki() {
               <Form style={{ marginTop: '1rem' }} onSubmit={onSubmit}
                     initValues={{
                       reuseObjects: true,
+                      advancedFeatures: true,
                     }}>
                   <Card>
                       <Form.Switch field={'reuseObjects'} label='复用已上传的资源' labelPosition='left'/>
+                      <Form.Switch field={'advancedFeatures'} label='添加引用并解锁完整功能' labelPosition='left' style={{ marginTop: '0.5rem' }}/>
                   </Card>
                   <Button style={{ marginTop: '1rem' }} htmlType={'submit'}>开始执行</Button>
               </Form>

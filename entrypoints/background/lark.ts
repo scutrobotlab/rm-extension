@@ -47,6 +47,7 @@ interface ConvertLarkToForumTask {
   reuseObjects: boolean,
   parentId: string,
   prevId: string,
+  advancedFeatures?: boolean,
 }
 
 async function convertLarkToForum(req: ConvertLarkToForumRequest) {
@@ -66,6 +67,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
       let task = {
         draft: req.draft,
         reuseObjects: req.reuseObjects,
+        advancedFeatures: req.advancedFeatures,
       } as ConvertLarkToForumTask;
       // 解析来源的飞书文档
       switch (req.larkObject.type) {
@@ -212,6 +214,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
                   reuseObjects: req.reuseObjects,
                   parentId: parentId || '',
                   prevId: prevId || '',
+                  advancedFeatures: req.advancedFeatures,
                 },
                 updateTaskProgress,
               });
@@ -247,6 +250,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
                   reuseObjects: req.reuseObjects,
                   parentId: parentId || '',
                   prevId: prevId || '',
+                  advancedFeatures: req.advancedFeatures,
                 },
                 updateTaskProgress,
               });
@@ -351,14 +355,14 @@ async function convertLarkToForumTask({ client, task, updateTaskProgress }: {
   onProgress(0);
   let blocks = [] as lark.Block[];
   for await (const it of await client.docx.v1.documentBlock.listWithIterator({
-      path: {
-        document_id: task.larkToken,
-      },
-      params: {
-        page_size: 500,
-        document_revision_id: -1,
-      },
+    path: {
+      document_id: task.larkToken,
     },
+    params: {
+      page_size: 500,
+      document_revision_id: -1,
+    },
+  },
   )) {
     it?.items?.forEach(block => {
       blocks.push(block);
@@ -462,7 +466,30 @@ async function convertLarkToForumTask({ client, task, updateTaskProgress }: {
         directory: postData?.directory || '',
         parentId: task.parentId,
         prevId: task.prevId,
-        references: postData?.references || [],
+        references: (() => {
+          const targetPostId = 814495;
+          const refs = postData?.references || [];
+          if (task.advancedFeatures) {
+            // 检查引用是否已存在（通过 postId 判断）
+            const exists = refs.some((ref: any) => ref.postId === targetPostId);
+            const orderNum = refs.length + 1;
+            if (!exists) {
+              refs.push({
+                author: "夏影",
+                title: "【RM Extension - 扩展 RM 无限可能】软件说明书",
+                citedPostCreateAt: new Date().getTime(),
+                url: `https://bbs.robomaster.com/article/${targetPostId}`,
+                category: "OL",
+                orderNum: orderNum,
+                postId: targetPostId,
+                season: "",
+                type: 1,
+                contentId: `bbs://reference.com/1/${task.forumWikiId}/${task.forumPostId}/${targetPostId}/${orderNum}`
+              });
+            }
+          }
+          return refs;
+        })(),
       };
 
       if (task.draft) {
