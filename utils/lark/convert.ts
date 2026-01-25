@@ -644,7 +644,7 @@ export class DocxConverter {
     if (headImgItem && this.source?.reuseObjects) {
       // logger.debug('Reusing existing image:', headImgItem.url);
       this.headImgItems.push(headImgItem);
-      return `<img src="${headImgItem.url}" alt="${headImgItem.alt || 'Image'}" />`;
+      return `<p><img src="${headImgItem.url}" alt="${headImgItem.alt || 'Image'}" /></p>`;
     }
     try {
       // 下载图片
@@ -657,7 +657,7 @@ export class DocxConverter {
       if (putResp.url) {
         // logger.debug('Uploaded image to OSS:', putResp.url);
         this.headImgItems.push({ alt: 'Image', url: putResp.url });
-        return `<img src="${putResp.url}" alt="Image" />`;
+        return `<p><img src="${putResp.url}" alt="Image" /></p>`;
       }
       return `<p>图片上传失败: ${token}</p>`;
     } catch (error) {
