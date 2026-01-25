@@ -84,12 +84,14 @@ export function Lark2ForumReadyDocument() {
     const draft = values['draft'] as boolean;
     const reuseObjects = values['reuseObjects'] as boolean;
     const convertUserMentions = values['convertUserMentions'] as boolean;
+    const forceTableHeader = values['forceTableHeader'] as boolean;
     const resp = await sendMessage<ConvertLarkToForumResponse>(MessageId.ConvertLarkToForum, {
       draft: draft,
       larkObject: { ...larkObject! },
       forumObject: { ...forumObject! },
       reuseObjects: reuseObjects,
       convertUserMentions: convertUserMentions,
+      forceTableHeader: forceTableHeader,
     }, 'background')
     if (!resp.success) {
       onError('导入失败', resp.message || '未知错误');
@@ -142,11 +144,13 @@ export function Lark2ForumReadyDocument() {
                       draft: showDraft,
                       reuseObjects: true,
                       convertUserMentions: true,
+                      forceTableHeader: false,
                     }}>
                   <Card>
                     {showDraft && <Form.Switch field={'draft'} label='保持草稿状态' labelPosition='left'/>}
                       <Form.Switch field={'reuseObjects'} label='复用已上传的资源' labelPosition='left'/>
                       <Form.Switch field={'convertUserMentions'} label='将 @用户 转换为用户名' labelPosition='left' style={{ marginTop: '0.5rem' }}/>
+                      <Form.Switch field={'forceTableHeader'} label='强制为每个表格设置表头' labelPosition='left' style={{ marginTop: '0.5rem' }}/>
                   </Card>
                   <Button style={{ marginTop: '1rem' }} htmlType={'submit'}>开始执行</Button>
               </Form>

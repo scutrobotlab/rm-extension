@@ -30,6 +30,7 @@ export interface ConvertLarkToForumRequest extends MessageRequest {
   selectedCatalogueKeys: string[];
   advancedFeatures?: boolean;
   convertUserMentions?: boolean; // 是否将 @用户 的 openid 转换为用户名
+  forceTableHeader?: boolean; // 是否强制为每个表格设置表头
 }
 
 export interface ConvertLarkToForumResponse extends MessageResponse {

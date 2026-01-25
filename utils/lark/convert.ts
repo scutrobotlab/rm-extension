@@ -51,6 +51,7 @@ export class DocxConverter {
   fileItems: DevelopersServerRestWikiNodeNewPostRequestFileItemsInner[] = [];
   userCache: Map<string, string> = new Map(); // 用户ID到用户名的映射缓存
   convertUserMentions: boolean; // 是否将 @用户 的 openid 转换为用户名
+  forceTableHeader: boolean; // 是否强制为每个表格设置表头
 
   constructor(params: {
     client: lark.Client,
@@ -58,6 +59,7 @@ export class DocxConverter {
     onProgress?: (progress: number) => void,
     source?: DocxConvertSource,
     convertUserMentions: boolean,
+    forceTableHeader: boolean,
   }) {
     this.client = params.client;
     this.blockMap = new Map();
@@ -77,6 +79,7 @@ export class DocxConverter {
       this.source.headImgItems = JSON.parse(this.source.data?.headImg || '[]');
     }
     this.convertUserMentions = params.convertUserMentions;
+    this.forceTableHeader = params.forceTableHeader;
   }
 
   // 获取指定ID的块
@@ -834,13 +837,13 @@ export class DocxConverter {
           if (block) {
             // 转换单元格内容
             const cellContent = await this.ConvertBlockToHTML(block);
-            // 根据 header_row 判断：如果 header_row 为 true，第一行使用 th，否则使用 td
-            const tag = property.header_row && r === 0 ? 'th' : 'td';
+            // 根据 header_row 或 forceTableHeader 判断：如果 header_row 为 true 或 forceTableHeader 为 true，第一行使用 th，否则使用 td
+            const tag = (property.header_row || this.forceTableHeader) && r === 0 ? 'th' : 'td';
             html += `<${tag} colspan="${colSpan}" rowspan="${rowSpan}" width="auto" style="">${cellContent}</${tag}>`;
           }
         } else {
-          // 空单元格：根据 header_row 判断使用 th 还是 td
-          const tag = property.header_row && r === 0 ? 'th' : 'td';
+          // 空单元格：根据 header_row 或 forceTableHeader 判断使用 th 还是 td
+          const tag = (property.header_row || this.forceTableHeader) && r === 0 ? 'th' : 'td';
           html += `<${tag} colspan="${colSpan}" rowspan="${rowSpan}" width="auto" style=""></${tag}>`;
         }
       }

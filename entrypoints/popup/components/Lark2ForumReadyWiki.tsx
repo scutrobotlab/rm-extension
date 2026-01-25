@@ -175,6 +175,7 @@ export function Lark2ForumReadyWiki() {
     const reuseObjects = values['reuseObjects'] as boolean;
     const advancedFeatures = values['advancedFeatures'] as boolean;
     const convertUserMentions = values['convertUserMentions'] as boolean;
+    const forceTableHeader = values['forceTableHeader'] as boolean;
 
     const traverse = (item: CatalogueItem): boolean => {
       if (!selectedCatalogueKeys) {
@@ -213,6 +214,7 @@ export function Lark2ForumReadyWiki() {
       selectedCatalogueKeys,
       advancedFeatures: advancedFeatures,
       convertUserMentions: convertUserMentions,
+      forceTableHeader: forceTableHeader,
     }, 'background')
     if (!resp.success) {
       onError('导入失败', resp.message || '未知错误');
@@ -270,6 +272,7 @@ export function Lark2ForumReadyWiki() {
                       reuseObjects: true,
                       advancedFeatures: true,
                       convertUserMentions: true,
+                      forceTableHeader: false,
                     }}
                     getFormApi={(formApi: any) => {
                       formApiRef.current = formApi;
@@ -289,8 +292,9 @@ export function Lark2ForumReadyWiki() {
                                       onChange={(value: boolean) => {
                                         setAdvancedFeaturesEnabled(value);
                                         if (!value && formApiRef.current) {
-                                          // 如果关闭高级功能，也关闭转换用户名称
+                                          // 如果关闭高级功能，也关闭转换用户名称和强制表头
                                           formApiRef.current.setValue('convertUserMentions', false);
+                                          formApiRef.current.setValue('forceTableHeader', false);
                                         }
                                       }}
                                   />
@@ -301,6 +305,13 @@ export function Lark2ForumReadyWiki() {
                       <Form.Switch 
                           field={'convertUserMentions'} 
                           label='将 @用户 转换为用户名' 
+                          labelPosition='left' 
+                          style={{ marginTop: '0.5rem' }}
+                          disabled={!advancedFeaturesEnabled}
+                      />
+                      <Form.Switch 
+                          field={'forceTableHeader'} 
+                          label='强制为每个表格设置表头' 
                           labelPosition='left' 
                           style={{ marginTop: '0.5rem' }}
                           disabled={!advancedFeaturesEnabled}
