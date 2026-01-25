@@ -48,6 +48,7 @@ interface ConvertLarkToForumTask {
   parentId: string,
   prevId: string,
   advancedFeatures?: boolean,
+  targetLarkTokenForReference?: string, // 用于标识应该在哪个文档中添加引用（仅用于 wiki 模式）
 }
 
 async function convertLarkToForum(req: ConvertLarkToForumRequest) {
@@ -167,6 +168,20 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
         }, 'popup');
       };
 
+      // 找到最顶层且排在最后的文档（用于添加引用）
+      let targetLarkTokenForReference: string | undefined = undefined;
+      if (req.advancedFeatures && catalogueRoot.children && catalogueRoot.children.length > 0) {
+        // 从前往后找第一个 option !== 'none' 的节点
+        for (let i = 0; i < catalogueRoot.children.length; i++) {
+          const child = catalogueRoot.children[i];
+          if (child.option !== 'none' && child.larkToken) {
+            targetLarkTokenForReference = child.larkToken;
+            logger.debug('Target lark token for reference:', targetLarkTokenForReference, child.title);
+            break;
+          }
+        }
+      }
+
       // 按照 catalogueRoot 的结构重建 treeRoot
       const traverse = async (parent: CatalogueItem) => {
         if (!parent.children) {
@@ -215,6 +230,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
                   parentId: parentId || '',
                   prevId: prevId || '',
                   advancedFeatures: req.advancedFeatures,
+                  targetLarkTokenForReference: targetLarkTokenForReference,
                 },
                 updateTaskProgress,
               });
@@ -251,6 +267,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
                   parentId: parentId || '',
                   prevId: prevId || '',
                   advancedFeatures: req.advancedFeatures,
+                  targetLarkTokenForReference: targetLarkTokenForReference,
                 },
                 updateTaskProgress,
               });
@@ -469,7 +486,10 @@ async function convertLarkToForumTask({ client, task, updateTaskProgress }: {
         references: (() => {
           const targetPostId = 814495;
           const refs = postData?.references || [];
-          if (task.advancedFeatures) {
+          // 只在 wiki 模式下，且开启了高级功能，且当前文档是目标文档时才添加引用
+          if (task.type === 'WIKI' && task.advancedFeatures && 
+              task.targetLarkTokenForReference && 
+              task.larkToken === task.targetLarkTokenForReference) {
             // 检查引用是否已存在（通过 postId 判断）
             const exists = refs.some((ref: any) => ref.postId === targetPostId);
             const orderNum = refs.length + 1;
