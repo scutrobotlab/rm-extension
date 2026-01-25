@@ -695,20 +695,24 @@ export class DocxConverter {
           if (block) {
             // 转换单元格内容
             const cellContent = await this.ConvertBlockToHTML(block);
+            // 根据 header_row 判断：如果 header_row 为 true，第一行使用 th，否则使用 td
             if (property.header_row && r === 0) {
-              // 表头行
-              html += `<th colspan="1" rowspan="1" width="auto" style="">${cellContent}</th>`;
-            } else if (property.header_column && c === 0) {
-              // 表头列
+              // 表头行：第一行使用 th
               html += `<th colspan="1" rowspan="1" width="auto" style="">${cellContent}</th>`;
             } else {
-              // 普通单元格
+              // 普通单元格：使用 td
               html += `<td colspan="1" rowspan="1" width="auto" style="">${cellContent}</td>`;
             }
           }
         } else {
-          // 空单元格
-          html += `<td></td>`;
+          // 空单元格：根据 header_row 判断使用 th 还是 td
+          if (property.header_row && r === 0) {
+            // 表头行的空单元格使用 th
+            html += `<th></th>`;
+          } else {
+            // 普通空单元格使用 td
+            html += `<td></td>`;
+          }
         }
       }
       html += `</tr>`;
