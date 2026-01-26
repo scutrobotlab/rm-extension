@@ -14,6 +14,7 @@ import { NewLarkClient } from "@/utils/lark/client.ts";
 import { Lark2ForumNoClient } from "@/entrypoints/popup/components/Lark2ForumNoClient.tsx";
 import { Lark2ForumInitializing } from "@/entrypoints/popup/components/Lark2ForumInitializing.tsx";
 import { Lark2ForumReadyWiki } from "@/entrypoints/popup/components/Lark2ForumReadyWiki.tsx";
+import { HeaderTitle } from "@/components/HeaderTitle.tsx";
 
 export function Lark2Forum() {
   const state = useLarkStore(state => state.state);
@@ -63,8 +64,8 @@ export function Lark2Forum() {
 
   return (
     <>
-      {type === 'document' && <HeaderTitle title={"飞书文档导入论坛"} heading={3}/>}
-      {type === 'wiki' && <HeaderTitle title={"飞书知识库转论坛"} heading={3}/>}
+      {type === 'document' && <HeaderTitle title={"飞书文档导入论坛"} heading={3} disabled={state === LarkConvertState.Converting}/>}
+      {type === 'wiki' && <HeaderTitle title={"飞书知识库转论坛"} heading={3} disabled={state === LarkConvertState.Converting}/>}
       {message && <Banner
           style={{ margin: '1rem 0' }}
           fullMode={false}

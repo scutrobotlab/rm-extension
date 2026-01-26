@@ -9,9 +9,10 @@ interface Props {
   showBack?: boolean;
   style?: React.CSSProperties;
   heading?: 1 | 2 | 3 | 4 | 5 | 6;
+  disabled?: boolean;
 }
 
-export function HeaderTitle({ title, showBack = true, style, heading = 1 }: Props) {
+export function HeaderTitle({ title, showBack = true, style, heading = 1, disabled = false }: Props) {
   const { Header } = Layout;
   const navigate = useNavigate();
 
@@ -24,6 +25,7 @@ export function HeaderTitle({ title, showBack = true, style, heading = 1 }: Prop
             onClick={() => {
               navigate('/popup.html');
             }}
+            disabled={disabled}
           />
         )}
         <Title heading={heading}>{title}</Title>
