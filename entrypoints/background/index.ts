@@ -1,6 +1,6 @@
 import { onMessage } from "webext-bridge/background";
 import { MessageId } from "@/entrypoints/message.ts";
-import { onConvertLarkToForum } from "@/entrypoints/background/lark.ts";
+import { onConvertLarkToForum, onCancelLarkToForum } from "@/entrypoints/background/lark.ts";
 import { Logger } from "tslog";
 
 const logger = new Logger({ name: "background" });
@@ -18,4 +18,5 @@ export default defineBackground(() => {
 
 function initMessage() {
   onMessage(MessageId.ConvertLarkToForum, onConvertLarkToForum);
+  onMessage(MessageId.CancelLarkToForum, onCancelLarkToForum);
 }

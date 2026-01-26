@@ -1,4 +1,6 @@
 import {
+  CancelLarkToForumRequest,
+  CancelLarkToForumResponse,
   ConvertLarkToForumRequest,
   ConvertLarkToForumResponse,
   LarkConvertStateChangeResponse,
@@ -24,7 +26,12 @@ import { Logger } from "tslog";
 
 const logger = new Logger({ name: "background/lark" });
 
+// 取消标志，用于终止正在进行的转换任务
+let cancelFlag = false;
+
 export function onConvertLarkToForum(req: BridgeMessage<ConvertLarkToForumRequest>): ConvertLarkToForumResponse {
+  // 重置取消标志
+  cancelFlag = false;
   (async () => {
     await convertLarkToForum(req.data);
   })();
@@ -34,6 +41,23 @@ export function onConvertLarkToForum(req: BridgeMessage<ConvertLarkToForumReques
     message: '',
     data: {}
   };
+}
+
+export function onCancelLarkToForum(req: BridgeMessage<CancelLarkToForumRequest>): CancelLarkToForumResponse {
+  logger.info('Cancel Lark to Forum conversion requested');
+  cancelFlag = true;
+  return {
+    success: true,
+    message: '',
+    data: {}
+  };
+}
+
+// 检查是否已取消
+function checkCanceled(): void {
+  if (cancelFlag) {
+    throw new Error('转换已取消');
+  }
 }
 
 interface ConvertLarkToForumTask {
@@ -63,6 +87,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
   logger.debug('Convert Lark to Forum:', req);
 
   try {
+    checkCanceled();
     const client = await NewLarkClient();
     // 解析目标的论坛文章
     if (req.forumObject.type !== 'wiki-space') {
@@ -132,6 +157,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
         }, 'popup');
       };
 
+      checkCanceled();
       await convertLarkToForumTask({
         client,
         task,
@@ -195,6 +221,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
 
         // 逆序遍历子节点
         for (const [index, child] of parent.children.reverse().entries()) {
+          checkCanceled();
           logger.debug('Process catalogue item:', child.title, child.option, child.larkToken, child.forumPostId, child.forumNode);
           if (child.option == 'none') {
             continue;
@@ -300,6 +327,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
           let allNodesFound = false;
 
           while (!allNodesFound && retries < maxRetries) {
+            checkCanceled();
             await sendMessage<LarkConvertStateChangeResponse>(MessageId.LarkConvertStateChange, {
               state: LarkConvertState.Converting,
               message: {
@@ -310,6 +338,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
               },
             }, 'popup');
 
+            checkCanceled();
             treeRoot = (await RoboMasterBBSApi.developersServerRestWikiInfoIdPost(wikiId)).data?.data?.treeRoot;
             wikiNodeMap = buildWikiNodeMap(treeRoot);
 
@@ -330,13 +359,18 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
           logger.debug('Reload wiki node map:', wikiNodeMap);
         }
         for (const [index, child] of parent.children.entries()) {
+          checkCanceled();
           if (child.children && child.children.length > 0) {
             await traverse(child);
           }
         }
       }
+      checkCanceled();
       await traverse(catalogueRoot);
     }
+
+    // 检查是否已取消
+    checkCanceled();
 
     // 全部完成
     await sendMessage<LarkConvertStateChangeResponse>(MessageId.LarkConvertStateChange, {
@@ -346,6 +380,16 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
       },
     }, 'popup')
   } catch (e) {
+    // 如果是取消操作，发送取消状态
+    if (cancelFlag || (e instanceof Error && e.message === '转换已取消')) {
+      await sendMessage<LarkConvertStateChangeResponse>(MessageId.LarkConvertStateChange, {
+        state: LarkConvertState.Canceled,
+        message: {
+          type: 'warning', title: '转换已取消', description: '转换任务已被用户取消。',
+        },
+      }, 'popup')
+      return;
+    }
     let msg: string | undefined;
     if (e instanceof AxiosError) {
       msg = larkErrorMsg(e);
@@ -369,6 +413,7 @@ async function convertLarkToForumTask({ client, task, updateTaskProgress }: {
 }): Promise<number> {
   logger.debug('Convert task:', task);
 
+  checkCanceled();
   const document = await client.docx.document.get({
     path: {
       document_id: task.larkToken,
@@ -389,15 +434,18 @@ async function convertLarkToForumTask({ client, task, updateTaskProgress }: {
     },
   },
   )) {
+    checkCanceled();
     it?.items?.forEach(block => {
       blocks.push(block);
     })
   }
 
+  checkCanceled();
   let postData: DevelopersServerRestPostsInfoIdPost200ResponseData | undefined
   if (task.forumPostId) {
     postData = (await RoboMasterBBSApi.developersServerRestPostsInfoIdPost(task.forumPostId)).data!.data;
   }
+  checkCanceled();
   let result: DocxConvertResult;
   if (!task.empty) {
     const converter = new DocxConverter({
@@ -419,6 +467,7 @@ async function convertLarkToForumTask({ client, task, updateTaskProgress }: {
     onProgress(1);
   }
 
+  checkCanceled();
   switch (task.type) {
     case 'ARTICLE':
       const newArticleData: DevelopersServerRestArticleSavePostRequest = {

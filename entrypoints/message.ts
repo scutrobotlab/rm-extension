@@ -7,6 +7,7 @@ export default defineUnlistedScript(() => {
 
 export enum MessageId {
   ConvertLarkToForum = 'convert-lark-to-forum',
+  CancelLarkToForum = 'cancel-lark-to-forum',
   LarkConvertStateChange = 'lark-convert-state-change',
 }
 
@@ -42,4 +43,10 @@ export interface LarkConvertStateChangeRequest extends MessageRequest {
 }
 
 export interface LarkConvertStateChangeResponse extends MessageResponse {
+}
+
+export interface CancelLarkToForumRequest extends MessageRequest {
+}
+
+export interface CancelLarkToForumResponse extends MessageResponse {
 }
