@@ -116,6 +116,7 @@ export function Lark2ForumReadyWiki() {
           forumPostId: forumPostId,
           forumNode: forumChildNode ? wikiNodeMap[forumPostId!] : undefined,
           option: forumChildNode ? 'overwrite' : 'insert',
+          obj_type: child.obj_type,
         } as CatalogueItem;
       }) || [];
 

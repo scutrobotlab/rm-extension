@@ -17,12 +17,6 @@ export const Lark2ForumReadyWikiCatalogue = ({ data, loading }: {
   const setSelectedCatalogueKeys = useLarkStore(state => state.setSelectedCatalogueKeys) || (() => {
   });
 
-  useEffect(() => {
-    // 初始化时选中所有可选行
-    const allRowKeys = getAllRowKeys(data);
-    setSelectedCatalogueKeys(allRowKeys);
-  }, [data]);
-
   const columns = useMemo(
     () => [
       {
@@ -36,6 +30,10 @@ export const Lark2ForumReadyWikiCatalogue = ({ data, loading }: {
         dataIndex: 'option',
         key: 'option',
         render: (text: string, record: CatalogueItem, index: number) => {
+          // 如果 obj_type 不是 docx，显示禁用
+          if (record.obj_type && record.obj_type !== 'docx') {
+            return <Tag color="grey">禁用</Tag>;
+          }
           switch (record.option) {
             case "overwrite":
               return <Tag color="orange">覆盖</Tag>;
@@ -51,11 +49,12 @@ export const Lark2ForumReadyWikiCatalogue = ({ data, loading }: {
   );
 
   // 自定义禁用逻辑
-  const isRecordDisabled = (record: CatalogueItem) => {
-    return false;
-  };
+  const isRecordDisabled = useCallback((record: CatalogueItem) => {
+    // 如果 obj_type 不是 docx，则禁用
+    return record.obj_type !== undefined && record.obj_type !== 'docx';
+  }, []);
 
-  const traverse = (data: CatalogueItem[], res: string[]) => {
+  const traverse = useCallback((data: CatalogueItem[], res: string[]) => {
     for (let record of data) {
       const children = get(record, 'children');
       const disabled = isRecordDisabled(record);
@@ -67,14 +66,20 @@ export const Lark2ForumReadyWikiCatalogue = ({ data, loading }: {
         traverse(children, res);
       }
     }
-  };
+  }, [isRecordDisabled]);
 
-  const getAllRowKeys = (data: CatalogueItem[]) => {
+  const getAllRowKeys = useCallback((data: CatalogueItem[]) => {
     const allRowKeys: string[] = [];
     traverse(data, allRowKeys);
     // logger.debug('allRowKeys', allRowKeys);
     return allRowKeys;
-  };
+  }, [traverse]);
+
+  useEffect(() => {
+    // 初始化时选中所有可选行
+    const allRowKeys = getAllRowKeys(data);
+    setSelectedCatalogueKeys(allRowKeys);
+  }, [data, getAllRowKeys, setSelectedCatalogueKeys]);
 
   const findShouldSelectRowKeys = (record: CatalogueItem, selected: boolean): string[] => {
     let shouldSelectRowKeys: string[];
@@ -113,7 +118,7 @@ export const Lark2ForumReadyWikiCatalogue = ({ data, loading }: {
       rowKeys = getAllRowKeys(data);
     }
     setSelectedCatalogueKeys(rowKeys);
-  }, [data]);
+  }, [data, getAllRowKeys, setSelectedCatalogueKeys]);
 
   // @ts-ignore
   const rowSelection: RowSelection<CatalogueItem> = useMemo(
@@ -121,8 +126,11 @@ export const Lark2ForumReadyWikiCatalogue = ({ data, loading }: {
       selectedRowKeys: selectedCatalogueKeys,
       onSelect: doSelect,
       onSelectAll: doSelectAll,
+      getCheckboxProps: (record: CatalogueItem) => ({
+        disabled: isRecordDisabled(record),
+      }),
     }),
-    [selectedCatalogueKeys, doSelect, doSelectAll]
+    [selectedCatalogueKeys, doSelect, doSelectAll, isRecordDisabled]
   );
 
   return (

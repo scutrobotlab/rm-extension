@@ -36,6 +36,7 @@ export interface CatalogueItem {
   option: 'overwrite' | 'insert' | 'empty-node' | 'none'; // 覆盖、插入、新建空节点、不操作
   forumPostId?: string;
   forumNode?: WikiNode;
+  obj_type?: string; // 文档类型，如 docx、doc、sheet 等
   children?: CatalogueItem[];
 }
 
