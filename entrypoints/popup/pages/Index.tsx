@@ -19,7 +19,7 @@ export function Index() {
           const { state, type } = resp;
           // 如果正在转换，自动导航到对应的转换页面
           if (state === LarkConvertState.Converting && type) {
-            navigate(`/lark2forum?type=${type}`);
+            navigate(`/lark2forum?type=${type}&waiting=true`);
           }
         }
       } catch (error) {

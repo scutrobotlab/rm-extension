@@ -1,6 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { LarkConvertState } from "@/utils/lark/convert_status.ts";
-import { Banner, Progress } from "@douyinfe/semi-ui";
+import { Banner, Progress, Typography } from "@douyinfe/semi-ui";
 import { useLarkStore } from "@/entrypoints/popup/store/lark_store.ts";
 import { useLocation } from "react-router-dom";
 import { Lark2ForumReadyDocument } from "@/entrypoints/popup/components/Lark2ForumReadyDocument.tsx";
@@ -26,6 +26,10 @@ export function Lark2Forum() {
   const location = useLocation();
   const params = new URLSearchParams(location.search);
   const type = params.get('type') || 'document';
+  const waiting = params.get('waiting') === 'true';
+  
+  // 如果正在等待状态更新，且当前状态是 Ready，则显示过渡效果
+  const [showWaitingTransition, setShowWaitingTransition] = useState(false);
 
   // 组件加载时获取状态
   useEffect(() => {
@@ -43,18 +47,31 @@ export function Lark2Forum() {
         return;
       } else {
         setState(LarkConvertState.Ready);
+        // 如果正在等待状态更新，且状态变为 Ready，则显示过渡效果
+        const currentParams = new URLSearchParams(location.search);
+        if (currentParams.get('waiting') === 'true') {
+          setShowWaitingTransition(true);
+        }
       }
       setClient(client);
       // TODO: 获取当前状态
       // const status = await getLarkConvertStatus()
       // setStatus(status);
     })()
-  }, []);
+  }, [location.search]);
 
   onMessage(MessageId.LarkConvertStateChange, (req) => {
     const { state, message } = req.data as LarkConvertStateChangeRequest;
     setState(state);
     setMessage(message);
+    // 收到状态更新后，重置等待过渡效果
+    setShowWaitingTransition(false);
+    // 收到状态更新后，清除 waiting 参数（通过更新 URL）
+    const currentParams = new URLSearchParams(location.search);
+    if (currentParams.get('waiting') === 'true' && state !== LarkConvertState.Ready) {
+      currentParams.delete('waiting');
+      window.history.replaceState({}, '', `${location.pathname}?${currentParams.toString()}`);
+    }
     return {
       success: true,
       message: '',
@@ -89,7 +106,15 @@ export function Lark2Forum() {
       />}
       {state === LarkConvertState.Initializing && <Lark2ForumInitializing/>}
       {state === LarkConvertState.NoClient && <Lark2ForumNoClient/>}
-      {state === LarkConvertState.Ready && <>
+      {state === LarkConvertState.Ready && showWaitingTransition && (
+        <div>
+          <Lark2ForumInitializing/>
+          <Typography.Text style={{ display: 'block', marginTop: '1rem', color: 'var(--semi-color-text-2)' }}>
+            正在玩命回到进行中的任务...
+          </Typography.Text>
+        </div>
+      )}
+      {state === LarkConvertState.Ready && !showWaitingTransition && <>
         {type === 'document' && <Lark2ForumReadyDocument/>}
         {type === 'wiki' && <Lark2ForumReadyWiki/>}
       </>}
