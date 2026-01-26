@@ -637,6 +637,39 @@ export class DocxConverter {
     return '<hr />';
   }
 
+  // 判断文件是否为视频文件
+  private isVideoFile(fileName: string): boolean {
+    const videoExtensions = ['.mp4', '.mov', '.avi', '.mkv', '.webm', '.flv', '.wmv', '.m4v', '.3gp', '.ogv'];
+    const lowerFileName = fileName.toLowerCase();
+    return videoExtensions.some(ext => lowerFileName.endsWith(ext));
+  }
+
+  // 获取视频文件的 MIME 类型
+  private getVideoMimeType(fileName: string): string {
+    const lowerFileName = fileName.toLowerCase();
+    if (lowerFileName.endsWith('.mp4') || lowerFileName.endsWith('.m4v')) {
+      return 'video/mp4';
+    } else if (lowerFileName.endsWith('.mov')) {
+      return 'video/quicktime';
+    } else if (lowerFileName.endsWith('.avi')) {
+      return 'video/x-msvideo';
+    } else if (lowerFileName.endsWith('.mkv')) {
+      return 'video/x-matroska';
+    } else if (lowerFileName.endsWith('.webm')) {
+      return 'video/webm';
+    } else if (lowerFileName.endsWith('.flv')) {
+      return 'video/x-flv';
+    } else if (lowerFileName.endsWith('.wmv')) {
+      return 'video/x-ms-wmv';
+    } else if (lowerFileName.endsWith('.ogv')) {
+      return 'video/ogg';
+    } else if (lowerFileName.endsWith('.3gp')) {
+      return 'video/3gpp';
+    }
+    // 默认返回 mp4
+    return 'video/mp4';
+  }
+
   // 转换文件块为HTML
   async ConvertFileBlock(block: lark.Block): Promise<string> {
     if (!block.file) return `<p>无效的文件 Block: ${block.block_id}</p>`;
@@ -655,6 +688,11 @@ export class DocxConverter {
         src: fileItem.src,
         len: fileItem.len,
       });
+      // 判断是否为视频文件
+      if (this.isVideoFile(fileItem.name)) {
+        const mimeType = this.getVideoMimeType(fileItem.name);
+        return `<div data-w-e-type="video" data-w-e-is-void>\n <video poster="" controls="true" width="auto" height="auto" data-file-md5="${fileItem.md5}" data-file-len="${fileItem.len}" data-file-name="${fileItem.name}">\n\t\t<source src="${fileItem.src}" type="${mimeType}" />\n\t</video>\n</div>`;
+      }
       return `<p><a data-w-e-type="attachment" data-w-e-is-void data-w-e-is-inline href="${fileItem.src}" data-file-name="${fileItem.name}"
       data-file-md5="${fileItem.md5}" data-file-len="${fileItem.len}" data-file-key="" data-file-state="uploadSuccess">${fileItem.name}</a></p>`;
     }
@@ -691,6 +729,11 @@ export class DocxConverter {
           src: decodedUrl,
           len: size,
         });
+        // 判断是否为视频文件
+        if (this.isVideoFile(name)) {
+          const mimeType = this.getVideoMimeType(name);
+          return `<div data-w-e-type="video" data-w-e-is-void>\n <video poster="" controls="true" width="auto" height="auto" data-file-md5="${md5}" data-file-len="${size}" data-file-name="${name}">\n\t\t<source src="${decodedUrl}" type="${mimeType}" />\n\t</video>\n</div>`;
+        }
         return `<p><a data-w-e-type="attachment" data-w-e-is-void data-w-e-is-inline href="${decodedUrl}" data-file-name="${name}"
         data-file-md5="${md5}" data-file-len="${size}" data-file-key="${object}" data-file-state="uploadSuccess">${name}</a></p>`;
       }
