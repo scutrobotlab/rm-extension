@@ -3,6 +3,8 @@ import {
   CancelLarkToForumResponse,
   ConvertLarkToForumRequest,
   ConvertLarkToForumResponse,
+  GetLarkConvertStatusRequest,
+  GetLarkConvertStatusResponse,
   LarkConvertStateChangeResponse,
   MessageId
 } from "@/entrypoints/message.ts";
@@ -29,9 +31,16 @@ const logger = new Logger({ name: "background/lark" });
 // 取消标志，用于终止正在进行的转换任务
 let cancelFlag = false;
 
+// 当前转换任务状态
+let currentConvertState: LarkConvertState = LarkConvertState.Ready;
+let currentConvertType: 'document' | 'wiki' | undefined = undefined;
+
 export function onConvertLarkToForum(req: BridgeMessage<ConvertLarkToForumRequest>): ConvertLarkToForumResponse {
   // 重置取消标志
   cancelFlag = false;
+  // 设置当前转换类型
+  currentConvertType = req.data.forumObject.type === 'wiki-space' ? 'wiki' : 'document';
+  currentConvertState = LarkConvertState.Converting;
   (async () => {
     await convertLarkToForum(req.data);
   })();
@@ -50,6 +59,15 @@ export function onCancelLarkToForum(req: BridgeMessage<CancelLarkToForumRequest>
     success: true,
     message: '',
     data: {}
+  };
+}
+
+export function onGetLarkConvertStatus(req: BridgeMessage<GetLarkConvertStatusRequest>): GetLarkConvertStatusResponse {
+  return {
+    success: true,
+    message: '',
+    state: currentConvertState,
+    type: currentConvertType,
   };
 }
 
@@ -373,21 +391,33 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
     checkCanceled();
 
     // 全部完成
+    currentConvertState = LarkConvertState.Success;
     await sendMessage<LarkConvertStateChangeResponse>(MessageId.LarkConvertStateChange, {
       state: LarkConvertState.Success,
       message: {
         type: 'success', title: '转换成功', description: '飞书文档已成功转换为论坛文章，请刷新页面查看。', progress: 100,
       },
     }, 'popup')
+    // 清除转换状态（延迟清除，让用户看到成功消息）
+    setTimeout(() => {
+      currentConvertState = LarkConvertState.Ready;
+      currentConvertType = undefined;
+    }, 5000);
   } catch (e) {
     // 如果是取消操作，发送取消状态
     if (cancelFlag || (e instanceof Error && e.message === '转换已取消')) {
+      currentConvertState = LarkConvertState.Canceled;
       await sendMessage<LarkConvertStateChangeResponse>(MessageId.LarkConvertStateChange, {
         state: LarkConvertState.Canceled,
         message: {
           type: 'warning', title: '转换已取消', description: '转换任务已被用户取消。',
         },
       }, 'popup')
+      // 清除转换状态（延迟清除，让用户看到取消消息）
+      setTimeout(() => {
+        currentConvertState = LarkConvertState.Ready;
+        currentConvertType = undefined;
+      }, 3000);
       return;
     }
     let msg: string | undefined;
@@ -396,6 +426,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
     } else {
       msg = (e as Error).message;
     }
+    currentConvertState = LarkConvertState.Failed;
     await sendMessage<LarkConvertStateChangeResponse>(MessageId.LarkConvertStateChange, {
       state: LarkConvertState.Failed,
       message: {
@@ -403,6 +434,11 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
         type: 'danger', title: '转换失败', description: `转换飞书文档为论坛文章失败，错误信息: ${msg}`,
       },
     }, 'popup')
+    // 清除转换状态（延迟清除，让用户看到失败消息）
+    setTimeout(() => {
+      currentConvertState = LarkConvertState.Ready;
+      currentConvertType = undefined;
+    }, 5000);
   }
 }
 

@@ -1,9 +1,33 @@
+import { useEffect } from "react";
 import { Button, Card, Layout, Space, Typography } from "@douyinfe/semi-ui";
 import { IconArrowRight, IconHelpCircle, IconInfoCircle, IconSetting } from "@douyinfe/semi-icons";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { HeaderTitle } from "@/components/HeaderTitle.tsx";
+import { sendMessage } from "webext-bridge/popup";
+import { GetLarkConvertStatusResponse, MessageId } from "@/entrypoints/message.ts";
+import { LarkConvertState } from "@/utils/lark/convert_status.ts";
 
 export function Index() {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    // 检查是否有正在进行的转换任务
+    (async () => {
+      try {
+        const resp = await sendMessage<GetLarkConvertStatusResponse>(MessageId.GetLarkConvertStatus, {}, 'background');
+        if (resp.success) {
+          const { state, type } = resp;
+          // 如果正在转换，自动导航到对应的转换页面
+          if (state === LarkConvertState.Converting && type) {
+            navigate(`/lark2forum?type=${type}`);
+          }
+        }
+      } catch (error) {
+        console.error('查询转换状态失败:', error);
+      }
+    })();
+  }, [navigate]);
+
   return (
     <>
       <HeaderTitle
