@@ -773,10 +773,10 @@ export class DocxConverter {
         return `<p><a data-w-e-type="attachment" data-w-e-is-void data-w-e-is-inline href="${decodedUrl}" data-file-name="${name}"
         data-file-md5="${md5}" data-file-len="${size}" data-file-key="${object}" data-file-state="uploadSuccess">${name}</a></p>`;
       }
-      return `<p>文件上传失败: ${block.file?.name}</p>`;
+      return `<p>文件上传失败: ${name} OSS 返回链接为空</p>`;
     } catch (error) {
       console.error('Error uploading file:', error);
-      return `<p>文件处理失败: ${block.file?.name}</p>`;
+      return `<p>文件处理失败: ${block.file?.name} ${error instanceof Error ? error.message : String(error)}</p>`;
     }
   }
 
@@ -843,7 +843,7 @@ export class DocxConverter {
         }
         return `<p>${imgHtml}</p>`;
       }
-      return `<p>图片上传失败: ${token}</p>`;
+      return `<p>图片上传失败: ${token} OSS 返回链接为空</p>`;
     } catch (error) {
       console.error('Error uploading image:', error);
       return `<p>图片处理失败: ${token} ${error instanceof Error ? error.message : String(error)}</p>`;
