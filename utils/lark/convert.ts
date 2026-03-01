@@ -40,6 +40,12 @@ interface HeadImgItem {
   url: string;
 }
 
+/** 转换上下文：缩进、是否在表格单元格内等 */
+export interface ConvertOptions {
+  indent?: number;
+  insideTableCell?: boolean;
+}
+
 export class DocxConverter {
   client: lark.Client;
   pageBlock: lark.Block | null = null;
@@ -203,7 +209,7 @@ export class DocxConverter {
   }
 
   // 转换指定块及其子块为HTML
-  async ConvertBlockToHTML(block: lark.Block, indent: number = 0): Promise<string> {
+  async ConvertBlockToHTML(block: lark.Block, options?: ConvertOptions): Promise<string> {
     switch (block.block_type as BlockType) {
       case BlockType.Page:
         return await this.ConvertPageBlock(block);
@@ -220,7 +226,7 @@ export class DocxConverter {
       case BlockType.Bullet:
       case BlockType.Ordered:
       case BlockType.Code:
-        return await this.ConvertTextBlock(block, indent);
+        return await this.ConvertTextBlock(block, options);
       case BlockType.Quote:
       case BlockType.QuoteContainer:
         return await this.ConvertQuoteBlock(block);
@@ -255,7 +261,7 @@ export class DocxConverter {
       case BlockType.Table:
         return await this.ConvertTableBlock(block);
       case BlockType.TableCell:
-        return await this.ConvertTableCellBlock(block);
+        return await this.ConvertTableCellBlock(block, options);
       case BlockType.View:
         return await this.ConvertViewBlock(block);
       case BlockType.Task:
@@ -345,9 +351,11 @@ export class DocxConverter {
     return html;
   }
 
-  // 转换文本块为HTML
-  async ConvertTextBlock(block: lark.Block, indent: number = 0): Promise<string> {
+  // 转换文本块为HTML（options.insideTableCell 时将列表转为带前缀的段落，避免论坛表格内 ul/ol/li 导致文字丢失）
+  async ConvertTextBlock(block: lark.Block, options?: ConvertOptions): Promise<string> {
     let html: string;
+    const inCell = options?.insideTableCell;
+    const indent = options?.indent ?? 0;
     switch (block.block_type as BlockType) {
       case BlockType.Text:
         html = this.ConvertCommonTextBlock('p', block.text?.elements || [], block.text?.style, indent);
@@ -379,12 +387,17 @@ export class DocxConverter {
       case BlockType.Heading9:
         html = this.ConvertCommonTextBlock('h9', block.heading9?.elements || [], block.heading9?.style);
         break;
-      case BlockType.Bullet:
-        html = `<li>${(block.bullet?.elements || []).map(e => this.ConvertTextElementToHTML(e)).join('')}</li>`;
+      case BlockType.Bullet: {
+        const bulletContent = (block.bullet?.elements || []).map(e => this.ConvertTextElementToHTML(e)).join('');
+        html = inCell ? `<p>• ${bulletContent}</p>` : `<li>${bulletContent}</li>`;
         break;
-      case BlockType.Ordered:
-        html = `<li>${(block.ordered?.elements || []).map(e => this.ConvertTextElementToHTML(e)).join('')}</li>`;
+      }
+      case BlockType.Ordered: {
+        const orderedContent = (block.ordered?.elements || []).map(e => this.ConvertTextElementToHTML(e)).join('');
+        const sequence = block.ordered?.style?.sequence ?? '1';
+        html = inCell ? `<p>${sequence}. ${orderedContent}</p>` : `<li>${orderedContent}</li>`;
         break;
+      }
       case BlockType.Code:
         const className = CodeLanguageValue[block.code?.style?.language as CodeLanguage];
         html = `<pre><code class="${className}">${block.code?.elements.map(e => this.ConvertTextElementToHTML(e)).join('')}</code></pre>`;
@@ -405,12 +418,14 @@ export class DocxConverter {
     let olArr = [] as string[]; // 用于存储未闭合的ol标签
 
     // 处理子块
+    const childOptions: ConvertOptions = { ...options, indent: indent + 1 };
     for (const [index, child] of children.entries()) {
-      const _indent = indent + 1; // 子块缩进级别（所有同级子块使用相同的缩进级别）
-      const childHtml = await this.ConvertBlockToHTML(child, _indent);
+      const childHtml = await this.ConvertBlockToHTML(child, childOptions);
 
-      // 根据子块类型添加到对应的列表中
-      if (child.block_type === BlockType.Bullet) {
+      // 表格单元格内不使用 ul/ol，直接拼接（子块已是带前缀的 <p>）
+      if (inCell) {
+        listHtml += childHtml;
+      } else if (child.block_type === BlockType.Bullet) {
         ulArr.push(childHtml);
       } else if (child.block_type === BlockType.Ordered) {
         olArr.push(childHtml);
@@ -896,13 +911,14 @@ export class DocxConverter {
     return html;
   }
 
-  // 转换表格单元格为HTML
-  async ConvertTableCellBlock(block: lark.Block): Promise<string> {
+  // 转换表格单元格为HTML（论坛表格内不支持 ul/ol/li，通过 options.insideTableCell 将列表转为带前缀的段落）
+  async ConvertTableCellBlock(block: lark.Block, options?: ConvertOptions): Promise<string> {
     let html = '';
+    const cellOptions: ConvertOptions = { ...options, insideTableCell: true, indent: 0 };
     for (const childId of block.children || []) {
       const childBlock = this.GetBlockById(childId);
       if (childBlock) {
-        html += await this.ConvertBlockToHTML(childBlock);
+        html += await this.ConvertBlockToHTML(childBlock, cellOptions);
       }
     }
     return html;
