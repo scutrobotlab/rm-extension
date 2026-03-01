@@ -394,7 +394,18 @@ export class DocxConverter {
       }
       case BlockType.Ordered: {
         const orderedContent = (block.ordered?.elements || []).map(e => this.ConvertTextElementToHTML(e)).join('');
-        const sequence = block.ordered?.style?.sequence ?? '1';
+        const rawSequence = block.ordered?.style?.sequence;
+        let sequence: string;
+        if (rawSequence && rawSequence !== 'auto') {
+          sequence = rawSequence;
+        } else {
+          // auto：取同级有序列表中的序号（上一同级有序项序号 +1）
+          const parentId = (block as lark.Block & { parent_id?: string }).parent_id;
+          const siblings = parentId ? this.GetChildren(parentId) : [];
+          const orderedSiblings = siblings.filter(b => b.block_type === BlockType.Ordered);
+          const myIndex = orderedSiblings.findIndex(b => b.block_id === block.block_id);
+          sequence = String(myIndex >= 0 ? myIndex + 1 : 1);
+        }
         html = inCell ? `<p>${sequence}. ${orderedContent}</p>` : `<li>${orderedContent}</li>`;
         break;
       }
