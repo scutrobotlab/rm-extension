@@ -380,10 +380,10 @@ export class DocxConverter {
         html = this.ConvertCommonTextBlock('h9', block.heading9?.elements || [], block.heading9?.style);
         break;
       case BlockType.Bullet:
-        html = `${block.bullet?.elements.map(e => `<li>${this.ConvertTextElementToHTML(e)}</li>`).join('')}`;
+        html = `<li>${(block.bullet?.elements || []).map(e => this.ConvertTextElementToHTML(e)).join('')}</li>`;
         break;
       case BlockType.Ordered:
-        html = `${block.ordered?.elements.map(e => `<li>${this.ConvertTextElementToHTML(e)}</li>`).join('')}`;
+        html = `<li>${(block.ordered?.elements || []).map(e => this.ConvertTextElementToHTML(e)).join('')}</li>`;
         break;
       case BlockType.Code:
         const className = CodeLanguageValue[block.code?.style?.language as CodeLanguage];
