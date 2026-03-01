@@ -389,7 +389,12 @@ export class DocxConverter {
         break;
       case BlockType.Bullet: {
         const bulletContent = (block.bullet?.elements || []).map(e => this.ConvertTextElementToHTML(e)).join('');
-        html = inCell ? `<p>• ${bulletContent}</p>` : `<li>${bulletContent}</li>`;
+        if (inCell) {
+          const indentStr = indent > 0 ? '&nbsp;&nbsp;&nbsp;&nbsp;'.repeat(indent) : '';
+          html = `<p>${indentStr}• ${bulletContent}</p>`;
+        } else {
+          html = `<li>${bulletContent}</li>`;
+        }
         break;
       }
       case BlockType.Ordered: {
@@ -406,7 +411,12 @@ export class DocxConverter {
           const myIndex = orderedSiblings.findIndex(b => b.block_id === block.block_id);
           sequence = String(myIndex >= 0 ? myIndex + 1 : 1);
         }
-        html = inCell ? `<p>${sequence}. ${orderedContent}</p>` : `<li>${orderedContent}</li>`;
+        if (inCell) {
+          const indentStr = indent > 0 ? '&nbsp;&nbsp;&nbsp;&nbsp;'.repeat(indent) : '';
+          html = `<p>${indentStr}${sequence}. ${orderedContent}</p>`;
+        } else {
+          html = `<li>${orderedContent}</li>`;
+        }
         break;
       }
       case BlockType.Code:
