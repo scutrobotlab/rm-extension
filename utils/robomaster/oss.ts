@@ -10,11 +10,17 @@ export interface OSSClient {
 
 // 新建 Aliyun OSS 客户端
 export async function NewOSSClient(fileName: string): Promise<OSSClient> {
-  const stsResp = await RoboMasterBBSApi.developersServerRestFileOssStsPost('', {
-    objectKey: '',
-    fileName: fileName,
-  });
-  const stsData = stsResp.data.data;
+  let stsData: DevelopersServerRestFileOssStsPost200ResponseData;
+  try {
+    const stsResp = await RoboMasterBBSApi.developersServerRestFileOssStsPost('', {
+      objectKey: '',
+      fileName: fileName,
+    });
+    if (!stsResp.data.success) throw new Error(`${stsResp.data.code} ${stsResp.data.message}`);
+    stsData = stsResp.data.data;
+  } catch (e) {
+    throw new Error(`获取上传 OSS 地址失败: ${e instanceof Error ? e.message : String(e)}`)
+  }
 
   const oss = new OSS({
     region: stsData.region,

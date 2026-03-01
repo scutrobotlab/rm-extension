@@ -189,7 +189,7 @@ export class DocxConverter {
           await this.batchFetchUserInfo(Array.from(userIds));
         }
       }
-      
+
       const html = await this.ConvertBlockToHTML(this.pageBlock);
       return {
         html,
@@ -846,7 +846,7 @@ export class DocxConverter {
       return `<p>图片上传失败: ${token}</p>`;
     } catch (error) {
       console.error('Error uploading image:', error);
-      return `<p>图片处理失败: ${token}</p>`;
+      return `<p>图片处理失败: ${token} ${error instanceof Error ? error.message : String(error)}</p>`;
     }
   }
 
@@ -866,7 +866,7 @@ export class DocxConverter {
       html += `</colgroup>`;
     }
     html += `<tbody>`;
-    
+
     // 创建二维数组跟踪被合并的单元格
     const mergedCells: boolean[][] = [];
     for (let r = 0; r < property.row_size; r++) {
@@ -875,7 +875,7 @@ export class DocxConverter {
         mergedCells[r][c] = false;
       }
     }
-    
+
     // 行
     for (let r = 0; r < property.row_size; r++) {
       html += `<tr>`;
@@ -885,16 +885,16 @@ export class DocxConverter {
         if (mergedCells[r][c]) {
           continue;
         }
-        
+
         // 计算单元格索引
         const cellIndex = r * property.column_size + c;
         const cell = table.cells?.[cellIndex];
         const mergeInfo = property.merge_info?.[cellIndex];
-        
+
         // 获取合并信息
         const rowSpan = mergeInfo?.row_span || 1;
         const colSpan = mergeInfo?.col_span || 1;
-        
+
         // 标记被合并的单元格区域
         for (let dr = 0; dr < rowSpan; dr++) {
           for (let dc = 0; dc < colSpan; dc++) {
@@ -909,7 +909,7 @@ export class DocxConverter {
             }
           }
         }
-        
+
         if (cell) {
           // 获取单元格块
           const block = this.GetBlockById(cell);
