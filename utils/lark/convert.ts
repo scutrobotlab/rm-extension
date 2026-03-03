@@ -735,7 +735,6 @@ export class DocxConverter {
     try {
       // 下载文件
       const file = await DownloadFile(this.client, token!);
-      if (!file) return `<p>文件下载失败: ${block.file?.name}</p>`;
       const name = block.file?.name || 'file';
       const size = file.size || 0;
       // 计算文件 MD5
