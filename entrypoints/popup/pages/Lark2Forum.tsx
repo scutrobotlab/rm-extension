@@ -94,12 +94,20 @@ export function Lark2Forum() {
           description={
             <>
               <div>{message.description}</div>
-              {message.progress && <div>
+              {message.progress !== undefined && <div>
                   <Progress
                       style={{ marginTop: '0.5rem' }}
                       percent={message.progress}
                   />
                   <span>{message.progress}%</span>
+              </div>}
+              {type === 'wiki' && message.subProgress !== undefined && <div>
+                  <Typography.Text style={{ fontSize: '12px', color: 'var(--semi-color-text-2)' }}>当前文档进度</Typography.Text>
+                  <Progress
+                      style={{ marginTop: '0.25rem' }}
+                      percent={message.subProgress}
+                  />
+                  <span>{message.subProgress}%</span>
               </div>}
             </>
           }

@@ -212,6 +212,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
             title: '正在转换',
             description: `正在将飞书文档(${title})转换为论坛文章，已完成 ${finished}/${total}`,
             progress: Math.min(99, progress),
+            subProgress: Math.min(99, Math.round(subProgress * 100)),
           },
         }, 'popup');
       };

@@ -36,5 +36,6 @@ export interface LarkConvertMessage {
   type: 'info' | 'warning' | 'danger' | 'success'; // 消息类型
   description: string; // 消息描述
   title?: string; // 可选的消息标题
-  progress?: number; // 可选的进度
+  progress?: number; // 可选的总进度
+  subProgress?: number; // 可选的当前文档进度（仅 wiki 知识库模式）
 }
