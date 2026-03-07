@@ -163,7 +163,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
           break;
       }
 
-      const updateTaskProgress = (title: string, subProgress: number) => {
+      const updateTaskProgress = (title: string, subProgress: number, io?: { ioLabel: string, ioProgress: number }) => {
         sendMessage<LarkConvertStateChangeResponse>(MessageId.LarkConvertStateChange, {
           state: LarkConvertState.Converting,
           message: {
@@ -171,6 +171,8 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
             title: '正在转换',
             description: `正在将飞书文档(${title})转换为论坛文章(${task.forumPostId})，请稍候...`,
             progress: Math.min(99, Math.round(subProgress * 100)),
+            ioProgress: io ? Math.round(io.ioProgress * 100) : undefined,
+            ioProgressLabel: io?.ioLabel,
           },
         }, 'popup');
       };
@@ -203,7 +205,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
       }
       const total = countTotal(catalogueRoot);
       let finished = 0;
-      const updateTaskProgress = (title: string, subProgress: number) => {
+      const updateTaskProgress = (title: string, subProgress: number, io?: { ioLabel: string, ioProgress: number }) => {
         const progress = Math.round(((finished + subProgress) / total) * 100);
         sendMessage<LarkConvertStateChangeResponse>(MessageId.LarkConvertStateChange, {
           state: LarkConvertState.Converting,
@@ -213,6 +215,8 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
             description: `正在将飞书文档(${title})转换为论坛文章，已完成 ${finished}/${total}`,
             progress: Math.min(99, progress),
             subProgress: Math.min(99, Math.round(subProgress * 100)),
+            ioProgress: io ? Math.round(io.ioProgress * 100) : undefined,
+            ioProgressLabel: io?.ioLabel,
           },
         }, 'popup');
       };
@@ -446,7 +450,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
 async function convertLarkToForumTask({ client, task, updateTaskProgress }: {
   client: lark.Client,
   task: ConvertLarkToForumTask,
-  updateTaskProgress: (title: string, subProgress: number) => void,
+  updateTaskProgress: (title: string, subProgress: number, io?: { ioLabel: string, ioProgress: number }) => void,
 }): Promise<number> {
   logger.debug('Convert task:', task);
 
@@ -456,8 +460,17 @@ async function convertLarkToForumTask({ client, task, updateTaskProgress }: {
       document_id: task.larkToken,
     },
   });
+  let lastBlockProgress = 0;
   const onProgress = (progress: number) => {
+    lastBlockProgress = progress;
     updateTaskProgress(document.data?.document?.title || '', progress);
+  };
+  const onIOProgress = (label: string, ioProgress: number) => {
+    updateTaskProgress(
+      document.data?.document?.title || '',
+      lastBlockProgress,
+      ioProgress < 1 ? { ioLabel: label, ioProgress } : undefined,
+    );
   };
   onProgress(0);
   let blocks = [] as lark.Block[];
@@ -489,6 +502,7 @@ async function convertLarkToForumTask({ client, task, updateTaskProgress }: {
       client,
       blocks,
       onProgress,
+      onIOProgress,
       source: { data: postData, reuseObjects: task.reuseObjects },
       convertUserMentions: task.convertUserMentions !== false, // 默认开启转换用户名称
       forceTableHeader: task.forceTableHeader === true, // 默认关闭强制表头

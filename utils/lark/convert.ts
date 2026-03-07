@@ -51,6 +51,7 @@ export class DocxConverter {
   pageBlock: lark.Block | null = null;
   blockMap: Map<string, lark.Block>;
   onProgress?: (progress: number) => void;
+  onIOProgress?: (label: string, progress: number) => void;
   source?: DocxConvertSource;
   attachments: DevelopersServerRestWikiNodeNewPostRequestAttachmentsInner[] = [];
   headImgItems: HeadImgItem[] = [];
@@ -63,6 +64,7 @@ export class DocxConverter {
     client: lark.Client,
     blocks: lark.Block[],
     onProgress?: (progress: number) => void,
+    onIOProgress?: (label: string, progress: number) => void,
     source?: DocxConvertSource,
     convertUserMentions: boolean,
     forceTableHeader: boolean,
@@ -78,6 +80,7 @@ export class DocxConverter {
       }
     });
     this.onProgress = params.onProgress;
+    this.onIOProgress = params.onIOProgress;
     // 解析来源
     this.source = params.source;
     if (this.source) {
@@ -733,9 +736,12 @@ export class DocxConverter {
       data-file-md5="${fileItem.md5}" data-file-len="${fileItem.len}" data-file-key="" data-file-state="uploadSuccess">${fileItem.name}</a></p>`;
     }
     try {
-      // 下载文件
-      const file = await DownloadFile(this.client, token!);
       const name = block.file?.name || 'file';
+      const ioLabel = name;
+      // 下载文件
+      this.onIOProgress?.(ioLabel, 0);
+      const file = await DownloadFile(this.client, token!);
+      this.onIOProgress?.(ioLabel, 0.3);
       const size = file.size || 0;
       // 计算文件 MD5
       const md5 = await CalculateBlobMD5(file);
@@ -743,8 +749,10 @@ export class DocxConverter {
       const oss = await NewOSSClient(`${token}/${name}`); // 使用文件 token 作为对象键，以便于再次上传时判断是否需要跳过
       const object = oss.data.objectKey;
       const putResp = await oss.client.put(object, file, {
-        headers: { 'Content-Disposition': `attachment; filename="${encodeURIComponent(name)}"` } // 设置下载时的文件名
+        headers: { 'Content-Disposition': `attachment; filename="${encodeURIComponent(name)}"` }, // 设置下载时的文件名
+        progress: (p: number) => { this.onIOProgress?.(ioLabel, 0.3 + p * 0.7); },
       });
+      this.onIOProgress?.(ioLabel, 1);
       // 返回文件 HTML
       if (putResp.url) {
         // 幽默论坛
@@ -774,6 +782,7 @@ export class DocxConverter {
       }
       return `<p>文件上传失败: ${name} OSS 返回链接为空</p>`;
     } catch (error) {
+      this.onIOProgress?.(block.file?.name || 'file', 1);
       console.error('Error uploading file:', error);
       return `<p>文件处理失败: ${block.file?.name} ${error instanceof Error ? error.message : String(error)}</p>`;
     }
@@ -826,12 +835,18 @@ export class DocxConverter {
       return `<p>${imgHtml}</p>`;
     }
     try {
+      const ioLabel = altText !== 'Image' ? altText : token.slice(-8);
       // 下载图片
+      this.onIOProgress?.(ioLabel, 0);
       const image = await DownloadFile(this.client, token);
+      this.onIOProgress?.(ioLabel, 0.3);
       // 上传到阿里云 OSS
       const oss = await NewOSSClient(token);
       const object = oss.data.objectKey;
-      const putResp = await oss.client.put(object, image);
+      const putResp = await oss.client.put(object, image, {
+        progress: (p: number) => { this.onIOProgress?.(ioLabel, 0.3 + p * 0.7); },
+      });
+      this.onIOProgress?.(ioLabel, 1);
       // 返回图片 HTML
       if (putResp.url) {
         // logger.debug('Uploaded image to OSS:', putResp.url);
@@ -844,6 +859,7 @@ export class DocxConverter {
       }
       return `<p>图片上传失败: ${token} OSS 返回链接为空</p>`;
     } catch (error) {
+      this.onIOProgress?.(token.slice(-8), 1);
       console.error('Error uploading image:', error);
       return `<p>图片处理失败: ${token} ${error instanceof Error ? error.message : String(error)}</p>`;
     }
