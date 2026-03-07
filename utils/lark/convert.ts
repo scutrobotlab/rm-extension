@@ -737,28 +737,35 @@ export class DocxConverter {
     }
     try {
       const name = block.file?.name || 'file';
-      const ioLabel = name;
-      // 下载文件
-      this.onIOProgress?.(ioLabel, 0);
-      const file = await DownloadFile(this.client, token!);
-      this.onIOProgress?.(ioLabel, 0.3);
+      // 下载文件（0 ~ 0.3）
+      this.onIOProgress?.(`下载文件 ${name}`, 0);
+      const file = await DownloadFile(this.client, token!, p => {
+        this.onIOProgress?.(`下载文件 ${name}`, p * 0.3);
+      });
       const size = file.size || 0;
       // 计算文件 MD5
       const md5 = await CalculateBlobMD5(file);
       // 上传到阿里云 OSS
+      // useFetch:true 模式下 Fetch API 不支持上传进度，改用 multipartUpload 分块上传，每块完成时回调一次 progress
       const oss = await NewOSSClient(`${token}/${name}`); // 使用文件 token 作为对象键，以便于再次上传时判断是否需要跳过
       const object = oss.data.objectKey;
-      const putResp = await oss.client.put(object, file, {
-        headers: { 'Content-Disposition': `attachment; filename="${encodeURIComponent(name)}"` }, // 设置下载时的文件名
-        progress: (p: number) => { this.onIOProgress?.(ioLabel, 0.3 + p * 0.7); },
+      await oss.client.multipartUpload(object, file, {
+        parallel: 1,
+        partSize: 256 * 1024, // 256 KB / chunk，兼顾进度粒度与请求数量
+        headers: { 'Content-Disposition': `attachment; filename="${encodeURIComponent(name)}"` },
+        progress: (p: number) => { this.onIOProgress?.(`上传文件 ${name}`, 0.3 + p * 0.7); },
       });
-      this.onIOProgress?.(ioLabel, 1);
-      // 返回文件 HTML
-      if (putResp.url) {
+      this.onIOProgress?.(`上传文件 ${name}`, 1);
+      // 从 OSS 客户端读取 bucket endpoint，构造对象 URL
+      const endpointHref: string = (oss.client as any).options?.endpoint?.href ?? '';
+      const uploadedUrl = endpointHref
+        ? `${endpointHref}${object}`
+        : `https://${oss.data.cloudBucketName}.${oss.data.region}.aliyuncs.com/${object}`;
+      {
         // 幽默论坛
         // fileItems 中存在 URL 编码的链接会返回 500 Internal Server Error
         // 因此在调用论坛接口前需要进行 URL 解码
-        const decodedUrl = decodeURIComponent(putResp.url);
+        const decodedUrl = decodeURIComponent(uploadedUrl);
         logger.debug('Uploaded file to OSS:', decodedUrl);
         // 记录附件
         this.attachments.push({
@@ -780,7 +787,6 @@ export class DocxConverter {
         return `<p><a data-w-e-type="attachment" data-w-e-is-void data-w-e-is-inline href="${decodedUrl}" data-file-name="${name}"
         data-file-md5="${md5}" data-file-len="${size}" data-file-key="${object}" data-file-state="uploadSuccess">${name}</a></p>`;
       }
-      return `<p>文件上传失败: ${name} OSS 返回链接为空</p>`;
     } catch (error) {
       this.onIOProgress?.(block.file?.name || 'file', 1);
       console.error('Error uploading file:', error);
@@ -835,31 +841,36 @@ export class DocxConverter {
       return `<p>${imgHtml}</p>`;
     }
     try {
-      const ioLabel = altText !== 'Image' ? altText : token.slice(-8);
-      // 下载图片
-      this.onIOProgress?.(ioLabel, 0);
-      const image = await DownloadFile(this.client, token);
-      this.onIOProgress?.(ioLabel, 0.3);
+      const imgName = altText !== 'Image' ? altText : token.slice(-8);
+      // 下载图片（0 ~ 0.3）
+      this.onIOProgress?.(`下载图片 ${imgName}`, 0);
+      const image = await DownloadFile(this.client, token, p => {
+        this.onIOProgress?.(`下载图片 ${imgName}`, p * 0.3);
+      });
       // 上传到阿里云 OSS
+      // useFetch:true 模式下 Fetch API 不支持上传进度，改用 multipartUpload 分块上传，每块完成时回调一次 progress
       const oss = await NewOSSClient(token);
       const object = oss.data.objectKey;
-      const putResp = await oss.client.put(object, image, {
-        progress: (p: number) => { this.onIOProgress?.(ioLabel, 0.3 + p * 0.7); },
+      await oss.client.multipartUpload(object, image, {
+        parallel: 1,
+        partSize: 256 * 1024, // 256 KB / chunk
+        progress: (p: number) => { this.onIOProgress?.(`上传图片 ${imgName}`, 0.3 + p * 0.7); },
       });
-      this.onIOProgress?.(ioLabel, 1);
-      // 返回图片 HTML
-      if (putResp.url) {
-        // logger.debug('Uploaded image to OSS:', putResp.url);
-        this.headImgItems.push({ alt: altText, url: putResp.url });
-        const imgHtml = `<img src="${putResp.url}" alt="${altText}" />`;
-        if (caption) {
-          return `<p>${imgHtml}</p><p style="text-align: center;">${caption}</p>`;
-        }
-        return `<p>${imgHtml}</p>`;
+      this.onIOProgress?.(`上传图片 ${imgName}`, 1);
+      // 从 OSS 客户端读取 bucket endpoint，构造对象 URL
+      const endpointHref: string = (oss.client as any).options?.endpoint?.href ?? '';
+      const imageUrl = endpointHref
+        ? `${endpointHref}${object}`
+        : `https://${oss.data.cloudBucketName}.${oss.data.region}.aliyuncs.com/${object}`;
+      // logger.debug('Uploaded image to OSS:', imageUrl);
+      this.headImgItems.push({ alt: altText, url: imageUrl });
+      const imgHtml = `<img src="${imageUrl}" alt="${altText}" />`;
+      if (caption) {
+        return `<p>${imgHtml}</p><p style="text-align: center;">${caption}</p>`;
       }
-      return `<p>图片上传失败: ${token} OSS 返回链接为空</p>`;
+      return `<p>${imgHtml}</p>`;
     } catch (error) {
-      this.onIOProgress?.(token.slice(-8), 1);
+      this.onIOProgress?.(`上传 ${token.slice(-8)}`, 1);
       console.error('Error uploading image:', error);
       return `<p>图片处理失败: ${token} ${error instanceof Error ? error.message : String(error)}</p>`;
     }

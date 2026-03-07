@@ -111,7 +111,7 @@ export function Lark2Forum() {
               </div>}
               {message.ioProgress !== undefined && <div>
                   <Typography.Text style={{ fontSize: '12px', color: 'var(--semi-color-text-2)' }}>
-                    {message.ioProgressLabel ? `正在处理: ${message.ioProgressLabel}` : '正在处理文件'}
+                    {message.ioProgressLabel ?? '正在处理文件'}
                   </Typography.Text>
                   <Progress
                       style={{ marginTop: '0.25rem' }}
