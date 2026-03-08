@@ -767,11 +767,7 @@ export class DocxConverter {
         },
       });
       this.onIOProgress?.(`上传文件 ${name}`, 1);
-      // 从 OSS 客户端读取 bucket endpoint，构造对象 URL
-      const endpointHref: string = (oss.client as any).options?.endpoint?.href ?? '';
-      const uploadedUrl = endpointHref
-        ? `${endpointHref}${object}`
-        : `https://${oss.data.cloudBucketName}.${oss.data.region}.aliyuncs.com/${object}`;
+      const uploadedUrl = `https://${oss.data.cloudBucketName}.${oss.data.region}.aliyuncs.com/${object}`;
       {
         // 幽默论坛
         // fileItems 中存在 URL 编码的链接会返回 500 Internal Server Error
@@ -874,11 +870,7 @@ export class DocxConverter {
         },
       });
       this.onIOProgress?.(`上传图片 ${imgName}`, 1);
-      // 从 OSS 客户端读取 bucket endpoint，构造对象 URL
-      const endpointHref: string = (oss.client as any).options?.endpoint?.href ?? '';
-      const imageUrl = endpointHref
-        ? `${endpointHref}${object}`
-        : `https://${oss.data.cloudBucketName}.${oss.data.region}.aliyuncs.com/${object}`;
+      const imageUrl = `https://${oss.data.cloudBucketName}.${oss.data.region}.aliyuncs.com/${object}`;
       // logger.debug('Uploaded image to OSS:', imageUrl);
       this.headImgItems.push({ alt: altText, url: imageUrl });
       const imgHtml = `<img src="${imageUrl}" alt="${altText}" />`;
