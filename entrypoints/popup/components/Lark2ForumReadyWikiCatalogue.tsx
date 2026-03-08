@@ -9,6 +9,15 @@ const childrenRecordName = 'children';
 const rowKey = 'larkToken';
 const getKey = (record: CatalogueItem): string => get(record, rowKey, 'key');
 
+// 递归过滤掉 obj_type 有值但不是 docx 的节点（如电子表格、思维导图等）
+const filterDocxOnly = (items: CatalogueItem[]): CatalogueItem[] =>
+  items
+    .filter(item => !item.obj_type || item.obj_type === 'docx')
+    .map(item => ({
+      ...item,
+      children: item.children ? filterDocxOnly(item.children) : item.children,
+    }));
+
 export const Lark2ForumReadyWikiCatalogue = ({ data, loading }: {
   data: CatalogueItem[];
   loading: boolean;
@@ -16,6 +25,8 @@ export const Lark2ForumReadyWikiCatalogue = ({ data, loading }: {
   const selectedCatalogueKeys = useLarkStore(state => state.selectedCatalogueKeys) || [];
   const setSelectedCatalogueKeys = useLarkStore(state => state.setSelectedCatalogueKeys) || (() => {
   });
+
+  const filteredData = useMemo(() => filterDocxOnly(data), [data]);
 
   const columns = useMemo(
     () => [
@@ -30,10 +41,6 @@ export const Lark2ForumReadyWikiCatalogue = ({ data, loading }: {
         dataIndex: 'option',
         key: 'option',
         render: (text: string, record: CatalogueItem, index: number) => {
-          // 如果 obj_type 不是 docx，显示禁用
-          if (record.obj_type && record.obj_type !== 'docx') {
-            return <Tag color="grey">禁用</Tag>;
-          }
           switch (record.option) {
             case "overwrite":
               return <Tag color="orange">覆盖</Tag>;
@@ -48,11 +55,8 @@ export const Lark2ForumReadyWikiCatalogue = ({ data, loading }: {
     []
   );
 
-  // 自定义禁用逻辑
-  const isRecordDisabled = useCallback((record: CatalogueItem) => {
-    // 如果 obj_type 不是 docx，则禁用
-    return record.obj_type !== undefined && record.obj_type !== 'docx';
-  }, []);
+  // 自定义禁用逻辑（过滤后所有节点均可选，保留回调供 rowSelection 使用）
+  const isRecordDisabled = useCallback((_record: CatalogueItem) => false, []);
 
   const traverse = useCallback((data: CatalogueItem[], res: string[]) => {
     for (let record of data) {
@@ -76,10 +80,10 @@ export const Lark2ForumReadyWikiCatalogue = ({ data, loading }: {
   }, [traverse]);
 
   useEffect(() => {
-    // 初始化时选中所有可选行
-    const allRowKeys = getAllRowKeys(data);
+    // 初始化时选中所有可选行（基于过滤后的数据）
+    const allRowKeys = getAllRowKeys(filteredData);
     setSelectedCatalogueKeys(allRowKeys);
-  }, [data, getAllRowKeys, setSelectedCatalogueKeys]);
+  }, [filteredData, getAllRowKeys, setSelectedCatalogueKeys]);
 
   const findShouldSelectRowKeys = (record: CatalogueItem, selected: boolean): string[] => {
     let shouldSelectRowKeys: string[];
@@ -115,10 +119,10 @@ export const Lark2ForumReadyWikiCatalogue = ({ data, loading }: {
     // logger.debug(selected);
     let rowKeys: string[] = [];
     if (selected) {
-      rowKeys = getAllRowKeys(data);
+      rowKeys = getAllRowKeys(filteredData);
     }
     setSelectedCatalogueKeys(rowKeys);
-  }, [data, getAllRowKeys, setSelectedCatalogueKeys]);
+  }, [filteredData, getAllRowKeys, setSelectedCatalogueKeys]);
 
   // @ts-ignore
   const rowSelection: RowSelection<CatalogueItem> = useMemo(
@@ -140,7 +144,7 @@ export const Lark2ForumReadyWikiCatalogue = ({ data, loading }: {
       rowKey={rowKey}
       childrenRecordName={childrenRecordName}
       rowSelection={rowSelection}
-      dataSource={data}
+      dataSource={filteredData}
       pagination={false}
     />
   );
