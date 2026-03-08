@@ -52,6 +52,7 @@ export class DocxConverter {
   blockMap: Map<string, lark.Block>;
   onProgress?: (progress: number) => void;
   onIOProgress?: (label: string, progress: number) => void;
+  checkCanceled?: () => void;
   source?: DocxConvertSource;
   attachments: DevelopersServerRestWikiNodeNewPostRequestAttachmentsInner[] = [];
   headImgItems: HeadImgItem[] = [];
@@ -65,6 +66,7 @@ export class DocxConverter {
     blocks: lark.Block[],
     onProgress?: (progress: number) => void,
     onIOProgress?: (label: string, progress: number) => void,
+    checkCanceled?: () => void,
     source?: DocxConvertSource,
     convertUserMentions: boolean,
     forceTableHeader: boolean,
@@ -81,6 +83,7 @@ export class DocxConverter {
     });
     this.onProgress = params.onProgress;
     this.onIOProgress = params.onIOProgress;
+    this.checkCanceled = params.checkCanceled;
     // 解析来源
     this.source = params.source;
     if (this.source) {
@@ -327,6 +330,7 @@ export class DocxConverter {
     }
 
     for (const [index, child] of children.entries()) {
+      this.checkCanceled?.();
       this.onProgress?.(index / children.length);
       const childHtml = await this.ConvertBlockToHTML(child);
       switch (child.block_type) {
@@ -444,6 +448,7 @@ export class DocxConverter {
     // 处理子块
     const childOptions: ConvertOptions = { ...options, indent: indent + 1 };
     for (const [index, child] of children.entries()) {
+      this.checkCanceled?.();
       const childHtml = await this.ConvertBlockToHTML(child, childOptions);
 
       // 表格单元格内不使用 ul/ol，直接拼接（子块已是带前缀的 <p>）
@@ -620,6 +625,7 @@ export class DocxConverter {
     let html = '<blockquote>';
     let children = this.GetChildren(block.block_id!);
     for (const child of children) {
+      this.checkCanceled?.();
       html += await this.ConvertBlockToHTML(child);
     }
     html += '</blockquote>';
@@ -638,6 +644,7 @@ export class DocxConverter {
     const children = this.GetChildren(block.block_id!);
     let html = '';
     for (const child of children) {
+      this.checkCanceled?.();
       html += await this.ConvertBlockToHTML(child);
     }
     return `<div class="callout">${html}</div>`;
@@ -740,6 +747,7 @@ export class DocxConverter {
       // 下载文件（0 ~ 0.3）
       this.onIOProgress?.(`下载文件 ${name}`, 0);
       const file = await DownloadFile(this.client, token!, p => {
+        this.checkCanceled?.();
         this.onIOProgress?.(`下载文件 ${name}`, p * 0.3);
       });
       const size = file.size || 0;
@@ -753,7 +761,10 @@ export class DocxConverter {
         parallel: 1,
         partSize: 256 * 1024, // 256 KB / chunk，兼顾进度粒度与请求数量
         headers: { 'Content-Disposition': `attachment; filename="${encodeURIComponent(name)}"` },
-        progress: (p: number) => { this.onIOProgress?.(`上传文件 ${name}`, 0.3 + p * 0.7); },
+        progress: (p: number) => {
+          this.checkCanceled?.();
+          this.onIOProgress?.(`上传文件 ${name}`, 0.3 + p * 0.7);
+        },
       });
       this.onIOProgress?.(`上传文件 ${name}`, 1);
       // 从 OSS 客户端读取 bucket endpoint，构造对象 URL
@@ -788,6 +799,7 @@ export class DocxConverter {
         data-file-md5="${md5}" data-file-len="${size}" data-file-key="${object}" data-file-state="uploadSuccess">${name}</a></p>`;
       }
     } catch (error) {
+      if (error instanceof Error && error.message === '转换已取消') throw error;
       this.onIOProgress?.(block.file?.name || 'file', 1);
       console.error('Error uploading file:', error);
       return `<p>文件处理失败: ${block.file?.name} ${error instanceof Error ? error.message : String(error)}</p>`;
@@ -800,6 +812,7 @@ export class DocxConverter {
     const children = this.GetChildren(block.block_id!);
     let html = `<table data-new-ship='yes' data-font-node='' data-topic='' style="width: 100%; table-layout: fixed;"><tbody><tr>`;
     for (const child of children) {
+      this.checkCanceled?.();
       html += `<td colspan="1" rowspan="1" width="auto" style="vertical-align: top;">${await this.ConvertBlockToHTML(child)}</td>`;
     }
     html += `</tr></tbody></table>`;
@@ -845,6 +858,7 @@ export class DocxConverter {
       // 下载图片（0 ~ 0.3）
       this.onIOProgress?.(`下载图片 ${imgName}`, 0);
       const image = await DownloadFile(this.client, token, p => {
+        this.checkCanceled?.();
         this.onIOProgress?.(`下载图片 ${imgName}`, p * 0.3);
       });
       // 上传到阿里云 OSS
@@ -854,7 +868,10 @@ export class DocxConverter {
       await oss.client.multipartUpload(object, image, {
         parallel: 1,
         partSize: 256 * 1024, // 256 KB / chunk
-        progress: (p: number) => { this.onIOProgress?.(`上传图片 ${imgName}`, 0.3 + p * 0.7); },
+        progress: (p: number) => {
+          this.checkCanceled?.();
+          this.onIOProgress?.(`上传图片 ${imgName}`, 0.3 + p * 0.7);
+        },
       });
       this.onIOProgress?.(`上传图片 ${imgName}`, 1);
       // 从 OSS 客户端读取 bucket endpoint，构造对象 URL
@@ -870,6 +887,7 @@ export class DocxConverter {
       }
       return `<p>${imgHtml}</p>`;
     } catch (error) {
+      if (error instanceof Error && error.message === '转换已取消') throw error;
       this.onIOProgress?.(`上传 ${token.slice(-8)}`, 1);
       console.error('Error uploading image:', error);
       return `<p>图片处理失败: ${token} ${error instanceof Error ? error.message : String(error)}</p>`;
@@ -904,6 +922,7 @@ export class DocxConverter {
 
     // 行
     for (let r = 0; r < property.row_size; r++) {
+      this.checkCanceled?.();
       html += `<tr>`;
       // 列
       for (let c = 0; c < property.column_size; c++) {
@@ -963,6 +982,7 @@ export class DocxConverter {
     let html = '';
     const cellOptions: ConvertOptions = { ...options, insideTableCell: true, indent: 0 };
     for (const childId of block.children || []) {
+      this.checkCanceled?.();
       const childBlock = this.GetBlockById(childId);
       if (childBlock) {
         html += await this.ConvertBlockToHTML(childBlock, cellOptions);
@@ -976,6 +996,7 @@ export class DocxConverter {
     const children = this.GetChildren(block.block_id!);
     let html = '';
     for (const child of children) {
+      this.checkCanceled?.();
       html += await this.ConvertBlockToHTML(child);
     }
     return html;

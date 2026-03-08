@@ -503,6 +503,7 @@ async function convertLarkToForumTask({ client, task, updateTaskProgress }: {
       blocks,
       onProgress,
       onIOProgress,
+      checkCanceled,
       source: { data: postData, reuseObjects: task.reuseObjects },
       convertUserMentions: task.convertUserMentions !== false, // 默认开启转换用户名称
       forceTableHeader: task.forceTableHeader === true, // 默认关闭强制表头
