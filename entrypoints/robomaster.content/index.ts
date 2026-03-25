@@ -1,4 +1,4 @@
-const INJECT_SRC = 'https://rmlive.scutbot.cn/iframe-inject.js';
+const INJECT_SRC = browser.runtime.getURL('/iframe-inject.js');
 
 function injectScript(container: Element): void {
   if (container.querySelector(`script[src="${INJECT_SRC}"]`)) return;

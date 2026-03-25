@@ -19,6 +19,12 @@ export default defineConfig({
       "https://*.robomaster.com/*",
       "https://*.aliyuncs.com/*",
     ],
+    web_accessible_resources: [
+      {
+        resources: ['iframe-inject.js'],
+        matches: ['https://www.robomaster.com/*', 'http://www.robomaster.com/*'],
+      },
+    ],
   },
   vite: () => ({
     plugins: [
