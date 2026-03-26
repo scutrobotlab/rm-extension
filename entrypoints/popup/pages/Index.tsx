@@ -35,6 +35,12 @@ export function Index() {
   const handleRmLiveToggle = async (checked: boolean) => {
     setRmLiveEnabled(checked);
     await storage.setItem('local:rmlive_enabled', checked);
+    if (!checked) {
+      const tabs = await chrome.tabs.query({ url: ['https://www.robomaster.com/live*', 'http://www.robomaster.com/live*'] });
+      for (const tab of tabs) {
+        if (tab.id != null) chrome.tabs.reload(tab.id);
+      }
+    }
   };
 
   return (
