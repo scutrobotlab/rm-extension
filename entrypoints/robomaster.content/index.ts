@@ -9,10 +9,25 @@ function injectScript(): void {
   document.body.append(s);
 }
 
+function hideAndInject(el: Element): void {
+  const htmlEl = el as HTMLElement;
+  htmlEl.style.visibility = 'hidden';
+  injectScript();
+
+  // iframe-inject.js 将 iframe 挂载到容器后再恢复可见
+  const restoreObserver = new MutationObserver(() => {
+    if (el.querySelector('#rm-live-iframe')) {
+      restoreObserver.disconnect();
+      htmlEl.style.visibility = '';
+    }
+  });
+  restoreObserver.observe(el, { childList: true });
+}
+
 function waitForContainer(ctx: typeof ContentScriptContext.prototype): void {
   const existing = document.querySelector('.page-content');
   if (existing) {
-    injectScript();
+    hideAndInject(existing);
     return;
   }
 
@@ -24,7 +39,7 @@ function waitForContainer(ctx: typeof ContentScriptContext.prototype): void {
     const el = document.querySelector('.page-content');
     if (el) {
       observer.disconnect();
-      injectScript();
+      hideAndInject(el);
     }
   });
 
