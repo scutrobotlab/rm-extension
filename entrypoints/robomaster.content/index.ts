@@ -35,7 +35,6 @@ function waitForContainer(ctx: typeof ContentScriptContext.prototype): void {
 export default defineContentScript({
   matches: [
     'https://www.robomaster.com/live*',
-    'http://www.robomaster.com/live*',
   ],
   main(ctx) {
     waitForContainer(ctx);

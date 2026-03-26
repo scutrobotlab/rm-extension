@@ -22,7 +22,7 @@ export default defineConfig({
     web_accessible_resources: [
       {
         resources: ['iframe-inject.js'],
-        matches: ['https://www.robomaster.com/*', 'http://www.robomaster.com/*'],
+        matches: ['https://www.robomaster.com/*'],
       },
     ],
   },
