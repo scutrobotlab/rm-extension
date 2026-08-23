@@ -2,13 +2,13 @@
 
 > 浏览器里的 RoboMaster 助手，持续扩展 RM 的使用体验与无限可能。
 
-<p align="center"><img src="assets/icon.png" alt="RM Extension 图标" width="256" height="256"></p>
+<p align="center"><img src="assets/icon.png" alt="RM Extension Logo" width="128"></p>
 
 [源代码](https://github.com/scutrobotlab/rm-extension) · [演示视频](https://www.bilibili.com/video/BV1W6sFzpEbT/) · [软件说明书](https://bbs.robomaster.com/article/814495) · [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/gijjamcbbihnmmihpifeloolebhboife) · [Chrome Web Store](https://chromewebstore.google.com/detail/jafkadlicnfkoknijigmpckamemkdpki)
 
-<h3 align="center">▶ 点击封面观看项目演示视频</h3>
+### ▶ 点击封面观看项目演示视频
 
-<p align="center"><a href="https://www.bilibili.com/video/BV1W6sFzpEbT/"><img src="docs/images/video-cover.jpg" alt="RM Extension 项目演示视频封面" width="80%"></a></p>
+<a href="https://www.bilibili.com/video/BV1W6sFzpEbT/"><img src="docs/images/video-cover.jpg" alt="RM Extension 项目演示视频封面" width="100%"></a>
 
 ## 成果摘要
 
@@ -18,6 +18,7 @@ RM Extension 是一个面向 RoboMaster 社区的可持续扩展型浏览器助�
 
 截至 **2026-08-23**，项目已有以下公开成果：
 
+
 | 指标          | 结果                            | 数据来源                                                                                       |
 | ----------- | ----------------------------- | ------------------------------------------------------------------------------------------ |
 | 论坛站内引用      | 114 次                         | [软件说明书](https://bbs.robomaster.com/article/814495)                                         |
@@ -25,26 +26,23 @@ RM Extension 是一个面向 RoboMaster 社区的可持续扩展型浏览器助�
 | Edge 扩展     | 283 名用户                       | [商店页面](https://microsoftedge.microsoft.com/addons/detail/gijjamcbbihnmmihpifeloolebhboife) |
 | Chrome 扩展   | 114 名用户                       | [商店页面](https://chromewebstore.google.com/detail/jafkadlicnfkoknijigmpckamemkdpki)          |
 
+
+
+
 ### 公开成果截图
 
-<p align="center"><img src="docs/images/forum-references.png" alt="RM Extension 软件说明书在 RoboMaster 论坛获得 114 次引用" width="100%"></p>
-
+![RM Extension 软件说明书在 RoboMaster 论坛获得 114 次引用](docs/images/forum-references.png)
 <table>
-  <tr>
-    <td align="center"><strong>Microsoft Edge Add-ons · 283 名用户</strong></td>
-    <td align="center"><strong>Chrome Web Store · 114 名用户</strong></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/images/edge-addons-users.png" alt="RM Extension Microsoft Edge Add-ons 页面显示 283 名用户" width="100%"></td>
-    <td width="50%"><img src="docs/images/chrome-web-store-users.png" alt="RM Extension Chrome Web Store 页面显示 114 名用户" width="100%"></td>
-  </tr>
+  <thead><tr><th>Microsoft Edge Add-ons · 283 名用户</th><th>Chrome Web Store · 114 名用户</th></tr></thead>
+  <tbody><tr><td><img src="docs/images/edge-addons-users.png" alt="RM Extension Microsoft Edge Add-ons 页面显示 283 名用户"></td><td><img src="docs/images/chrome-web-store-users.png" alt="RM Extension Chrome Web Store 页面显示 114 名用户"></td></tr></tbody>
 </table>
-
 当前飞书迁移能力的三个技术亮点是：
 
 1. **结构级转换**：将飞书 Block 和富文本样式映射到论坛编辑器使用的 HTML，而非依赖反复复制粘贴。
 2. **完整资源迁移**：自动下载图片、视频和附件，上传至论坛使用的 OSS，并可在更新文章时复用已有对象。
 3. **目录级迁移**：读取飞书知识库树，根据插入、覆盖、空节点或跳过策略重建论坛 Wiki 层级和顺序。
+
+
 
 ## 项目愿景与背景
 
@@ -52,15 +50,36 @@ RM Extension 是一个面向 RoboMaster 社区的可持续扩展型浏览器助�
 
 “扩展 RM 无限可能”不仅是项目名称，也是 RM Extension 的长期目标。RoboMaster 用户需要在官网、论坛、协作文档、赛事直播和其他工具之间频繁切换，其中仍有许多可以由浏览器扩展连接、自动化或重新设计的环节。RM Extension 采用模块化入口和按站点加载的 Content Script，使新能力可以逐步加入同一扩展，而不必把项目限定成单一用途的转换工具。
 
-RoboMaster 战队常用飞书沉淀机械、嵌入式、算法和运营资料，但论坛开源通常需要再次整理。手工搬运不仅要复制正文，还要重新处理标题、列表、表格、公式、图片、附件和目录；长文档或知识库中的重复操作尤其明显。
+RoboMaster 战队常用飞书沉淀机械、嵌入式、算法和运营资料，但论坛开源通常需要再次整理。队员已经习惯在在线文档中多人协作，转到论坛编辑时却难以继续同步编辑；外部图片通常还要先下载、再重新上传。一个赛季专栏可能包含 30～50 篇文档，逐篇复制、校对和重建目录会形成大量重复劳动。
+
+手工搬运不仅要复制正文，还要重新处理标题、列表、表格、公式、图片、附件和目录。内容规模越大、格式越复杂，搬运成本和人工疏漏风险就越高。
 
 飞书迁移模块面向已经完成内容创作、希望发布到 RoboMaster 论坛的成员，目标是减少机械操作，同时尽可能保留原始结构。它不是通用飞书备份器，也不会把飞书在线表格、多维表格或画板转换成可编辑的论坛对象。这些限制只描述当前模块，并不限制 RM Extension 未来增加其他 RoboMaster 场景能力。
+
 
 | 方案           | 格式保留       | 图片/附件     | 知识库目录    | 目标平台适配      |
 | ------------ | ---------- | --------- | -------- | ----------- |
 | 手工复制粘贴       | 需要逐项检查     | 手工重传      | 手工重建     | 人工调整        |
 | 通用文档导出       | 取决于导出格式    | 通常导出到本地   | 通常变为文件目录 | 仍需再次导入      |
 | RM Extension | 按 Block 转换 | 自动迁移并支持复用 | 自动映射和重建  | 直接生成论坛编辑器数据 |
+
+
+
+
+### 需求约束与方案论证
+
+赛季规划、技术报告和开源专栏往往由多名队员在在线文档中共同编辑，最终再发布到论坛。因此，本项目需要同时满足四项约束：降低非开发者的使用门槛，尽量保留文档结构，避免把战队未公开资料中转到第三方服务器，并为后续 RoboMaster 场景保留扩展空间。
+
+
+| 实现形态   | 优势                                         | 主要代价                           | 结论                |
+| ------ | ------------------------------------------ | ------------------------------ | ----------------- |
+| 命令行工具  | 轻量，易于复用现有转换库                               | 需要安装运行时、配置参数并理解命令，难以面向全队推广     | 适合开发者，不适合作为默认产品形态 |
+| Web 站点 | 界面友好，易于集中更新                                | 后端需要承担转换和运维；文档内容可能经过项目方服务器     | 与战队资料的隐私边界不匹配     |
+| 桌面应用   | 可在本地执行并提供完整 UI                             | 需要分发、安装和维护多平台客户端，与论坛页面交互仍需额外授权 | 能实现，但产品和维护成本更高    |
+| 浏览器扩展  | 安装后可以在用户浏览器内直接交互，可访问目标页面上下文，同一代码库可构建多浏览器版本 | 受扩展权限、后台生命周期和浏览器 API 约束        | **采用**            |
+
+
+RM Extension 使用浏览器扩展作为执行边界：凭证保存在 Extension Storage，文档读取、结构转换和媒体搬运由用户浏览器直接调用飞书、RoboMaster 论坛和 OSS 接口，项目不设中转业务服务器。这一选择不仅解决当前的文档迁移，也允许通过 Popup、Background 或按站点加载的 Content Script 继续增加 RMLive 等相互独立的能力。
 
 ## 当前能力
 
@@ -74,6 +93,8 @@ RoboMaster 战队常用飞书沉淀机械、嵌入式、算法和运营资料，
 - 可复用文章中已经上传的媒体对象，减少重复下载和上传。
 - 可将 `@用户` 的 Open ID 转换为可读用户名，并可强制为表格生成表头。
 
+
+
 ### 飞书知识库迁移
 
 - 递归读取飞书知识库目录，并与目标论坛 Wiki 树进行匹配。
@@ -82,11 +103,14 @@ RoboMaster 战队常用飞书沉淀机械、嵌入式、算法和运营资料，
 - 展示总任务、当前文档和媒体 I/O 进度。
 - 支持主动取消，并区分成功、失败与已取消状态。
 
+
+
 ### RMLive 直播体验增强
 
 RMLive 是与文档迁移并列、相互独立的当前能力。启用后，扩展会在 RoboMaster 官网直播页加载增强直播界面，并把页面请求所需的论坛身份信息通过限定来源的 `postMessage` 传给 RMLive。它体现了 RM Extension 除内容迁移之外，还能够通过页面集成改善官网使用体验。下文以成熟度更高的飞书迁移模块介绍核心技术实现，不代表产品只服务于文档转换。
 
 ### 格式兼容性
+
 
 | 支持程度 | 飞书内容                                                                     | 转换结果                    |
 | ---- | ------------------------------------------------------------------------ | ----------------------- |
@@ -94,19 +118,26 @@ RMLive 是与文档迁移并列、相互独立的当前能力。启用后，扩�
 | 尽力转换 | 群聊卡片、流程图、部分嵌入内容                                                          | 保留可提取的标题、链接或说明          |
 | 明确降级 | 多维表格、电子表格、思维笔记、任务、OKR、画板、Jira、同步块、子页面列表、AI 模板等                           | 在正文中写入“不支持”提示，不静默丢弃     |
 
+
+
+
 ## 效果展示
+
+
 
 ### 演示视频
 
-[《不必按烂 CV 键，RM Extension 助你一键搬运飞书文档到论坛》](https://www.bilibili.com/video/BV1W6sFzpEbT/)展示了从飞书内容到 RoboMaster 论坛的实际操作过程。为避免静态数据过期，最新播放与互动数据以视频页面为准，成果摘要保留了 2026-08-23 的快照值。
+[《不必按烂 CV 键，RM Extension 助你一键搬运飞书文档到论坛》](https://www.bilibili.com/video/BV1W6sFzpEbT/)展示了从飞书内容到 RoboMaster 论坛的实际操作过程。
 
 ### 文档转换效果对比
 
 下图左侧为飞书原始文档，右侧为转换后的 RoboMaster 论坛 Wiki 页面，可对比正文结构、富文本样式、链接、代码、颜色、用户与文档提及、日期提醒、公式以及目录层级。
 
-<p align="center"><img src="docs/images/document-conversion-comparison.png" alt="飞书原始文档与 RoboMaster 论坛转换结果对比" width="100%"></p>
+![飞书原始文档与 RoboMaster 论坛转换结果对比](docs/images/document-conversion-comparison.png)
 
 ## 快速开始
+
+
 
 ### 使用条件
 
@@ -114,6 +145,8 @@ RMLive 是与文档迁移并列、相互独立的当前能力。启用后，扩�
 - 一个可发布并获得管理员批准的飞书企业自建应用。
 - 机器人对源文档或知识库具有读取权限。
 - 当前浏览器已登录 RoboMaster 论坛，并对目标文章、FAQ 或 Wiki 具有编辑权限。
+
+
 
 ### 安装
 
@@ -137,6 +170,8 @@ App Secret 会写入浏览器扩展的本地存储。不要在公共电脑配置
 4. 选择是否保持草稿、复用资源、转换用户名称和强制表头。
 5. 开始执行，完成后检查标题、正文、图片、附件和页面状态。
 
+
+
 ### 导入整个知识库
 
 1. 打开目标论坛 Wiki 中任意页面。
@@ -144,7 +179,10 @@ App Secret 会写入浏览器扩展的本地存储。不要在公共电脑配置
 3. 在目录中选择待迁移页面；同名节点默认覆盖，不存在的节点默认插入。
 4. 确认设置后执行，并在关闭 Popup 后重新打开扩展查看当前任务。
 
+
+
 ### 常见问题
+
 
 | 现象        | 检查项                                                     |
 | --------- | ------------------------------------------------------- |
@@ -154,7 +192,12 @@ App Secret 会写入浏览器扩展的本地存储。不要在公共电脑配置
 | 图片或附件失败   | 检查网络、飞书资源权限、论坛登录状态和 OSS 临时凭证获取                          |
 | 页面出现“不支持” | 对照格式兼容表；原始 Block 未被静默删除，而是降级为提示文字                       |
 
+
+
+
 ## 开发与构建
+
+
 
 ### 开发环境与构建命令
 
@@ -170,6 +213,7 @@ pnpm build
 
 常用命令：
 
+
 | 命令                                      | 用途                                            |
 | --------------------------------------- | --------------------------------------------- |
 | `pnpm dev`                              | 启动 Chromium 开发模式                              |
@@ -178,6 +222,7 @@ pnpm build
 | `pnpm build` / `pnpm build:firefox`     | 构建 Chromium / Firefox 扩展                      |
 | `pnpm zip` / `pnpm zip:firefox`         | 生成商店提交压缩包                                     |
 | `pnpm api:lark` / `pnpm api:robomaster` | 根据 OpenAPI 描述重新生成客户端；需要另行安装 OpenAPI Generator |
+
 
 开发调试可使用以下环境变量覆盖本地存储中的飞书凭证；不要提交真实值：
 
@@ -213,6 +258,8 @@ rm-extension/
 
 ## 系统架构与数据流
 
+
+
 ### 软件架构
 
 ```mermaid
@@ -228,6 +275,8 @@ flowchart LR
     C --> I[RMLive iframe]
     W --> C
 ```
+
+
 
 Popup 只负责收集参数和展示状态；耗时转换在 Background 中执行，避免用户界面组件卸载后任务立即中断。Options 保存飞书凭证，Content Script 仅负责 RMLive 这一独立功能。
 
@@ -249,6 +298,10 @@ flowchart TD
     J --> K[写入文章 / FAQ / Wiki]
 ```
 
+
+
+
+
 ### 知识库目录迁移
 
 ```mermaid
@@ -266,33 +319,40 @@ flowchart TD
     I --> J[按 parentId / prevId 重建顺序]
 ```
 
-## 核心原理
+
+
+
+
+## 核心原理与理论支持
+
+
 
 ### Block 到 HTML
 
-飞书返回的是带 `block_id`、`children` 和 `block_type` 的 Block 列表。`DocxConverter` 首先建立 `block_id → Block` 映射，再从 Page Block 递归遍历。每种 Block 交给对应转换方法，文本元素则继续映射粗体、斜体、删除线、下划线、链接、颜色、对齐方式和缩进。
+飞书返回的是带 `block_id`、`children` 和 `block_type` 的 Block 列表。`DocxConverter` 首先建立 `block_id → Block` 映射，再从 Page Block 递归遍历。每种 Block 交给对应转换方法，文本元素则继续映射粗体、斜体、删除线、下划线、链接、颜色、对齐方式和缩进。从数据模型看，这是一个“扁平节点集合 → 有根文档树 → 目标 HTML 树”的模型变换过程；Map 使子节点按 ID 查找保持常数期望时间，整体遍历与 Block 数量近似线性增长。
 
-这种方案保留了飞书的结构语义，也允许单独处理论坛编辑器的特殊节点。无法转换的类型会生成清晰提示，防止发布者误以为内容已经完整迁移。
+相比先转 Markdown 再导入，直接从 Block 语义映射论坛 HTML 可避免在中间表示中过早丢失表格合并、提及、颜色和媒体元数据。按 Block 类型分派又使结构遍历与具体渲染规则分离，新类型可通过独立转换函数加入。无法转换的类型会生成清晰提示，这是采用“显式降级”而非静默丢弃，防止发布者误判迁移完整性。
 
 ### 媒体迁移与复用
 
-转换器通过飞书临时下载地址读取媒体，并用流式读取反馈下载进度。上传前计算 MD5，从论坛取得短期 OSS 凭证后执行分片上传，最终生成论坛编辑器需要的图片、附件或视频 HTML 以及 `fileItems` 元数据。
+转换器通过飞书临时下载地址读取媒体，并用流式读取反馈下载进度。上传前计算 MD5，从论坛取得短期 OSS 凭证后执行分片上传，最终生成论坛编辑器需要的图片、附件或视频 HTML 以及 `fileItems` 元数据。这条管线将“内容转换”与“二进制对象迁移”分开：HTML 负责引用关系，`headImg` 和 `fileItems` 保留论坛发布接口需要的结构化元数据。
 
-更新已有文章时，转换器会用飞书资源 Token 在旧的 `headImg` 与 `fileItems` 中查找对象；用户启用复用后可跳过重复传输。这减少了网络 I/O，也避免同一文章反复更新产生过多对象。
+更新已有文章时，转换器会用飞书资源 Token 在旧的 `headImg` 与 `fileItems` 中查找对象；用户启用复用后可跳过重复传输。该策略类似内容寻址与幂等更新：先识别已存在对象，再决定是否执行有副作用的上传。它减少网络 I/O，也避免同一文章反复更新产生过多对象；MD5 用于传输与完整性校验，不承担密码学安全功能。
 
 ### Wiki 树映射
 
-论坛节点位置由 `parentId` 和 `prevId` 共同决定。`buildWikiNodeMap` 深度优先遍历论坛树，为每个 `postsId` 记录父节点和前序兄弟；批量任务再根据飞书目录和用户策略创建或覆盖页面。
+论坛节点位置由 `parentId` 和 `prevId` 共同决定。`buildWikiNodeMap` 深度优先遍历论坛树，为每个 `postsId` 记录父节点和前序兄弟；批量任务再根据飞书目录和用户策略创建或覆盖页面。从数据结构上看，飞书与论坛都是有序树，但对顺序的表达不同：前者以子节点列表表达次序，后者以父节点和前驱节点表达插入位置。迁移的本质是在保持父子关系与兄弟顺序的前提下，完成两种树表示之间的同构映射。
 
-创建节点会改变论坛树，因此任务在必要时重新读取并更新映射。插入过程逆序处理同级节点，使依赖前序节点的接口最终得到与飞书一致的可见顺序。
+创建节点会改变论坛树，因此任务在必要时重新读取并更新映射，避免使用已失效的位置索引。插入过程逆序处理同级节点，是由目标接口的 `prevId` 约束导出的顺序策略，使新节点的插入不会破坏尚未处理的兄弟位置，最终得到与飞书一致的可见顺序。
 
 ### 长任务状态
 
-Popup 通过 `webext-bridge` 发出转换、取消和状态查询消息。Background 维护 `Ready → Converting → Success / Failed / Canceled` 状态，在文档转换和每次 I/O 前检查取消标志，并把总进度、子进度和文件进度推送给 Popup。
+Popup 通过 `webext-bridge` 发出转换、取消和状态查询消息。Background 维护 `Ready → Converting → Success / Failed / Canceled` 状态，在文档转换和每次 I/O 前检查取消标志，并把总进度、子进度和文件进度推送给 Popup。这里采用消息驱动和显式有限状态模型：Popup 是可随时关闭的短生命周期视图，Background 才是任务状态的唯一事实来源。界面重新打开后通过查询消息恢复展示，避免把长任务绑定到 React 组件生命周期。
 
-该取消机制是协作式取消：它阻止后续步骤，但不能撤销已经写入论坛或上传 OSS 的数据。因此知识库任务取消后，应检查已完成节点。
+该取消机制是协作式取消：它在安全点检查标志并阻止后续步骤，无需强行中断正在执行的 API 调用。代价是它不能撤销已经写入论坛或上传 OSS 的数据，因此该流程提供的是“停止继续执行”而非跨系统事务回滚。知识库任务取消后，应检查已完成节点。
 
 ## 设计模式与可扩展性
+
 
 | 设计思想       | 代码落点                                          | 实际收益                              |
 | ---------- | --------------------------------------------- | --------------------------------- |
@@ -303,6 +363,7 @@ Popup 通过 `webext-bridge` 发出转换、取消和状态查询消息。Backgr
 | 显式状态机      | `LarkConvertState`                            | UI 对初始化、就绪、转换、成功、失败和取消状态进行穷举展示    |
 | 生成式 API 边界 | 两套 OpenAPI 客户端                                | 业务代码不手写大量请求/响应类型，接口变更可集中再生成       |
 
+
 增加飞书 Block 支持时，应扩展 `BlockType` 映射并实现单一转换方法。若未来增加新的发布平台，建议保留飞书读取层，把论坛专用 HTML 和媒体上传抽象为目标适配器，而不是继续扩张单个转换器。
 
 ## 代码规范
@@ -312,6 +373,8 @@ Popup 通过 `webext-bridge` 发出转换、取消和状态查询消息。Backgr
 - 关键转换、目录遍历、媒体上传和取消检查包含目的性注释；生成代码不作为人工注释质量样本。
 - `pnpm compile` 是当前静态质量门禁。
 - `utils/**/openapi` 为生成代码，不直接进行零散手工修改。
+
+
 
 ## 创新性与社区价值
 
@@ -325,6 +388,8 @@ Popup 通过 `webext-bridge` 发出转换、取消和状态查询消息。Backgr
 
 ## 已知限制与 Roadmap
 
+
+
 ### 已知限制
 
 - 多维表格、电子表格、思维笔记、画板、任务、OKR 等复杂 Block 尚未转换为可编辑内容。
@@ -333,16 +398,17 @@ Popup 通过 `webext-bridge` 发出转换、取消和状态查询消息。Backgr
 - 取消是协作式取消，不能回滚已完成的论坛写入和对象上传。
 - App Secret 当前保存在扩展本地存储中，安全性取决于浏览器配置和设备环境。
 
+
+
 ### Roadmap
 
-- [ ] 根据 RMer 反馈持续增加官网、论坛、赛事和战队协作场景能力。
-- [ ] 建立稳定的功能模块注册与导航机制，让新增能力独立接入 Popup、Background 和 Content Script。
-- [ ] 完善 RMLive 的页面适配、身份桥接和异常恢复体验。
-- [ ] 增加单节点失败重试、断点恢复及可审计任务记录。
-- [ ] 支持更多飞书 Block，并为降级结果提供预览。
-- [ ] 优化大型知识库的并发、限流和性能统计。
+- [ ] 将 RM Search 无缝集成到 RoboMaster 论坛，减少资料检索时的页面切换。
+- [ ] 建设常驻浏览器的 RM 工具箱，逐步汇集官网、论坛、赛事与战队协作场景中的高频能力。
+- [ ] 优化大型知识库迁移，支持请求限流、节点失败重试、断点恢复和任务记录。
+- [ ] 支持电子表格、画板和思维笔记等高优先级飞书 Block。
 - [ ] 增加转换前预览及更新前差异检查。
-- [ ] 改进凭证保存方式和权限提示。
+
+
 
 ## 开源协议、贡献与致谢
 
@@ -352,7 +418,8 @@ Popup 通过 `webext-bridge` 发出转换、取消和状态查询消息。Backgr
 
 感谢华工机器人实验室、RoboMaster 社区，以及所有参与反馈和内容开源的 RMer。
 
-<p><strong>华南理工大学机器人未来创新实验室 华南虎战队</strong><br><strong>软件开发组 & 宣传运营组 出品</strong></p>
+**华南理工大学机器人未来创新实验室 华南虎战队**  
+**软件开发组 & 宣传运营组 出品**
 
 项目成员：
 
