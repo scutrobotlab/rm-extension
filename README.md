@@ -416,7 +416,7 @@ Popup 通过 `webext-bridge` 发出转换、取消和状态查询消息。Backgr
 
 欢迎通过 [GitHub Issues](https://github.com/scutrobotlab/rm-extension/issues) 报告问题。请附浏览器与扩展版本、源文档 Block 类型、可复现步骤、预期结果和脱敏后的错误信息；不要提交 App Secret、Access Token、论坛 Cookie 或包含个人资料的文档。
 
-感谢华工机器人实验室、RoboMaster 社区，以及所有参与反馈和内容开源的 RMer。
+感谢 RoboMaster 社区，以及所有参与反馈和内容开源的 RMer。
 
 **华南理工大学机器人未来创新实验室 华南虎战队**  
 **软件开发组 & 宣传运营组 出品**
