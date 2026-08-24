@@ -284,18 +284,27 @@ Popup 只负责收集参数和展示状态；耗时转换在 Background 中执�
 
 ```mermaid
 flowchart TD
-    A[飞书链接] --> B[解析文档 Token]
-    B --> C[分页读取 Block]
-    C --> D[建立 Block Map 和父子关系]
-    D --> E[按类型转换论坛 HTML]
-    E --> F{包含媒体?}
-    F -->|否| J[组装文章数据]
-    F -->|是| G[下载飞书资源]
-    G --> H[MD5 与已有对象匹配]
+    subgraph READ[读取与解析]
+        direction LR
+        A[飞书链接] --> B[解析文档 Token] --> C[分页读取 Block] --> D[建立 Block Map<br/>和父子关系]
+    end
+
+    subgraph CONVERT[内容与资源处理]
+        direction LR
+        E[按类型转换<br/>论坛 HTML] --> F{包含媒体?}
+        F -->|是| G[下载飞书资源] --> H[MD5 匹配<br/>已有对象]
+        H -->|需上传| I[获取 STS<br/>上传 OSS]
+    end
+
+    subgraph PUBLISH[发布]
+        direction LR
+        J[组装文章数据] --> K[写入文章 / FAQ / Wiki]
+    end
+
+    D --> E
+    F -->|否| J
     H -->|可复用| J
-    H -->|需上传| I[取得 STS 并上传 OSS]
     I --> J
-    J --> K[写入文章 / FAQ / Wiki]
 ```
 
 
