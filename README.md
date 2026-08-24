@@ -283,28 +283,24 @@ Popup 只负责收集参数和展示状态；耗时转换在 Background 中执�
 ### 文档迁移数据流
 
 ```mermaid
-flowchart TD
-    subgraph READ[读取与解析]
-        direction LR
-        A[飞书链接] --> B[解析文档 Token] --> C[分页读取 Block] --> D[建立 Block Map<br/>和父子关系]
-    end
+flowchart LR
+    A[飞书链接] --> B[读取文档<br/>解析 Block]
+    B --> C[建立结构<br/>转换 HTML]
+    C --> D[处理媒体]
+    D --> E[组装文章数据]
+    E --> F[写入文章<br/>FAQ / Wiki]
+```
 
-    subgraph CONVERT[内容与资源处理]
-        direction LR
-        E[按类型转换<br/>论坛 HTML] --> F{包含媒体?}
-        F -->|是| G[下载飞书资源] --> H[MD5 匹配<br/>已有对象]
-        H -->|需上传| I[获取 STS<br/>上传 OSS]
-    end
+媒体处理分支：
 
-    subgraph PUBLISH[发布]
-        direction LR
-        J[组装文章数据] --> K[写入文章 / FAQ / Wiki]
-    end
-
+```mermaid
+flowchart LR
+    A{包含媒体?} -->|否| E[继续组装文章]
+    A -->|是| B[下载飞书资源]
+    B --> C{MD5 匹配<br/>已有对象?}
+    C -->|是| E
+    C -->|否| D[获取 STS<br/>上传 OSS]
     D --> E
-    F -->|否| J
-    H -->|可复用| J
-    I --> J
 ```
 
 
