@@ -23,6 +23,7 @@ import {
   MAX_SHEET_ROWS,
   parseSheetBlockToken,
   renderSheetTable,
+  SheetCellNoticeFlags,
   SheetMeta,
   SheetValuesResponse,
 } from "@/utils/lark/sheet";
@@ -1075,6 +1076,7 @@ export class DocxConverter {
         return `<p>未找到电子表格子表: ${escapeHtml(token)}</p>`;
       }
       if (meta.resource_type && meta.resource_type !== 'sheet') {
+        this.warnings.add('文档含暂不支持的内嵌工作表类型，已降级提示。');
         return `<p>暂不支持该类型的内嵌工作表 (${escapeHtml(meta.resource_type)}): ${escapeHtml(token)}</p>`;
       }
 
@@ -1114,15 +1116,19 @@ export class DocxConverter {
         }
       }
 
-      const truncatedNotice =
-        totalRows > MAX_SHEET_ROWS || totalCols > MAX_SHEET_COLS
-          ? `（电子表格共 ${totalRows} 行 × ${totalCols} 列，已截取前 ${fetchRows} 行 × ${fetchCols} 列显示）`
-          : undefined;
+      const isTruncated = totalRows > MAX_SHEET_ROWS || totalCols > MAX_SHEET_COLS;
+      if (isTruncated) {
+        this.warnings.add(`部分电子表格超过 ${MAX_SHEET_ROWS}×${MAX_SHEET_COLS} 上限，已截断显示。`);
+      }
+      const truncatedNotice = isTruncated
+        ? `（电子表格共 ${totalRows} 行 × ${totalCols} 列，已截取前 ${fetchRows} 行 × ${fetchCols} 列显示）`
+        : undefined;
 
       const styleMap = await this.getWorkbookStyles(spreadsheetToken);
       const styleData = (meta.title ? styleMap?.get(meta.title) : undefined) ?? styleMap?.get(sheetId);
+      const cellNotices: SheetCellNoticeFlags = {};
 
-      return renderSheetTable({
+      const tableHtml = renderSheetTable({
         values,
         merges: meta.merges,
         rowCount: fetchRows,
@@ -1131,7 +1137,37 @@ export class DocxConverter {
         userCache: this.userCache,
         truncatedNotice,
         styleData,
+        notices: cellNotices,
       });
+
+      if (cellNotices.hasEmbedImage) {
+        this.warnings.add('电子表格含内嵌图片，已在对应格保留占位。');
+      }
+      if (cellNotices.hasAttachment) {
+        this.warnings.add('电子表格含单元格附件，已在对应格保留占位。');
+      }
+      if (cellNotices.hasUnknownObject) {
+        this.warnings.add('电子表格含未识别单元格对象，已降级占位。');
+      }
+      if (styleData?.hasHiddenDimensions) {
+        this.warnings.add('电子表格含隐藏行或列，已按完整数据输出。');
+      }
+      if (styleData?.unsupportedObjects && styleData.unsupportedObjects.length > 0) {
+        const labelMap: Record<string, string> = {
+          chart: '图表',
+          pivotTable: '透视表',
+          drawing: '浮动对象',
+        };
+        const labels = styleData.unsupportedObjects
+          .filter(item => !(item === 'drawing' && cellNotices.hasEmbedImage))
+          .map(item => labelMap[item])
+          .filter(Boolean);
+        if (labels.length > 0) {
+          this.warnings.add(`电子表格含${labels.join('/')}，暂未转换。`);
+        }
+      }
+
+      return tableHtml;
     } catch (error) {
       if (error instanceof Error && error.message === '转换已取消') {
         throw error;

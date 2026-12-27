@@ -116,10 +116,20 @@ export function collectSheetMentionUserIds(values: unknown[][], userIds: Set<str
   }
 }
 
+export interface SheetCellNoticeFlags {
+  hasEmbedImage?: boolean;
+  hasAttachment?: boolean;
+  hasUnknownObject?: boolean;
+}
+
 /**
  * 防御性格式化飞书 Sheets v2 单元格值（支持字符串、数值、布尔、富文本数组及特殊对象）。
  */
-export function formatSheetCellValue(value: unknown, userCache?: Map<string, string>): string {
+export function formatSheetCellValue(
+  value: unknown,
+  userCache?: Map<string, string>,
+  notices?: SheetCellNoticeFlags,
+): string {
   if (value === null || value === undefined) {
     return '';
   }
@@ -130,7 +140,7 @@ export function formatSheetCellValue(value: unknown, userCache?: Map<string, str
     return escapeHtml(String(value));
   }
   if (Array.isArray(value)) {
-    return value.map(item => formatSheetCellValue(item, userCache)).join('');
+    return value.map(item => formatSheetCellValue(item, userCache, notices)).join('');
   }
   if (typeof value === 'object') {
     const obj = value as Record<string, unknown>;
@@ -164,16 +174,19 @@ export function formatSheetCellValue(value: unknown, userCache?: Map<string, str
       return escapeHtml(text).replace(/\r?\n/g, '<br>');
     }
     if (type === 'embed-image') {
+      if (notices) notices.hasEmbedImage = true;
       return '[图片]';
     }
     if (type === 'attachment') {
+      if (notices) notices.hasAttachment = true;
       const label = obj.text || obj.name || obj.fileToken || '文件';
       return `[附件: ${escapeHtml(String(label))}]`;
     }
     if (typeof obj.text === 'string' || typeof obj.text === 'number') {
       return escapeHtml(String(obj.text)).replace(/\r?\n/g, '<br>');
     }
-    return '';
+    if (notices) notices.hasUnknownObject = true;
+    return '[不支持的内容]';
   }
   return '';
 }
@@ -262,6 +275,7 @@ export interface RenderSheetTableParams {
   userCache?: Map<string, string>;
   truncatedNotice?: string;
   styleData?: SheetStyleData;
+  notices?: SheetCellNoticeFlags;
 }
 
 /**
@@ -338,7 +352,7 @@ function buildParagraphHtml(contentHtml: string, style?: SheetCellStyle): string
  * 将电子表格二维数据与合并信息渲染为 RoboMaster 论坛兼容的 HTML 表格。
  */
 export function renderSheetTable(params: RenderSheetTableParams): string {
-  const { values, merges, rowCount, colCount, forceTableHeader, userCache, truncatedNotice, styleData } = params;
+  const { values, merges, rowCount, colCount, forceTableHeader, userCache, truncatedNotice, styleData, notices } = params;
   const shouldTrimEmpty = rowCount >= AUTO_TRIM_ROW_THRESHOLD || colCount >= AUTO_TRIM_COL_THRESHOLD;
   const { rows, cols } = shouldTrimEmpty
     ? trimEmptyTrailingBounds(values, merges, rowCount, colCount)
@@ -405,7 +419,7 @@ export function renderSheetTable(params: RenderSheetTableParams): string {
       const colSpan = span?.colSpan ?? 1;
       const cellStyle = styleData?.cellStyles.get(`${r},${c}`);
       const tdStyle = buildTdStyle(cellStyle);
-      const cellContent = formatSheetCellValue(values[r]?.[c], userCache);
+      const cellContent = formatSheetCellValue(values[r]?.[c], userCache, notices);
       const pHtml = buildParagraphHtml(cellContent, cellStyle);
       html += `<${tag} colspan="${colSpan}" rowspan="${rowSpan}" width="auto" style="${tdStyle}">${pHtml}</${tag}>`;
     }

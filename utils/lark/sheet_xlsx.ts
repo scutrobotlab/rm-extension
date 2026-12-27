@@ -27,15 +27,21 @@ export interface SheetCellStyle {
   border?: SheetCellBorder;
 }
 
+export type SheetUnsupportedObject = 'chart' | 'pivotTable' | 'drawing';
+
 export interface SheetStyleData {
   cellStyles: Map<string, SheetCellStyle>; // key: `${rowIndex},${colIndex}` (0-indexed)
   colWidths: Map<number, number>; // 0-indexed 列号 -> 像素宽度
+  hasHiddenDimensions?: boolean; // 存在隐藏行或隐藏列
+  unsupportedObjects?: SheetUnsupportedObject[]; // 当前子表关联的图表/透视表/浮动对象
 }
 
 export type WorkbookStyleMap = Map<string, SheetStyleData>; // key: xl/workbook.xml 中 <sheet name="...">
 
 const DEFAULT_BORDER_COLOR = '#1F2329';
 const WORKSHEET_PATH_RE = /^xl\/worksheets\/sheet\d+\.xml$/i;
+const WORKSHEET_RELS_PATH_RE = /^xl\/worksheets\/_rels\/sheet\d+\.xml\.rels$/i;
+const DRAWING_RELS_PATH_RE = /^xl\/drawings\/_rels\/drawing\d+\.xml\.rels$/i;
 // RoboMaster 论坛 WangEditor fontSizeList 实测白名单（单位 px），非白名单值会被编辑器丢弃
 const FORUM_FONT_SIZE_LIST = [12, 13, 14, 15, 16, 19, 22, 24, 29, 32, 40, 48];
 
@@ -474,12 +480,83 @@ function parseCellRef(ref: string): { row: number; col: number } | null {
   return { row: rowNum - 1, col: col - 1 };
 }
 
+function normalizeXlPath(baseDir: string, target: string): string {
+  const raw = target.replace(/^\/+/, '');
+  const parts = (raw.startsWith('xl/') ? raw : `${baseDir}/${raw}`).split('/');
+  const resolved: string[] = [];
+  for (const part of parts) {
+    if (!part || part === '.') continue;
+    if (part === '..') {
+      resolved.pop();
+    } else {
+      resolved.push(part);
+    }
+  }
+  return resolved.join('/');
+}
+
+function isTruthyAttr(val: unknown): boolean {
+  if (val === undefined || val === null) return false;
+  const lower = String(val).toLowerCase();
+  return lower === '1' || lower === 'true';
+}
+
+function detectWorksheetUnsupportedObjects(
+  wsPath: string,
+  getText: (path: string) => string | undefined,
+): SheetUnsupportedObject[] | undefined {
+  const lastSlash = wsPath.lastIndexOf('/');
+  const wsDir = lastSlash >= 0 ? wsPath.slice(0, lastSlash) : 'xl/worksheets';
+  const wsFile = lastSlash >= 0 ? wsPath.slice(lastSlash + 1) : wsPath;
+  const wsRelsXml = getText(`${wsDir}/_rels/${wsFile}.rels`);
+  if (!wsRelsXml) {
+    return undefined;
+  }
+
+  const found = new Set<SheetUnsupportedObject>();
+  const parsed = xmlParser.parse(wsRelsXml);
+  for (const rel of toArray(parsed?.Relationships?.Relationship)) {
+    if (!isObject(rel)) continue;
+    const type = typeof rel['@_Type'] === 'string' ? rel['@_Type'] : '';
+    const target = typeof rel['@_Target'] === 'string' ? rel['@_Target'] : '';
+    if (type.includes('/pivotTable')) {
+      found.add('pivotTable');
+    } else if (type.includes('/chart')) {
+      found.add('chart');
+    } else if (type.includes('/drawing') && target) {
+      const drawingPath = normalizeXlPath(wsDir, target);
+      const dSlash = drawingPath.lastIndexOf('/');
+      const dDir = dSlash >= 0 ? drawingPath.slice(0, dSlash) : 'xl/drawings';
+      const dFile = dSlash >= 0 ? drawingPath.slice(dSlash + 1) : drawingPath;
+      const drawingRelsXml = getText(`${dDir}/_rels/${dFile}.rels`);
+      let drawingHasChart = false;
+      if (drawingRelsXml) {
+        const dParsed = xmlParser.parse(drawingRelsXml);
+        for (const dRel of toArray(dParsed?.Relationships?.Relationship)) {
+          if (!isObject(dRel)) continue;
+          const dType = typeof dRel['@_Type'] === 'string' ? dRel['@_Type'] : '';
+          if (dType.includes('/chart')) {
+            drawingHasChart = true;
+            found.add('chart');
+          }
+        }
+      }
+      if (!drawingHasChart) {
+        found.add('drawing');
+      }
+    }
+  }
+
+  return found.size > 0 ? Array.from(found) : undefined;
+}
+
 function parseWorksheetStyles(
   worksheetXml: string,
   cellXfs: (SheetCellStyle | undefined)[],
 ): SheetStyleData {
   const cellStyles = new Map<string, SheetCellStyle>();
   const colWidths = new Map<number, number>();
+  let hasHiddenDimensions = false;
 
   const parsed = xmlParser.parse(worksheetXml);
   const ws = parsed?.worksheet;
@@ -489,6 +566,9 @@ function parseWorksheetStyles(
 
   for (const col of toArray(ws?.cols?.col)) {
     if (!isObject(col)) continue;
+    if (isTruthyAttr(col['@_hidden'])) {
+      hasHiddenDimensions = true;
+    }
     const min = parseInt(String(col['@_min'] ?? ''), 10);
     const max = parseInt(String(col['@_max'] ?? ''), 10);
     const width = parseFloat(String(col['@_width'] ?? ''));
@@ -505,6 +585,9 @@ function parseWorksheetStyles(
 
   for (const row of toArray(ws?.sheetData?.row)) {
     if (!isObject(row)) continue;
+    if (isTruthyAttr(row['@_hidden'])) {
+      hasHiddenDimensions = true;
+    }
     for (const cell of toArray(row.c)) {
       if (!isObject(cell)) continue;
       const ref = cell['@_r'];
@@ -528,11 +611,11 @@ function parseWorksheetStyles(
     }
   }
 
-  return { cellStyles, colWidths };
+  return hasHiddenDimensions ? { cellStyles, colWidths, hasHiddenDimensions: true } : { cellStyles, colWidths };
 }
 
 /**
- * 纯内存解压并解析飞书导出的 .xlsx 文件，仅提取单元格样式与列宽。
+ * 纯内存解压并解析飞书导出的 .xlsx 文件，仅提取单元格样式、列宽、隐藏行列与未支持对象关系。
  * 不依赖 window.DOMParser，兼容 Chrome MV3 Background Service Worker。
  */
 export function parseXlsxWorkbookStyles(bytes: Uint8Array): WorkbookStyleMap {
@@ -545,7 +628,9 @@ export function parseXlsxWorkbookStyles(bytes: Uint8Array): WorkbookStyleMap {
         name === 'xl/_rels/workbook.xml.rels' ||
         name === 'xl/styles.xml' ||
         name === 'xl/theme/theme1.xml' ||
-        WORKSHEET_PATH_RE.test(name)
+        WORKSHEET_PATH_RE.test(name) ||
+        WORKSHEET_RELS_PATH_RE.test(name) ||
+        DRAWING_RELS_PATH_RE.test(name)
       );
     },
   });
@@ -588,7 +673,12 @@ export function parseXlsxWorkbookStyles(bytes: Uint8Array): WorkbookStyleMap {
     const wsXml = getText(wsPath);
     if (!wsXml) continue;
 
-    result.set(sheetName, parseWorksheetStyles(wsXml, cellXfs));
+    const styleData = parseWorksheetStyles(wsXml, cellXfs);
+    const unsupportedObjects = detectWorksheetUnsupportedObjects(wsPath, getText);
+    if (unsupportedObjects) {
+      styleData.unsupportedObjects = unsupportedObjects;
+    }
+    result.set(sheetName, styleData);
   }
 
   return result;
