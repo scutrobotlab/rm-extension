@@ -13,12 +13,22 @@ export default defineConfig({
     description: '浏览器里的 RoboMaster 助手，一键赋能 RMer 的晋级之路。',
     permissions: [
       "storage",
+      "declarativeNetRequestWithHostAccess",
     ],
     host_permissions: [
       "https://open.feishu.cn/*",
       "https://*.robomaster.com/*",
       "https://*.aliyuncs.com/*",
     ],
+    declarative_net_request: {
+      rule_resources: [
+        {
+          id: 'robomaster_headers',
+          enabled: true,
+          path: 'rules/robomaster-headers.json',
+        },
+      ],
+    },
     web_accessible_resources: [
       {
         resources: ['iframe-inject.js'],

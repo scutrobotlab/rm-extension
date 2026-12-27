@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [
+        {
+          "header": "Origin",
+          "operation": "set",
+          "value": "https://bbs.robomaster.com"
+        },
+        {
+          "header": "Referer",
+          "operation": "set",
+          "value": "https://bbs.robomaster.com/"
+        }
+      ]
+    },
+    "condition": {
+      "urlFilter": "||bbs.robomaster.com/developers-server/",
+      "excludedInitiatorDomains": [
+        "robomaster.com"
+      ],
+      "resourceTypes": [
+        "xmlhttprequest"
+      ]
+    }
+  }
+]
