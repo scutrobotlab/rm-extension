@@ -38,7 +38,7 @@ import {
   parseSvgDimensions,
   rasterizeSvgToPng,
 } from "@/utils/lark/board";
-import { fetchHeadingSeqMarkers, formatHeadingSeqPrefix } from "@/utils/lark/heading_seq";
+import { BookmarkMeta, fetchDocsAiMeta, formatHeadingSeqPrefix } from "@/utils/lark/heading_seq";
 import katex from "katex";
 import { TextElement, TextStyle } from "@summer-lights/larksuiteoapi-node-sdk";
 import {
@@ -90,6 +90,7 @@ export class DocxConverter {
   private sheetMetaCache: Map<string, Map<string, SheetMeta>> = new Map(); // spreadsheetToken -> (sheet_id -> SheetMeta)
   private sheetStyleCache: Map<string, WorkbookStyleMap | null> = new Map(); // null 表示已尝试导出但不可用，避免重复请求
   private headingSeqMarkers: Map<string, string> = new Map(); // block_id -> 自动编号文本（来自 docs_ai fetch 补充层）
+  private bookmarks: Map<string, BookmarkMeta> = new Map(); // block_id -> 网页书签（旧版 blocks 为 999 Undefined）
   documentId?: string;
   convertUserMentions: boolean; // 是否将 @用户 的 openid 转换为用户名
   forceTableHeader: boolean; // 是否强制为每个表格设置表头
@@ -226,29 +227,32 @@ export class DocxConverter {
     }
   }
 
-  private hasHeadingBlocks(): boolean {
+  private needsDocsAiMeta(): boolean {
     for (const block of this.blockMap.values()) {
       const bt = block.block_type as BlockType;
-      if (bt >= BlockType.Heading1 && bt <= BlockType.Heading9) {
+      if ((bt >= BlockType.Heading1 && bt <= BlockType.Heading9) || bt === BlockType.Undefined) {
         return true;
       }
     }
     return false;
   }
 
-  private async loadHeadingSeqMarkers(): Promise<void> {
-    if (!this.documentId || !this.hasHeadingBlocks()) {
+  private async loadDocsAiMeta(): Promise<void> {
+    if (!this.documentId || !this.needsDocsAiMeta()) {
       return;
     }
     try {
       this.checkCanceled?.();
-      this.headingSeqMarkers = await fetchHeadingSeqMarkers(this.client, this.documentId);
+      const meta = await fetchDocsAiMeta(this.client, this.documentId);
+      this.headingSeqMarkers = meta.headingSeqMarkers;
+      this.bookmarks = meta.bookmarks;
     } catch (error) {
       if (error instanceof Error && error.message === '转换已取消') {
         throw error;
       }
-      logger.warn('Failed to fetch heading seq markers, continuing without auto numbering:', this.documentId, error);
+      logger.warn('Failed to fetch docs_ai meta, continuing without heading numbers / bookmarks:', this.documentId, error);
       this.headingSeqMarkers = new Map();
+      this.bookmarks = new Map();
     }
   }
 
@@ -263,8 +267,8 @@ export class DocxConverter {
         }
       }
 
-      // 混合方案：仅在存在标题块时补充拉取自动编号（失败时静默跳过）
-      await this.loadHeadingSeqMarkers();
+      // 混合方案：仅在存在标题块或 Undefined（可能是网页书签）时拉取一次 docs_ai 补充元数据
+      await this.loadDocsAiMeta();
 
       const html = await this.ConvertBlockToHTML(this.pageBlock);
       return {
@@ -372,8 +376,13 @@ export class DocxConverter {
         return `<p>暂不支持 Wiki 子页面列表（新版）: ${block.sub_page_list?.wiki_token}</p>`;
       case BlockType.AITemplate:
         return `<p>暂不支持 AI 模板: ${block.block_id}</p>`;
-      case BlockType.Undefined:
-        return `<p>暂不支持未定义块: ${block.block_id}</p>`;
+      case BlockType.Undefined: {
+        const bookmark = block.block_id ? this.bookmarks.get(block.block_id) : undefined;
+        if (bookmark) {
+          return `<p><a href="${escapeHtml(bookmark.href)}" target="_blank">${escapeHtml(bookmark.name || bookmark.href)}</a></p>`;
+        }
+        return `<p>暂不支持未定义块: ${escapeHtml(block.block_id || '')}</p>`;
+      }
       default:
         return `<p>不支持的 Block 类型: ${block.block_type}</p>`;
     }
