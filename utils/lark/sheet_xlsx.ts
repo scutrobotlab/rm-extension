@@ -34,9 +34,26 @@ export interface SheetStyleData {
 
 export type WorkbookStyleMap = Map<string, SheetStyleData>; // key: xl/workbook.xml 中 <sheet name="...">
 
-const DEFAULT_FEISHU_FONT_SIZE_PT = 10;
 const DEFAULT_BORDER_COLOR = '#1F2329';
 const WORKSHEET_PATH_RE = /^xl\/worksheets\/sheet\d+\.xml$/i;
+// RoboMaster 论坛 WangEditor fontSizeList 实测白名单（单位 px），非白名单值会被编辑器丢弃
+const FORUM_FONT_SIZE_LIST = [12, 13, 14, 15, 16, 19, 22, 24, 29, 32, 40, 48];
+
+function snapToForumFontSize(pt: number): number {
+  const rawPx = (pt * 4) / 3;
+  let best = FORUM_FONT_SIZE_LIST[0];
+  let bestDiff = Math.abs(rawPx - best);
+  for (let i = 1; i < FORUM_FONT_SIZE_LIST.length; i++) {
+    const candidate = FORUM_FONT_SIZE_LIST[i];
+    const diff = Math.abs(rawPx - candidate);
+    // 距离相等时取较大值
+    if (diff <= bestDiff) {
+      best = candidate;
+      bestDiff = diff;
+    }
+  }
+  return best;
+}
 
 const xmlParser = new XMLParser({
   ignoreAttributes: false,
@@ -334,9 +351,9 @@ function parseFonts(styleSheet: Record<string, any>, themeColors: string[]): Par
     const szVal = isObject(font.sz) ? font.sz['@_val'] : undefined;
     if (szVal !== undefined && szVal !== '') {
       const pt = parseFloat(String(szVal));
-      // 飞书导出默认字号为 10pt，仅显式偏离 10pt 时才输出字号
-      if (Number.isFinite(pt) && pt > 0 && Math.abs(pt - DEFAULT_FEISHU_FONT_SIZE_PT) > 0.01) {
-        parsed.fontSizePx = Math.round((pt * 4) / 3);
+      // 忽略飞书默认 10pt 及 API 写加粗时自动附带的 11pt，仅显式修改字号时吸附到论坛白名单
+      if (Number.isFinite(pt) && pt > 0 && (pt < 9.5 || pt > 11.5)) {
+        parsed.fontSizePx = snapToForumFontSize(pt);
       }
     }
 

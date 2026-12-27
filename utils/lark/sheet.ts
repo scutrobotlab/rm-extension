@@ -2,6 +2,9 @@ import type { SheetCellBorder, SheetCellStyle, SheetStyleData } from '@/utils/la
 
 export const MAX_SHEET_ROWS = 100;
 export const MAX_SHEET_COLS = 26;
+// 仅对疑似独立默认大网格（>=50行 或 >=20列）启用尾部空行列裁剪，典型内嵌有效区完整保留
+const AUTO_TRIM_ROW_THRESHOLD = 50;
+const AUTO_TRIM_COL_THRESHOLD = 20;
 
 export interface SheetMergeRange {
   start_row_index?: number;
@@ -295,30 +298,12 @@ export function applyCellTextStyle(contentHtml: string, style?: SheetCellStyle):
 }
 
 function buildBorderStyle(border: SheetCellBorder): string {
-  const { top, right, bottom, left } = border;
-  if (
-    top &&
-    right &&
-    bottom &&
-    left &&
-    top.width === right.width &&
-    top.width === bottom.width &&
-    top.width === left.width &&
-    top.style === right.style &&
-    top.style === bottom.style &&
-    top.style === left.style &&
-    top.color === right.color &&
-    top.color === bottom.color &&
-    top.color === left.color
-  ) {
-    return `border-width: ${top.width}; border-style: ${top.style}; border-color: ${top.color};`;
+  // 论坛 table-cell 仅识别统一四边属性（border-width/style/color），单边简写会被重置回默认浅灰框
+  const side = border.top ?? border.bottom ?? border.left ?? border.right;
+  if (!side) {
+    return '';
   }
-  const parts: string[] = [];
-  if (top) parts.push(`border-top: ${top.width} ${top.style} ${top.color};`);
-  if (right) parts.push(`border-right: ${right.width} ${right.style} ${right.color};`);
-  if (bottom) parts.push(`border-bottom: ${bottom.width} ${bottom.style} ${bottom.color};`);
-  if (left) parts.push(`border-left: ${left.width} ${left.style} ${left.color};`);
-  return parts.join(' ');
+  return `border-width: ${side.width}; border-style: ${side.style}; border-color: ${side.color};`;
 }
 
 /**
@@ -342,7 +327,7 @@ export function buildTdStyle(style?: SheetCellStyle): string {
 }
 
 function buildParagraphHtml(contentHtml: string, style?: SheetCellStyle): string {
-  const styledContent = applyCellTextStyle(contentHtml, style);
+  const styledContent = contentHtml === '' ? '<br>' : applyCellTextStyle(contentHtml, style);
   if (style?.horizontalAlign === 'center' || style?.horizontalAlign === 'right') {
     return `<p style="text-align: ${style.horizontalAlign};">${styledContent}</p>`;
   }
@@ -354,7 +339,10 @@ function buildParagraphHtml(contentHtml: string, style?: SheetCellStyle): string
  */
 export function renderSheetTable(params: RenderSheetTableParams): string {
   const { values, merges, rowCount, colCount, forceTableHeader, userCache, truncatedNotice, styleData } = params;
-  const { rows, cols } = trimEmptyTrailingBounds(values, merges, rowCount, colCount);
+  const shouldTrimEmpty = rowCount >= AUTO_TRIM_ROW_THRESHOLD || colCount >= AUTO_TRIM_COL_THRESHOLD;
+  const { rows, cols } = shouldTrimEmpty
+    ? trimEmptyTrailingBounds(values, merges, rowCount, colCount)
+    : { rows: Math.max(0, rowCount), cols: Math.max(0, colCount) };
 
   if (rows === 0 || cols === 0) {
     return `<p>（空电子表格）</p>${truncatedNotice ? `<p>${escapeHtml(truncatedNotice)}</p>` : ''}`;
