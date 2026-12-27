@@ -7,13 +7,14 @@ export default defineConfig({
     '@wxt-dev/module-react',
     '@wxt-dev/auto-icons'
   ],
-  manifest: {
+  manifest: ({ manifestVersion }) => ({
     name: "RM Extension - 扩展 RM 无限可能",
     short_name: 'RM Extension',
     description: '浏览器里的 RoboMaster 助手，一键赋能 RMer 的晋级之路。',
     permissions: [
       "storage",
       "declarativeNetRequestWithHostAccess",
+      ...(manifestVersion === 3 ? ["offscreen"] : []),
     ],
     host_permissions: [
       "https://open.feishu.cn/*",
@@ -35,7 +36,7 @@ export default defineConfig({
         matches: ['https://www.robomaster.com/*'],
       },
     ],
-  },
+  }),
   vite: () => ({
     plugins: [
       commonjs({}), // 使用 CommonJS 插件

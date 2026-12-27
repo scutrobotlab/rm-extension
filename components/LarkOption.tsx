@@ -84,7 +84,7 @@ export function LarkOption() {
             />
           )}
           <Typography.Text type="tertiary" size="small">
-            如需转换文档中内嵌的电子表格，请确保飞书自建应用已开通 sheets:spreadsheet:readonly（或 drive:drive:readonly）权限；如需同时还原字体、颜色、底色、边框与列宽样式，请再开通 drive:export:readonly（或 docs:document:export）权限并重新发布版本。
+            如需转换文档中内嵌的电子表格，请确保飞书自建应用已开通 sheets:spreadsheet:readonly（或 drive:drive:readonly）权限；如需同时还原字体、颜色、底色、边框与列宽样式，请再开通 drive:export:readonly（或 docs:document:export）权限；如需转换文档中的画板，请开通 board:whiteboard:node:read 权限并重新发布版本。
           </Typography.Text>
         </Space>
       </Card>

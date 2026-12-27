@@ -28,6 +28,16 @@ import {
   SheetValuesResponse,
 } from "@/utils/lark/sheet";
 import { parseXlsxWorkbookStyles, WorkbookStyleMap } from "@/utils/lark/sheet_xlsx";
+import {
+  BoardExportResponse,
+  computeBoardRenderSize,
+  computeSvgSha256Prefix,
+  decodeBase64Utf8,
+  formatBoardError,
+  normalizeSvgForRasterization,
+  parseSvgDimensions,
+  rasterizeSvgToPng,
+} from "@/utils/lark/board";
 import katex from "katex";
 import { TextElement, TextStyle } from "@summer-lights/larksuiteoapi-node-sdk";
 import {
@@ -309,7 +319,7 @@ export class DocxConverter {
       case BlockType.WikiCatalog:
         return `<p>暂不支持 Wiki 子页面列表（旧版）: ${block.wiki_catalog?.wiki_token}</p>`;
       case BlockType.Board:
-        return `<p>暂不支持画板: ${block.board?.token}</p>`;
+        return await this.ConvertBoardBlock(block);
       case BlockType.Agenda:
       case BlockType.AgendaItem:
       case BlockType.AgendaItemTitle:
@@ -908,6 +918,105 @@ export class DocxConverter {
       this.onIOProgress?.(`上传 ${token.slice(-8)}`, 1);
       console.error('Error uploading image:', error);
       return `<p>图片处理失败: ${token} ${error instanceof Error ? error.message : String(error)}</p>`;
+    }
+  }
+
+  private wrapBoardImageHtml(imageUrl: string, align?: number): string {
+    const imgHtml = `<img src="${imageUrl}" alt="画板" />`;
+    if (align === Align.CENTER) {
+      return `<p style="text-align: center;">${imgHtml}</p>`;
+    }
+    if (align === Align.RIGHT) {
+      return `<p style="text-align: right;">${imgHtml}</p>`;
+    }
+    return `<p>${imgHtml}</p>`;
+  }
+
+  // 转换画板块为高清 PNG 图片（导出 SVG 后经 DOM/Offscreen 2x 栅格化并上传 OSS）
+  async ConvertBoardBlock(block: lark.Block): Promise<string> {
+    const token = block.board?.token;
+    if (!token) {
+      return `<p>无效的画板 Block: ${escapeHtml(block.block_id || '')}</p>`;
+    }
+    const align = block.board?.align;
+    const shortName = token.slice(-8);
+
+    try {
+      this.checkCanceled?.();
+      this.onIOProgress?.(`导出画板 ${shortName}`, 0);
+      const exportResp = await this.client.request<BoardExportResponse>({
+        method: 'POST',
+        url: `/open-apis/board/v1/whiteboards/${encodeURIComponent(token)}/export`,
+        data: {
+          export_type: 'svg',
+        },
+      });
+      if (exportResp.code !== undefined && exportResp.code !== 0) {
+        throw Object.assign(new Error(exportResp.msg || `code=${exportResp.code}`), {
+          code: exportResp.code,
+          msg: exportResp.msg,
+        });
+      }
+
+      const content = exportResp.data?.content;
+      if (!content) {
+        throw new Error('画板导出内容为空');
+      }
+
+      const svgText = decodeBase64Utf8(content);
+      const dims = parseSvgDimensions(svgText);
+      if (!dims) {
+        this.onIOProgress?.(`画板 ${shortName}`, 1);
+        return `<p>（空画板）</p>`;
+      }
+
+      // 画板内容原地修改后 token 不变，需结合 SVG 内容 SHA-256 指纹判断是否可复用已上传图片
+      const svgHash = await computeSvgSha256Prefix(svgText, 12);
+      const reuseKey = `${token}_${svgHash}`;
+      const headImgItem = this.source?.headImgItems?.find(item => item.url.includes(reuseKey));
+      if (headImgItem && this.source?.reuseObjects) {
+        this.headImgItems.push(headImgItem);
+        this.onIOProgress?.(`复用画板 ${shortName}`, 1);
+        return this.wrapBoardImageHtml(headImgItem.url, align);
+      }
+
+      const targetSize = computeBoardRenderSize(dims.width, dims.height);
+      const normalizedSvg = normalizeSvgForRasterization(svgText, targetSize.width, targetSize.height);
+
+      this.checkCanceled?.();
+      this.onIOProgress?.(`渲染画板 ${shortName}`, 0.25);
+      const pngBlob = await rasterizeSvgToPng(normalizedSvg, targetSize.width, targetSize.height);
+
+      this.checkCanceled?.();
+      const oss = await NewOSSClient(`${reuseKey}.png`);
+      const object = oss.data.objectKey;
+      await oss.client.multipartUpload(object, pngBlob, {
+        parallel: 1,
+        partSize: 256 * 1024,
+        progress: (p: number) => {
+          this.checkCanceled?.();
+          this.onIOProgress?.(`上传画板 ${shortName}`, 0.4 + p * 0.6);
+        },
+      });
+      this.onIOProgress?.(`上传画板 ${shortName}`, 1);
+      const imageUrl = `https://${oss.data.cloudBucketName}.${oss.data.endpointUrl}/${object}`;
+      this.headImgItems.push({ alt: '画板', url: imageUrl });
+      return this.wrapBoardImageHtml(imageUrl, align);
+    } catch (error) {
+      if (error instanceof Error && error.message === '转换已取消') {
+        throw error;
+      }
+      this.onIOProgress?.(`画板 ${shortName}`, 1);
+      const kind = classifySheetPermissionError(error);
+      if (kind === 'missing_app_scope') {
+        this.warnings.add('缺少读取权限，画板未转换（board:whiteboard:node:read）');
+      } else if (kind === 'no_resource_permission') {
+        this.warnings.add('无画板读取权限，已降级');
+      } else {
+        this.warnings.add('部分画板转换失败，详见正文');
+      }
+      logger.error('Failed to convert board block:', token, error);
+      return formatBoardError(error, token);
     }
   }
 
