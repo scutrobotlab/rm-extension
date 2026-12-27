@@ -938,15 +938,15 @@ export class DocxConverter {
   private recordSheetStyleWarning(errorOrResp: unknown): void {
     const kind = classifySheetPermissionError(errorOrResp);
     if (kind === 'missing_app_scope') {
-      this.warnings.add('缺少导出权限（drive:export:readonly 或 docs:document:export），表格样式已降级。');
+      this.warnings.add('缺少导出权限，电子表格样式已降级（drive:export:readonly）');
     } else if (kind === 'no_resource_permission') {
-      this.warnings.add('无电子表格导出权限，表格样式已降级（请检查文档权限与 drive:export:readonly）。');
+      this.warnings.add('无电子表格导出权限，样式已降级');
     } else {
       const detail = extractSheetErrorDetail(errorOrResp);
       this.warnings.add(
         detail
-          ? `表格样式导出失败（${detail}），已降级为无样式。`
-          : '表格样式导出失败，已降级为无样式。',
+          ? `电子表格样式导出失败（${detail}）`
+          : '电子表格样式导出失败，已降级',
       );
     }
   }
@@ -1017,7 +1017,7 @@ export class DocxConverter {
 
       if (!fileToken) {
         logger.warn('Sheet export task timed out, falling back to plain table:', spreadsheetToken);
-        this.warnings.add('表格样式导出超时，已降级为无样式。');
+        this.warnings.add('电子表格样式导出超时，已降级');
         this.onIOProgress?.('电子表格样式', 1);
         this.sheetStyleCache.set(spreadsheetToken, null);
         return null;
@@ -1076,7 +1076,7 @@ export class DocxConverter {
         return `<p>未找到电子表格子表: ${escapeHtml(token)}</p>`;
       }
       if (meta.resource_type && meta.resource_type !== 'sheet') {
-        this.warnings.add('文档含暂不支持的内嵌工作表类型，已降级提示。');
+        this.warnings.add('含不支持的电子表格类型，已降级');
         return `<p>暂不支持该类型的内嵌工作表 (${escapeHtml(meta.resource_type)}): ${escapeHtml(token)}</p>`;
       }
 
@@ -1118,7 +1118,7 @@ export class DocxConverter {
 
       const isTruncated = totalRows > MAX_SHEET_ROWS || totalCols > MAX_SHEET_COLS;
       if (isTruncated) {
-        this.warnings.add(`部分电子表格超过 ${MAX_SHEET_ROWS}×${MAX_SHEET_COLS} 上限，已截断显示。`);
+        this.warnings.add(`电子表格超出 ${MAX_SHEET_ROWS}×${MAX_SHEET_COLS}，已截断`);
       }
       const truncatedNotice = isTruncated
         ? `（电子表格共 ${totalRows} 行 × ${totalCols} 列，已截取前 ${fetchRows} 行 × ${fetchCols} 列显示）`
@@ -1141,16 +1141,16 @@ export class DocxConverter {
       });
 
       if (cellNotices.hasEmbedImage) {
-        this.warnings.add('电子表格含内嵌图片，已在对应格保留占位。');
+        this.warnings.add('电子表格含内嵌图片，已占位');
       }
       if (cellNotices.hasAttachment) {
-        this.warnings.add('电子表格含单元格附件，已在对应格保留占位。');
+        this.warnings.add('电子表格含附件，已保留占位');
       }
       if (cellNotices.hasUnknownObject) {
-        this.warnings.add('电子表格含未识别单元格对象，已降级占位。');
+        this.warnings.add('电子表格含未识别内容，已占位');
       }
       if (styleData?.hasHiddenDimensions) {
-        this.warnings.add('电子表格含隐藏行或列，已按完整数据输出。');
+        this.warnings.add('电子表格含隐藏行列，已完整输出');
       }
       if (styleData?.unsupportedObjects && styleData.unsupportedObjects.length > 0) {
         const labelMap: Record<string, string> = {
@@ -1163,7 +1163,7 @@ export class DocxConverter {
           .map(item => labelMap[item])
           .filter(Boolean);
         if (labels.length > 0) {
-          this.warnings.add(`电子表格含${labels.join('/')}，暂未转换。`);
+          this.warnings.add(`电子表格含${labels.join('/')}，暂未转换`);
         }
       }
 
@@ -1174,11 +1174,11 @@ export class DocxConverter {
       }
       const kind = classifySheetPermissionError(error);
       if (kind === 'missing_app_scope') {
-        this.warnings.add('缺少表格读取权限（sheets:spreadsheet:readonly 或 drive:drive:readonly），部分电子表格未转换。');
+        this.warnings.add('缺少读取权限，电子表格未转换（sheets:spreadsheet:readonly）');
       } else if (kind === 'no_resource_permission') {
-        this.warnings.add('部分电子表格无阅读权限，已降级为提示文本。');
+        this.warnings.add('部分电子表格无阅读权限，已降级');
       } else {
-        this.warnings.add('部分电子表格转换失败，已在正文中标注原因。');
+        this.warnings.add('部分电子表格转换失败，详见正文');
       }
       logger.error('Failed to convert sheet block:', token, error);
       return formatSheetError(error, token);
