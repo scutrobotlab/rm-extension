@@ -86,6 +86,7 @@ export function Lark2ForumReadyDocument() {
     const convertUserMentions = values['convertUserMentions'] as boolean;
     const forceTableHeader = values['forceTableHeader'] as boolean;
     const exportSheetStyles = values['exportSheetStyles'] as boolean;
+    const colorizeHeadingNumbers = values['colorizeHeadingNumbers'] as boolean;
     const resp = await sendMessage<ConvertLarkToForumResponse>(MessageId.ConvertLarkToForum, {
       draft: draft,
       larkObject: { ...larkObject! },
@@ -94,6 +95,7 @@ export function Lark2ForumReadyDocument() {
       convertUserMentions: convertUserMentions,
       forceTableHeader: forceTableHeader,
       exportSheetStyles: exportSheetStyles,
+      colorizeHeadingNumbers: colorizeHeadingNumbers,
     }, 'background')
     if (!resp.success) {
       onError('导入失败', resp.message || '未知错误');
@@ -148,6 +150,7 @@ export function Lark2ForumReadyDocument() {
                       convertUserMentions: true,
                       forceTableHeader: false,
                       exportSheetStyles: true,
+                      colorizeHeadingNumbers: true,
                     }}>
                   <Card>
                     {showDraft && <Form.Switch field={'draft'} label='保持草稿状态' labelPosition='left'/>}
@@ -158,6 +161,14 @@ export function Lark2ForumReadyDocument() {
                           <Tooltip content='开启后将通过临时导出 .xlsx 还原内嵌电子表格的字体、颜色、底色、边框与列宽。需为飞书自建应用开通 drive:export:readonly（或 docs:document:export）权限；未开通时将自动降级为无样式表格。'>
                               <div style={{ display: 'flex', alignItems: 'center' }}>
                                   <Form.Switch field={'exportSheetStyles'} label='导出电子表格样式' labelPosition='left'/>
+                                  <IconInfoCircle style={{ marginLeft: '0.5rem', cursor: 'help', color: '#666' }}/>
+                              </div>
+                          </Tooltip>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', marginTop: '0.5rem' }}>
+                          <Tooltip content='开启后飞书自动编号标题的序号保留飞书默认蓝色，关闭则使用论坛标题默认颜色。'>
+                              <div style={{ display: 'flex', alignItems: 'center' }}>
+                                  <Form.Switch field={'colorizeHeadingNumbers'} label='标题编号保留蓝色' labelPosition='left'/>
                                   <IconInfoCircle style={{ marginLeft: '0.5rem', cursor: 'help', color: '#666' }}/>
                               </div>
                           </Tooltip>

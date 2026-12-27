@@ -38,6 +38,7 @@ import {
   parseSvgDimensions,
   rasterizeSvgToPng,
 } from "@/utils/lark/board";
+import { fetchHeadingSeqMarkers, formatHeadingSeqPrefix } from "@/utils/lark/heading_seq";
 import katex from "katex";
 import { TextElement, TextStyle } from "@summer-lights/larksuiteoapi-node-sdk";
 import {
@@ -88,13 +89,17 @@ export class DocxConverter {
   userCache: Map<string, string> = new Map(); // 用户ID到用户名的映射缓存
   private sheetMetaCache: Map<string, Map<string, SheetMeta>> = new Map(); // spreadsheetToken -> (sheet_id -> SheetMeta)
   private sheetStyleCache: Map<string, WorkbookStyleMap | null> = new Map(); // null 表示已尝试导出但不可用，避免重复请求
+  private headingSeqMarkers: Map<string, string> = new Map(); // block_id -> 自动编号文本（来自 docs_ai fetch 补充层）
+  documentId?: string;
   convertUserMentions: boolean; // 是否将 @用户 的 openid 转换为用户名
   forceTableHeader: boolean; // 是否强制为每个表格设置表头
   exportSheetStyles: boolean; // 是否通过临时导出 .xlsx 还原电子表格样式
+  colorizeHeadingNumbers: boolean; // 是否为标题自动编号保留飞书蓝色
 
   constructor(params: {
     client: lark.Client,
     blocks: lark.Block[],
+    documentId?: string,
     onProgress?: (progress: number) => void,
     onIOProgress?: (label: string, progress: number) => void,
     checkCanceled?: () => void,
@@ -102,8 +107,10 @@ export class DocxConverter {
     convertUserMentions: boolean,
     forceTableHeader: boolean,
     exportSheetStyles?: boolean,
+    colorizeHeadingNumbers?: boolean,
   }) {
     this.client = params.client;
+    this.documentId = params.documentId;
     this.blockMap = new Map();
     params.blocks.forEach(block => {
       if (block.block_type === BlockType.Page) {
@@ -125,6 +132,7 @@ export class DocxConverter {
     this.convertUserMentions = params.convertUserMentions;
     this.forceTableHeader = params.forceTableHeader;
     this.exportSheetStyles = params.exportSheetStyles !== false;
+    this.colorizeHeadingNumbers = params.colorizeHeadingNumbers !== false;
   }
 
   // 获取指定ID的块
@@ -218,6 +226,32 @@ export class DocxConverter {
     }
   }
 
+  private hasHeadingBlocks(): boolean {
+    for (const block of this.blockMap.values()) {
+      const bt = block.block_type as BlockType;
+      if (bt >= BlockType.Heading1 && bt <= BlockType.Heading9) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private async loadHeadingSeqMarkers(): Promise<void> {
+    if (!this.documentId || !this.hasHeadingBlocks()) {
+      return;
+    }
+    try {
+      this.checkCanceled?.();
+      this.headingSeqMarkers = await fetchHeadingSeqMarkers(this.client, this.documentId);
+    } catch (error) {
+      if (error instanceof Error && error.message === '转换已取消') {
+        throw error;
+      }
+      logger.warn('Failed to fetch heading seq markers, continuing without auto numbering:', this.documentId, error);
+      this.headingSeqMarkers = new Map();
+    }
+  }
+
   async Convert(): Promise<DocxConvertResult> {
     if (this.pageBlock) {
       // 如果需要获取用户姓名，先收集所有用户ID并批量获取用户信息
@@ -228,6 +262,9 @@ export class DocxConverter {
           await this.batchFetchUserInfo(Array.from(userIds));
         }
       }
+
+      // 混合方案：仅在存在标题块时补充拉取自动编号（失败时静默跳过）
+      await this.loadHeadingSeqMarkers();
 
       const html = await this.ConvertBlockToHTML(this.pageBlock);
       return {
@@ -402,31 +439,31 @@ export class DocxConverter {
         html = this.ConvertCommonTextBlock('p', block.text?.elements || [], block.text?.style, indent);
         break;
       case BlockType.Heading1:
-        html = this.ConvertCommonTextBlock('h1', block.heading1?.elements || [], block.heading1?.style);
+        html = this.ConvertHeadingBlock('h1', block, block.heading1?.elements || [], block.heading1?.style);
         break;
       case BlockType.Heading2:
-        html = this.ConvertCommonTextBlock('h2', block.heading2?.elements || [], block.heading2?.style);
+        html = this.ConvertHeadingBlock('h2', block, block.heading2?.elements || [], block.heading2?.style);
         break;
       case BlockType.Heading3:
-        html = this.ConvertCommonTextBlock('h3', block.heading3?.elements || [], block.heading3?.style);
+        html = this.ConvertHeadingBlock('h3', block, block.heading3?.elements || [], block.heading3?.style);
         break;
       case BlockType.Heading4:
-        html = this.ConvertCommonTextBlock('h4', block.heading4?.elements || [], block.heading4?.style);
+        html = this.ConvertHeadingBlock('h4', block, block.heading4?.elements || [], block.heading4?.style);
         break;
       case BlockType.Heading5:
-        html = this.ConvertCommonTextBlock('h5', block.heading5?.elements || [], block.heading5?.style);
+        html = this.ConvertHeadingBlock('h5', block, block.heading5?.elements || [], block.heading5?.style);
         break;
       case BlockType.Heading6:
-        html = this.ConvertCommonTextBlock('h6', block.heading6?.elements || [], block.heading6?.style);
+        html = this.ConvertHeadingBlock('h6', block, block.heading6?.elements || [], block.heading6?.style);
         break;
       case BlockType.Heading7:
-        html = this.ConvertCommonTextBlock('h7', block.heading7?.elements || [], block.heading7?.style);
+        html = this.ConvertHeadingBlock('h7', block, block.heading7?.elements || [], block.heading7?.style);
         break;
       case BlockType.Heading8:
-        html = this.ConvertCommonTextBlock('h8', block.heading8?.elements || [], block.heading8?.style);
+        html = this.ConvertHeadingBlock('h8', block, block.heading8?.elements || [], block.heading8?.style);
         break;
       case BlockType.Heading9:
-        html = this.ConvertCommonTextBlock('h9', block.heading9?.elements || [], block.heading9?.style);
+        html = this.ConvertHeadingBlock('h9', block, block.heading9?.elements || [], block.heading9?.style);
         break;
       case BlockType.Bullet: {
         const bulletContent = (block.bullet?.elements || []).map(e => this.ConvertTextElementToHTML(e)).join('');
@@ -519,10 +556,17 @@ export class DocxConverter {
     return html;
   }
 
+  // 标题块转换（支持注入飞书自动编号 seq-marker）
+  private ConvertHeadingBlock(tag: string, block: lark.Block, elements: Array<TextElement>, style?: TextStyle): string {
+    const seqMarker = block.block_id ? this.headingSeqMarkers.get(block.block_id) : undefined;
+    const prefix = seqMarker ? formatHeadingSeqPrefix(seqMarker, this.colorizeHeadingNumbers) : '';
+    return this.ConvertCommonTextBlock(tag, elements, style, 0, prefix);
+  }
+
   // 通用文本块转换
-  private ConvertCommonTextBlock(tag: string, elements: Array<TextElement>, style?: TextStyle, indent: number = 0): string {
+  private ConvertCommonTextBlock(tag: string, elements: Array<TextElement>, style?: TextStyle, indent: number = 0, prefixHtml: string = ''): string {
     const styleStr = this.ConvertTextStyleToHTML(style);
-    let content = elements.map(e => this.ConvertTextElementToHTML(e)).join('');
+    let content = prefixHtml + elements.map(e => this.ConvertTextElementToHTML(e)).join('');
     // 计算实际缩进：基础缩进 + indentation_level 额外缩进
     let actualIndent = indent;
     if (style?.indentation_level === 'OneLevelIndent') {
@@ -565,23 +609,23 @@ export class DocxConverter {
     let html = '';
     let text_element_style: lark.TextElementStyle | undefined;
     if (element.text_run) {
-      // 文本
-      html = element.text_run.content;
+      // 文本（需 HTML 转义，避免 <div> / #include <stdio.h> / & 等被浏览器当作标签吞掉）
+      html = escapeHtml(element.text_run.content);
       text_element_style = element.text_run.text_element_style;
     } else if (element.mention_user) {
       // @用户
       const userId = element.mention_user.user_id;
       const userName = this.userCache.get(userId);
       if (userName) {
-        html = `${userName}`;
+        html = escapeHtml(userName);
       } else {
-        html = `@${userId}`;
+        html = `@${escapeHtml(userId)}`;
       }
       text_element_style = element.mention_user.text_element_style;
     } else if (element.mention_doc) {
       // @文档
       const { title, url } = element.mention_doc;
-      html = `<a href="${url}" target="_blank">${title}</a>`;
+      html = `<a href="${escapeHtml(url || '')}" target="_blank">${escapeHtml(title || '')}</a>`;
       text_element_style = element.mention_doc.text_element_style;
     } else if (element.reminder) {
       // 日期提醒
@@ -592,7 +636,7 @@ export class DocxConverter {
     } else if (element.file) {
       // 内联文件
       const { file_token } = element.file;
-      html = `[文件: ${file_token}]`;
+      html = `[文件: ${escapeHtml(file_token || '')}]`;
       text_element_style = element.file.text_element_style;
     } else if (element.equation) {
       // 公式
@@ -604,7 +648,7 @@ export class DocxConverter {
       // 去除最外层的 <span> 标签
       katexHtml = katexHtml.replace(/^<span[^>]*>/, '').replace(/<\/span>$/, '');
       // 拼接 data-w-e-type 等属性，方便编辑器识别
-      html = `<span style="display: inline-block; color: rgba(0,0,0,0.85); cursor: pointer; user-select: none;" data-w-e-type="mathLatex" data-w-e-is-inline data-content="${element.equation.content}">${katexHtml}</span>`;
+      html = `<span style="display: inline-block; color: rgba(0,0,0,0.85); cursor: pointer; user-select: none;" data-w-e-type="mathLatex" data-w-e-is-inline data-content="${escapeHtml(element.equation.content)}">${katexHtml}</span>`;
       text_element_style = element.equation.text_element_style;
     } else {
       // 其他类型暂不支持
@@ -642,9 +686,9 @@ export class DocxConverter {
         }
       }
       if (text_element_style.link) {
-        // 去除URL转义
+        // 去除URL转义并做 HTML 属性转义
         const url = decodeURIComponent(text_element_style.link.url);
-        html = `<a href="${url}" target="_blank">${html}</a>`;
+        html = `<a href="${escapeHtml(url)}" target="_blank">${html}</a>`;
       }
       if (style.length > 0) {
         html = `<span style="${style.join(' ')}">${html}</span>`;
@@ -669,7 +713,7 @@ export class DocxConverter {
   // 转换待办事项块为HTML
   async ConvertTodoBlock(block: lark.Block): Promise<string> {
     let done = block.todo?.style?.done
-    return `<div data-w-e-type="todo"><input type="checkbox" disabled ${done ? 'checked' : ''}>${block.todo?.elements.map(e => `<span>${e.text_run?.content}</span>`).join('')}</div>`;
+    return `<div data-w-e-type="todo"><input type="checkbox" disabled ${done ? 'checked' : ''}>${block.todo?.elements.map(e => `<span>${escapeHtml(e.text_run?.content || '')}</span>`).join('')}</div>`;
   }
 
   // 转换高亮块为HTML

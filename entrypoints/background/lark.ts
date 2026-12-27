@@ -95,6 +95,7 @@ interface ConvertLarkToForumTask {
   convertUserMentions?: boolean, // 是否将 @用户 的 openid 转换为用户名
   forceTableHeader?: boolean, // 是否强制为每个表格设置表头
   exportSheetStyles?: boolean, // 是否导出电子表格样式
+  colorizeHeadingNumbers?: boolean, // 是否为标题自动编号保留飞书蓝色
 }
 
 async function convertLarkToForum(req: ConvertLarkToForumRequest) {
@@ -124,6 +125,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
         convertUserMentions: req.convertUserMentions,
         forceTableHeader: req.forceTableHeader,
         exportSheetStyles: req.exportSheetStyles,
+        colorizeHeadingNumbers: req.colorizeHeadingNumbers,
       } as ConvertLarkToForumTask;
       // 解析来源的飞书文档
       switch (req.larkObject.type) {
@@ -298,6 +300,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
                   convertUserMentions: req.convertUserMentions,
                   forceTableHeader: req.forceTableHeader,
                   exportSheetStyles: req.exportSheetStyles,
+                  colorizeHeadingNumbers: req.colorizeHeadingNumbers,
                 },
                 updateTaskProgress,
                 onWarnings,
@@ -340,6 +343,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
                   convertUserMentions: req.convertUserMentions,
                   forceTableHeader: req.forceTableHeader,
                   exportSheetStyles: req.exportSheetStyles,
+                  colorizeHeadingNumbers: req.colorizeHeadingNumbers,
                 },
                 updateTaskProgress,
                 onWarnings,
@@ -526,6 +530,7 @@ async function convertLarkToForumTask({ client, task, updateTaskProgress, onWarn
     const converter = new DocxConverter({
       client,
       blocks,
+      documentId: document.data?.document?.document_id || task.larkToken,
       onProgress,
       onIOProgress,
       checkCanceled,
@@ -533,6 +538,7 @@ async function convertLarkToForumTask({ client, task, updateTaskProgress, onWarn
       convertUserMentions: task.convertUserMentions !== false, // 默认开启转换用户名称
       forceTableHeader: task.forceTableHeader === true, // 默认关闭强制表头
       exportSheetStyles: task.exportSheetStyles !== false, // 默认开启导出电子表格样式
+      colorizeHeadingNumbers: task.colorizeHeadingNumbers !== false, // 默认开启编号着色（#1356f0）
     });
     result = await converter.Convert();
     if (result.warnings.length > 0) {

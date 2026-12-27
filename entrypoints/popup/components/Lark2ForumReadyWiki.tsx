@@ -178,6 +178,7 @@ export function Lark2ForumReadyWiki() {
     const convertUserMentions = values['convertUserMentions'] as boolean;
     const forceTableHeader = values['forceTableHeader'] as boolean;
     const exportSheetStyles = values['exportSheetStyles'] as boolean;
+    const colorizeHeadingNumbers = values['colorizeHeadingNumbers'] as boolean;
 
     const traverse = (item: CatalogueItem): boolean => {
       if (!selectedCatalogueKeys) {
@@ -218,6 +219,7 @@ export function Lark2ForumReadyWiki() {
       convertUserMentions: convertUserMentions,
       forceTableHeader: forceTableHeader,
       exportSheetStyles: exportSheetStyles,
+      colorizeHeadingNumbers: colorizeHeadingNumbers,
     }, 'background')
     if (!resp.success) {
       onError('导入失败', resp.message || '未知错误');
@@ -277,6 +279,7 @@ export function Lark2ForumReadyWiki() {
                       convertUserMentions: true,
                       forceTableHeader: false,
                       exportSheetStyles: true,
+                      colorizeHeadingNumbers: true,
                     }}
                     getFormApi={(formApi: any) => {
                       formApiRef.current = formApi;
@@ -300,6 +303,7 @@ export function Lark2ForumReadyWiki() {
                                           formApiRef.current.setValue('convertUserMentions', false);
                                           formApiRef.current.setValue('forceTableHeader', false);
                                           formApiRef.current.setValue('exportSheetStyles', false);
+                                          formApiRef.current.setValue('colorizeHeadingNumbers', false);
                                         }
                                       }}
                                   />
@@ -327,6 +331,19 @@ export function Lark2ForumReadyWiki() {
                                   <Form.Switch
                                       field={'exportSheetStyles'}
                                       label='导出电子表格样式'
+                                      labelPosition='left'
+                                      disabled={!advancedFeaturesEnabled}
+                                  />
+                                  <IconInfoCircle style={{ marginLeft: '0.5rem', cursor: 'help', color: '#666' }}/>
+                              </div>
+                          </Tooltip>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', marginTop: '0.5rem' }}>
+                          <Tooltip content='开启后飞书自动编号标题的序号保留飞书默认蓝色，关闭则使用论坛标题默认颜色。'>
+                              <div style={{ display: 'flex', alignItems: 'center' }}>
+                                  <Form.Switch
+                                      field={'colorizeHeadingNumbers'}
+                                      label='标题编号保留蓝色'
                                       labelPosition='left'
                                       disabled={!advancedFeaturesEnabled}
                                   />
