@@ -12,6 +12,18 @@ import { AxiosError } from "axios";
 import { NewOSSClient } from "@/utils/robomaster/oss";
 import { DownloadFile } from "@/utils/lark/utils";
 import { CalculateBlobMD5 } from "@/utils/common/md5";
+import {
+  collectSheetMentionUserIds,
+  columnIndexToLetter,
+  escapeHtml,
+  formatSheetError,
+  MAX_SHEET_COLS,
+  MAX_SHEET_ROWS,
+  parseSheetBlockToken,
+  renderSheetTable,
+  SheetMeta,
+  SheetValuesResponse,
+} from "@/utils/lark/sheet";
 import katex from "katex";
 import { TextElement, TextStyle } from "@summer-lights/larksuiteoapi-node-sdk";
 import {
@@ -58,6 +70,7 @@ export class DocxConverter {
   headImgItems: HeadImgItem[] = [];
   fileItems: DevelopersServerRestWikiNodeNewPostRequestFileItemsInner[] = [];
   userCache: Map<string, string> = new Map(); // 用户ID到用户名的映射缓存
+  private sheetMetaCache: Map<string, Map<string, SheetMeta>> = new Map(); // spreadsheetToken -> (sheet_id -> SheetMeta)
   convertUserMentions: boolean; // 是否将 @用户 的 openid 转换为用户名
   forceTableHeader: boolean; // 是否强制为每个表格设置表头
 
@@ -263,7 +276,7 @@ export class DocxConverter {
       case BlockType.Mindnote:
         return `<p>暂不支持思维笔记: ${block.mindnote?.token}</p>`;
       case BlockType.Sheet:
-        return `<p>暂不支持电子表格: ${block.sheet?.token}</p>`;
+        return await this.ConvertSheetBlock(block);
       case BlockType.Table:
         return await this.ConvertTableBlock(block);
       case BlockType.TableCell:
@@ -884,6 +897,111 @@ export class DocxConverter {
       this.onIOProgress?.(`上传 ${token.slice(-8)}`, 1);
       console.error('Error uploading image:', error);
       return `<p>图片处理失败: ${token} ${error instanceof Error ? error.message : String(error)}</p>`;
+    }
+  }
+
+  // 按 spreadsheetToken 缓存子表元信息，避免同一文档内多个内嵌表重复请求
+  private async getSheetMeta(spreadsheetToken: string, sheetId: string): Promise<SheetMeta | undefined> {
+    let sheetMap = this.sheetMetaCache.get(spreadsheetToken);
+    if (!sheetMap) {
+      this.checkCanceled?.();
+      const resp = await this.client.sheets.v3.spreadsheetSheet.query({
+        path: {
+          spreadsheet_token: spreadsheetToken,
+        },
+      });
+      if (resp.code !== undefined && resp.code !== 0) {
+        throw Object.assign(new Error(resp.msg || `code=${resp.code}`), { code: resp.code, msg: resp.msg });
+      }
+      sheetMap = new Map<string, SheetMeta>();
+      for (const sheet of resp.data?.sheets || []) {
+        if (sheet.sheet_id) {
+          sheetMap.set(sheet.sheet_id, sheet);
+        }
+      }
+      this.sheetMetaCache.set(spreadsheetToken, sheetMap);
+    }
+    return sheetMap.get(sheetId);
+  }
+
+  // 转换内嵌电子表格块为 HTML 表格（V1：格式化值、公式结果、合并单元格、超链接/提及文本与空行列裁剪）
+  async ConvertSheetBlock(block: lark.Block): Promise<string> {
+    const token = block.sheet?.token;
+    if (!token) {
+      return `<p>无效的电子表格 Block: ${escapeHtml(block.block_id || '')}</p>`;
+    }
+    const parsed = parseSheetBlockToken(token);
+    if (!parsed) {
+      return `<p>无效的电子表格 Block Token: ${escapeHtml(token)}</p>`;
+    }
+    const { spreadsheetToken, sheetId } = parsed;
+
+    try {
+      this.checkCanceled?.();
+      const meta = await this.getSheetMeta(spreadsheetToken, sheetId);
+      if (!meta) {
+        return `<p>未找到电子表格子表: ${escapeHtml(token)}</p>`;
+      }
+      if (meta.resource_type && meta.resource_type !== 'sheet') {
+        return `<p>暂不支持该类型的内嵌工作表 (${escapeHtml(meta.resource_type)}): ${escapeHtml(token)}</p>`;
+      }
+
+      const totalRows = meta.grid_properties?.row_count ?? 0;
+      const totalCols = meta.grid_properties?.column_count ?? 0;
+      if (totalRows <= 0 || totalCols <= 0) {
+        return `<p>（空电子表格）</p>`;
+      }
+
+      const fetchRows = Math.min(totalRows, MAX_SHEET_ROWS);
+      const fetchCols = Math.min(totalCols, MAX_SHEET_COLS);
+      // 仅对 sheetId 编码，保留 A1 语法所需的 '!' 与 ':'
+      const range = `${encodeURIComponent(sheetId)}!A1:${columnIndexToLetter(fetchCols - 1)}${fetchRows}`;
+
+      this.checkCanceled?.();
+      const valResp = await this.client.request<SheetValuesResponse>({
+        method: 'GET',
+        url: `/open-apis/sheets/v2/spreadsheets/${encodeURIComponent(spreadsheetToken)}/values/${range}`,
+        params: {
+          valueRenderOption: 'FormattedValue',
+          dateTimeRenderOption: 'FormattedString',
+          user_id_type: 'open_id',
+        },
+      });
+      if (valResp.code !== undefined && valResp.code !== 0) {
+        throw Object.assign(new Error(valResp.msg || `code=${valResp.code}`), { code: valResp.code, msg: valResp.msg });
+      }
+
+      const values = valResp.data?.valueRange?.values || [];
+      if (this.convertUserMentions) {
+        const mentionUserIds = new Set<string>();
+        collectSheetMentionUserIds(values, mentionUserIds);
+        const missingIds = Array.from(mentionUserIds).filter(id => !this.userCache.has(id));
+        if (missingIds.length > 0) {
+          this.checkCanceled?.();
+          await this.batchFetchUserInfo(missingIds);
+        }
+      }
+
+      const truncatedNotice =
+        totalRows > MAX_SHEET_ROWS || totalCols > MAX_SHEET_COLS
+          ? `（电子表格共 ${totalRows} 行 × ${totalCols} 列，已截取前 ${fetchRows} 行 × ${fetchCols} 列显示）`
+          : undefined;
+
+      return renderSheetTable({
+        values,
+        merges: meta.merges,
+        rowCount: fetchRows,
+        colCount: fetchCols,
+        forceTableHeader: this.forceTableHeader,
+        userCache: this.userCache,
+        truncatedNotice,
+      });
+    } catch (error) {
+      if (error instanceof Error && error.message === '转换已取消') {
+        throw error;
+      }
+      logger.error('Failed to convert sheet block:', token, error);
+      return formatSheetError(error, token);
     }
   }
 

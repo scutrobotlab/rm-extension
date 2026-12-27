@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Banner, Button, Card, Input, Space } from "@douyinfe/semi-ui";
+import { Banner, Button, Card, Input, Space, Typography } from "@douyinfe/semi-ui";
 import {
   GetAppId,
   GetAppSecret,
@@ -83,6 +83,9 @@ export function LarkOption() {
               closeIcon={null}
             />
           )}
+          <Typography.Text type="tertiary" size="small">
+            如需转换文档中内嵌的电子表格，请确保飞书自建应用已开通 sheets:spreadsheet:readonly（或 drive:drive:readonly）权限并重新发布版本。
+          </Typography.Text>
         </Space>
       </Card>
     </>
