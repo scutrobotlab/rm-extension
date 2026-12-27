@@ -80,6 +80,7 @@ function checkCanceled(): void {
 
 interface ConvertLarkToForumTask {
   draft: boolean,
+  isDraftPost: boolean, // 目标论坛对象本身是否已是草稿（来自 /draft/editor/...）
   empty: boolean,
   type: 'ARTICLE' | 'FAQ' | 'WIKI',
   larkToken: string,
@@ -112,6 +113,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
       // 单页面模式
       let task = {
         draft: req.draft,
+        isDraftPost: req.forumObject.draft,
         reuseObjects: req.reuseObjects,
         advancedFeatures: req.advancedFeatures,
         convertUserMentions: req.convertUserMentions,
@@ -275,6 +277,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
                 client,
                 task: {
                   draft: req.draft,
+                  isDraftPost: false,
                   empty: false,
                   type: 'WIKI',
                   larkToken: child.larkToken!,
@@ -314,6 +317,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
                 client,
                 task: {
                   draft: req.draft,
+                  isDraftPost: false,
                   empty: child.option === 'empty-node',
                   type: 'WIKI',
                   larkToken: child.larkToken!,
@@ -576,10 +580,11 @@ async function convertLarkToForumTask({ client, task, updateTaskProgress }: {
       }
       return faqResponse.data.data;
     case "WIKI":
+      const previousId = task.isDraftPost ? (task.previousId || '') : (task.previousId || task.forumPostId);
       const newWikiData: DevelopersServerRestWikiNodeNewPostRequest = {
         isPublish: false,
-        previousId: task.previousId ? task.previousId : task.forumPostId,
-        id: task.forumPostId,
+        previousId,
+        id: task.isDraftPost ? task.forumPostId : '',
         title: document.data?.document?.title || '',
         contactPic: postData?.contactPic || '',
         contactText: postData?.contactText || '',
@@ -591,19 +596,19 @@ async function convertLarkToForumTask({ client, task, updateTaskProgress }: {
         headImg: result.headImg,
         fileItems: result.fileItems,
         wikiId: task.forumWikiId || '',
-        directory: postData?.directory || '',
+        directory: postData?.directory || '[]',
         parentId: task.parentId,
         prevId: task.prevId,
         references: (() => {
           // return postData?.references || [];
           const targetPostId = 814495;
-          const refs = postData?.references || [];
+          const refs = [...(postData?.references || [])];
           // 只在 wiki 模式下，且开启了高级功能，且当前文档是目标文档时才添加引用
           if (task.type === 'WIKI' && task.advancedFeatures && 
               task.targetLarkTokenForReference && 
               task.larkToken === task.targetLarkTokenForReference) {
-            // 检查引用是否已存在（通过 postId 判断）
-            const exists = refs.some((ref: any) => ref.postId === targetPostId);
+            // 检查引用是否已存在（接口返回字段为 citedPostId，本地新增为 postId）
+            const exists = refs.some((ref: any) => ref.postId === targetPostId || ref.citedPostId === targetPostId);
             const orderNum = refs.length + 1;
             if (!exists) {
               refs.push({
@@ -624,46 +629,35 @@ async function convertLarkToForumTask({ client, task, updateTaskProgress }: {
         })(),
       };
 
-      if (task.draft) {
-        // 以草稿状态保存
-        // 可以直接获得ID
-        logger.debug('Save draft post:', newWikiData);
-        newWikiData.isPublish = false;
+      if (task.isDraftPost) {
+        newWikiData.isPublish = !task.draft;
+        logger.debug(task.draft ? 'Save existing draft post:' : 'Publish existing draft post:', newWikiData);
         const response = await RoboMasterBBSApi.developersServerRestWikiNodeNewPost('', newWikiData);
         if (!response.data.success) {
           throw new Error(`转换失败[${response.data.code}]: ${response.data.message}`);
         }
         return response.data.data;
-      } else {
-        // 以发布状态保存
-        if (task.forumPostId) {
-          logger.debug('Publish existing post:', newWikiData);
-          // 已经拥有ID，直接发布
-          newWikiData.isPublish = true;
-          const response = await RoboMasterBBSApi.developersServerRestWikiNodeNewPost('', newWikiData);
-          if (!response.data.success) {
-            throw new Error(`转换失败[${response.data.code}]: ${response.data.message}`);
-          }
-          return response.data.data;
-        } else {
-          logger.debug('Create and publish new post:', newWikiData);
-          // 没有ID，需要先保存为草稿，再发布
-          newWikiData.isPublish = false;
-          let response = await RoboMasterBBSApi.developersServerRestWikiNodeNewPost('', newWikiData);
-          if (!response.data.success) {
-            throw new Error(`转换失败[${response.data.code}]: ${response.data.message}`);
-          }
-          const newId = response.data.data;
-          // 获取到ID后，发布
-          newWikiData.isPublish = true;
-          newWikiData.previousId = '';
-          newWikiData.id = newId.toString();
-          response = await RoboMasterBBSApi.developersServerRestWikiNodeNewPost('', newWikiData);
-          if (!response.data.success) {
-            throw new Error(`转换失败[${response.data.code}]: ${response.data.message}`);
-          }
-          return response.data.data;
-        }
       }
+
+      // 新建节点或覆盖已发布 Wiki 节点：先以 id='' 创建草稿，再基于草稿 ID 发布
+      newWikiData.isPublish = false;
+      logger.debug('Create draft for wiki post:', newWikiData);
+      const draftResponse = await RoboMasterBBSApi.developersServerRestWikiNodeNewPost('', newWikiData);
+      if (!draftResponse.data.success) {
+        throw new Error(`转换失败[${draftResponse.data.code}]: ${draftResponse.data.message}`);
+      }
+      const draftId = draftResponse.data.data;
+      if (task.draft) {
+        return draftId;
+      }
+
+      newWikiData.isPublish = true;
+      newWikiData.id = draftId.toString();
+      logger.debug('Publish wiki draft post:', newWikiData);
+      const publishResponse = await RoboMasterBBSApi.developersServerRestWikiNodeNewPost('', newWikiData);
+      if (!publishResponse.data.success) {
+        throw new Error(`转换失败[${publishResponse.data.code}]: ${publishResponse.data.message}`);
+      }
+      return publishResponse.data.data;
   }
 }
