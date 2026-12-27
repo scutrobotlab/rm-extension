@@ -755,7 +755,8 @@ export class DocxConverter {
       const md5 = await CalculateBlobMD5(file);
       // 上传到阿里云 OSS
       // useFetch:true 模式下 Fetch API 不支持上传进度，改用 multipartUpload 分块上传，每块完成时回调一次 progress
-      const oss = await NewOSSClient(`${token}/${name}`); // 使用文件 token 作为对象键，以便于再次上传时判断是否需要跳过
+      const safeName = name.replace(/[\\/]/g, '_');
+      const oss = await NewOSSClient(`${token}_${safeName}`); // 使用文件 token 作为对象键前缀（避免包含路径分隔符触发 oss-sts 参数非法），以便于再次上传时判断是否需要跳过
       const object = oss.data.objectKey;
       await oss.client.multipartUpload(object, file, {
         parallel: 1,
