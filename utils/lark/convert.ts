@@ -13,9 +13,11 @@ import { NewOSSClient } from "@/utils/robomaster/oss";
 import { DownloadFile } from "@/utils/lark/utils";
 import { CalculateBlobMD5 } from "@/utils/common/md5";
 import {
+  classifySheetPermissionError,
   collectSheetMentionUserIds,
   columnIndexToLetter,
   escapeHtml,
+  extractSheetErrorDetail,
   formatSheetError,
   MAX_SHEET_COLS,
   MAX_SHEET_ROWS,
@@ -24,6 +26,7 @@ import {
   SheetMeta,
   SheetValuesResponse,
 } from "@/utils/lark/sheet";
+import { parseXlsxWorkbookStyles, WorkbookStyleMap } from "@/utils/lark/sheet_xlsx";
 import katex from "katex";
 import { TextElement, TextStyle } from "@summer-lights/larksuiteoapi-node-sdk";
 import {
@@ -45,6 +48,7 @@ export interface DocxConvertResult {
   attachments: DevelopersServerRestWikiNodeNewPostRequestAttachmentsInner[]; // 附件列表
   headImg: string; // 文章头图
   fileItems: DevelopersServerRestWikiNodeNewPostRequestFileItemsInner[]; // 文章内嵌文件
+  warnings: string[]; // 转换过程中的权限/降级提示
 }
 
 interface HeadImgItem {
@@ -69,10 +73,13 @@ export class DocxConverter {
   attachments: DevelopersServerRestWikiNodeNewPostRequestAttachmentsInner[] = [];
   headImgItems: HeadImgItem[] = [];
   fileItems: DevelopersServerRestWikiNodeNewPostRequestFileItemsInner[] = [];
+  private warnings: Set<string> = new Set(); // 去重后的转换降级警告
   userCache: Map<string, string> = new Map(); // 用户ID到用户名的映射缓存
   private sheetMetaCache: Map<string, Map<string, SheetMeta>> = new Map(); // spreadsheetToken -> (sheet_id -> SheetMeta)
+  private sheetStyleCache: Map<string, WorkbookStyleMap | null> = new Map(); // null 表示已尝试导出但不可用，避免重复请求
   convertUserMentions: boolean; // 是否将 @用户 的 openid 转换为用户名
   forceTableHeader: boolean; // 是否强制为每个表格设置表头
+  exportSheetStyles: boolean; // 是否通过临时导出 .xlsx 还原电子表格样式
 
   constructor(params: {
     client: lark.Client,
@@ -83,6 +90,7 @@ export class DocxConverter {
     source?: DocxConvertSource,
     convertUserMentions: boolean,
     forceTableHeader: boolean,
+    exportSheetStyles?: boolean,
   }) {
     this.client = params.client;
     this.blockMap = new Map();
@@ -105,6 +113,7 @@ export class DocxConverter {
     }
     this.convertUserMentions = params.convertUserMentions;
     this.forceTableHeader = params.forceTableHeader;
+    this.exportSheetStyles = params.exportSheetStyles !== false;
   }
 
   // 获取指定ID的块
@@ -215,6 +224,7 @@ export class DocxConverter {
         attachments: this.attachments,
         headImg: JSON.stringify(this.headImgItems),
         fileItems: this.fileItems,
+        warnings: Array.from(this.warnings),
       };
     }
     throw new Error("Invalid page block");
@@ -924,7 +934,129 @@ export class DocxConverter {
     return sheetMap.get(sheetId);
   }
 
-  // 转换内嵌电子表格块为 HTML 表格（V1：格式化值、公式结果、合并单元格、超链接/提及文本与空行列裁剪）
+  private recordSheetStyleWarning(errorOrResp: unknown): void {
+    const kind = classifySheetPermissionError(errorOrResp);
+    if (kind === 'missing_app_scope') {
+      this.warnings.add('缺少导出权限（drive:export:readonly 或 docs:document:export），表格样式已降级。');
+    } else if (kind === 'no_resource_permission') {
+      this.warnings.add('无电子表格导出权限，表格样式已降级（请检查文档权限与 drive:export:readonly）。');
+    } else {
+      const detail = extractSheetErrorDetail(errorOrResp);
+      this.warnings.add(
+        detail
+          ? `表格样式导出失败（${detail}），已降级为无样式。`
+          : '表格样式导出失败，已降级为无样式。',
+      );
+    }
+  }
+
+  // 通过临时导出 .xlsx 在内存中解析电子表格样式与列宽；无权限或失败时缓存 null 并记录明确提示
+  private async getWorkbookStyles(spreadsheetToken: string): Promise<WorkbookStyleMap | null> {
+    if (!this.exportSheetStyles) {
+      return null;
+    }
+    if (this.sheetStyleCache.has(spreadsheetToken)) {
+      return this.sheetStyleCache.get(spreadsheetToken) ?? null;
+    }
+
+    try {
+      this.checkCanceled?.();
+      this.onIOProgress?.('导出电子表格样式', 0);
+      const createResp = await this.client.drive.v1.exportTask.create({
+        data: {
+          file_extension: 'xlsx',
+          token: spreadsheetToken,
+          type: 'sheet',
+        },
+      });
+      const ticket = createResp.data?.ticket;
+      if ((createResp.code !== undefined && createResp.code !== 0) || !ticket) {
+        logger.warn('Failed to create sheet export task, falling back to plain table:', spreadsheetToken, createResp);
+        this.recordSheetStyleWarning(createResp);
+        this.onIOProgress?.('电子表格样式', 1);
+        this.sheetStyleCache.set(spreadsheetToken, null);
+        return null;
+      }
+
+      const maxPolls = 60;
+      const pollIntervalMs = 500;
+      let fileToken: string | undefined;
+
+      for (let i = 0; i < maxPolls; i++) {
+        this.checkCanceled?.();
+        const getResp = await this.client.drive.v1.exportTask.get({
+          path: { ticket },
+          params: { token: spreadsheetToken },
+        });
+        if (getResp.code !== undefined && getResp.code !== 0) {
+          logger.warn('Failed to poll sheet export task, falling back to plain table:', spreadsheetToken, getResp);
+          this.recordSheetStyleWarning(getResp);
+          this.onIOProgress?.('电子表格样式', 1);
+          this.sheetStyleCache.set(spreadsheetToken, null);
+          return null;
+        }
+        const result = getResp.data?.result;
+        const jobStatus = result?.job_status;
+        if (jobStatus === 0 && result?.file_token) {
+          fileToken = result.file_token;
+          break;
+        }
+        if (jobStatus === 1 || jobStatus === 2) {
+          this.onIOProgress?.('导出电子表格样式', Math.min(0.45, ((i + 1) / maxPolls) * 0.45));
+          await new Promise(resolve => setTimeout(resolve, pollIntervalMs));
+          this.checkCanceled?.();
+          continue;
+        }
+        logger.warn('Sheet export task ended with error status, falling back to plain table:', spreadsheetToken, result);
+        this.recordSheetStyleWarning(result);
+        this.onIOProgress?.('电子表格样式', 1);
+        this.sheetStyleCache.set(spreadsheetToken, null);
+        return null;
+      }
+
+      if (!fileToken) {
+        logger.warn('Sheet export task timed out, falling back to plain table:', spreadsheetToken);
+        this.warnings.add('表格样式导出超时，已降级为无样式。');
+        this.onIOProgress?.('电子表格样式', 1);
+        this.sheetStyleCache.set(spreadsheetToken, null);
+        return null;
+      }
+
+      this.checkCanceled?.();
+      this.onIOProgress?.('下载电子表格样式', 0.5);
+      // SDK 的 exportTask.download 写死了 Node responseType: 'stream'，在 MV3 fetch 环境下不可用，需直接走 client.request
+      const rawBuffer = await this.client.request<ArrayBuffer | Uint8Array>({
+        method: 'GET',
+        url: `/open-apis/drive/v1/export_tasks/file/${encodeURIComponent(fileToken)}/download`,
+        responseType: 'arraybuffer',
+      });
+
+      let bytes: Uint8Array;
+      if (rawBuffer instanceof ArrayBuffer) {
+        bytes = new Uint8Array(rawBuffer);
+      } else if (ArrayBuffer.isView(rawBuffer)) {
+        bytes = new Uint8Array(rawBuffer.buffer, rawBuffer.byteOffset, rawBuffer.byteLength);
+      } else {
+        throw new Error('Unexpected export download payload type');
+      }
+
+      const styleMap = parseXlsxWorkbookStyles(bytes);
+      this.onIOProgress?.('解析电子表格样式', 1);
+      this.sheetStyleCache.set(spreadsheetToken, styleMap);
+      return styleMap;
+    } catch (error) {
+      if (error instanceof Error && error.message === '转换已取消') {
+        throw error;
+      }
+      this.recordSheetStyleWarning(error);
+      this.onIOProgress?.('电子表格样式', 1);
+      logger.warn('Failed to export sheet styles, falling back to plain table:', spreadsheetToken, error);
+      this.sheetStyleCache.set(spreadsheetToken, null);
+      return null;
+    }
+  }
+
+  // 转换内嵌电子表格块为 HTML 表格（V1 数据/合并单元格 + V2 可选 .xlsx 样式层叠加）
   async ConvertSheetBlock(block: lark.Block): Promise<string> {
     const token = block.sheet?.token;
     if (!token) {
@@ -987,6 +1119,9 @@ export class DocxConverter {
           ? `（电子表格共 ${totalRows} 行 × ${totalCols} 列，已截取前 ${fetchRows} 行 × ${fetchCols} 列显示）`
           : undefined;
 
+      const styleMap = await this.getWorkbookStyles(spreadsheetToken);
+      const styleData = (meta.title ? styleMap?.get(meta.title) : undefined) ?? styleMap?.get(sheetId);
+
       return renderSheetTable({
         values,
         merges: meta.merges,
@@ -995,10 +1130,19 @@ export class DocxConverter {
         forceTableHeader: this.forceTableHeader,
         userCache: this.userCache,
         truncatedNotice,
+        styleData,
       });
     } catch (error) {
       if (error instanceof Error && error.message === '转换已取消') {
         throw error;
+      }
+      const kind = classifySheetPermissionError(error);
+      if (kind === 'missing_app_scope') {
+        this.warnings.add('缺少表格读取权限（sheets:spreadsheet:readonly 或 drive:drive:readonly），部分电子表格未转换。');
+      } else if (kind === 'no_resource_permission') {
+        this.warnings.add('部分电子表格无阅读权限，已降级为提示文本。');
+      } else {
+        this.warnings.add('部分电子表格转换失败，已在正文中标注原因。');
       }
       logger.error('Failed to convert sheet block:', token, error);
       return formatSheetError(error, token);

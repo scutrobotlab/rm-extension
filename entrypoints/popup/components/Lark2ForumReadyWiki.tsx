@@ -177,6 +177,7 @@ export function Lark2ForumReadyWiki() {
     const advancedFeatures = values['advancedFeatures'] as boolean;
     const convertUserMentions = values['convertUserMentions'] as boolean;
     const forceTableHeader = values['forceTableHeader'] as boolean;
+    const exportSheetStyles = values['exportSheetStyles'] as boolean;
 
     const traverse = (item: CatalogueItem): boolean => {
       if (!selectedCatalogueKeys) {
@@ -216,6 +217,7 @@ export function Lark2ForumReadyWiki() {
       advancedFeatures: advancedFeatures,
       convertUserMentions: convertUserMentions,
       forceTableHeader: forceTableHeader,
+      exportSheetStyles: exportSheetStyles,
     }, 'background')
     if (!resp.success) {
       onError('导入失败', resp.message || '未知错误');
@@ -274,6 +276,7 @@ export function Lark2ForumReadyWiki() {
                       advancedFeatures: true,
                       convertUserMentions: true,
                       forceTableHeader: false,
+                      exportSheetStyles: true,
                     }}
                     getFormApi={(formApi: any) => {
                       formApiRef.current = formApi;
@@ -293,9 +296,10 @@ export function Lark2ForumReadyWiki() {
                                       onChange={(value: boolean) => {
                                         setAdvancedFeaturesEnabled(value);
                                         if (!value && formApiRef.current) {
-                                          // 如果关闭高级功能，也关闭转换用户名称和强制表头
+                                          // 如果关闭高级功能，也关闭转换用户名称、强制表头与电子表格样式导出
                                           formApiRef.current.setValue('convertUserMentions', false);
                                           formApiRef.current.setValue('forceTableHeader', false);
+                                          formApiRef.current.setValue('exportSheetStyles', false);
                                         }
                                       }}
                                   />
@@ -317,6 +321,19 @@ export function Lark2ForumReadyWiki() {
                           style={{ marginTop: '0.5rem' }}
                           disabled={!advancedFeaturesEnabled}
                       />
+                      <div style={{ display: 'flex', alignItems: 'center', marginTop: '0.5rem' }}>
+                          <Tooltip content='开启后将通过临时导出 .xlsx 还原内嵌电子表格的字体、颜色、底色、边框与列宽。需为飞书自建应用开通 drive:export:readonly（或 docs:document:export）权限；未开通时将自动降级为无样式表格。'>
+                              <div style={{ display: 'flex', alignItems: 'center' }}>
+                                  <Form.Switch
+                                      field={'exportSheetStyles'}
+                                      label='导出电子表格样式'
+                                      labelPosition='left'
+                                      disabled={!advancedFeaturesEnabled}
+                                  />
+                                  <IconInfoCircle style={{ marginLeft: '0.5rem', cursor: 'help', color: '#666' }}/>
+                              </div>
+                          </Tooltip>
+                      </div>
                   </Card>
                   <Button style={{ marginTop: '1rem' }} htmlType={'submit'}>开始执行</Button>
               </Form>

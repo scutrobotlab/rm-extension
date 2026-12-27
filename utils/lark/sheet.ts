@@ -1,3 +1,5 @@
+import type { SheetCellBorder, SheetCellStyle, SheetStyleData } from '@/utils/lark/sheet_xlsx';
+
 export const MAX_SHEET_ROWS = 100;
 export const MAX_SHEET_COLS = 26;
 
@@ -256,13 +258,102 @@ export interface RenderSheetTableParams {
   forceTableHeader: boolean;
   userCache?: Map<string, string>;
   truncatedNotice?: string;
+  styleData?: SheetStyleData;
+}
+
+/**
+ * 仅在单元格内容非空时应用文字级样式（加粗、斜体、下划线、删除线、颜色、非默认字号）。
+ */
+export function applyCellTextStyle(contentHtml: string, style?: SheetCellStyle): string {
+  if (!contentHtml || !style) {
+    return contentHtml;
+  }
+  let html = contentHtml;
+  if (style.bold) {
+    html = `<strong>${html}</strong>`;
+  }
+  if (style.italic) {
+    html = `<em>${html}</em>`;
+  }
+  if (style.underline) {
+    html = `<u>${html}</u>`;
+  }
+  if (style.strike) {
+    html = `<s>${html}</s>`;
+  }
+  const spanStyles: string[] = [];
+  if (style.color) {
+    spanStyles.push(`color: ${style.color};`);
+  }
+  if (style.fontSizePx !== undefined) {
+    spanStyles.push(`font-size: ${style.fontSizePx}px;`);
+  }
+  if (spanStyles.length > 0) {
+    html = `<span style="${spanStyles.join(' ')}">${html}</span>`;
+  }
+  return html;
+}
+
+function buildBorderStyle(border: SheetCellBorder): string {
+  const { top, right, bottom, left } = border;
+  if (
+    top &&
+    right &&
+    bottom &&
+    left &&
+    top.width === right.width &&
+    top.width === bottom.width &&
+    top.width === left.width &&
+    top.style === right.style &&
+    top.style === bottom.style &&
+    top.style === left.style &&
+    top.color === right.color &&
+    top.color === bottom.color &&
+    top.color === left.color
+  ) {
+    return `border-width: ${top.width}; border-style: ${top.style}; border-color: ${top.color};`;
+  }
+  const parts: string[] = [];
+  if (top) parts.push(`border-top: ${top.width} ${top.style} ${top.color};`);
+  if (right) parts.push(`border-right: ${right.width} ${right.style} ${right.color};`);
+  if (bottom) parts.push(`border-bottom: ${bottom.width} ${bottom.style} ${bottom.color};`);
+  if (left) parts.push(`border-left: ${left.width} ${left.style} ${left.color};`);
+  return parts.join(' ');
+}
+
+/**
+ * 构建 td/th 行内样式：背景色写在单元格上；仅在显式配置边框时输出边框，未设置时保留论坛默认。
+ */
+export function buildTdStyle(style?: SheetCellStyle): string {
+  if (!style) {
+    return '';
+  }
+  const parts: string[] = [];
+  if (style.backgroundColor) {
+    parts.push(`background-color: ${style.backgroundColor};`);
+  }
+  if (style.border) {
+    const borderCss = buildBorderStyle(style.border);
+    if (borderCss) {
+      parts.push(borderCss);
+    }
+  }
+  return parts.join(' ');
+}
+
+function buildParagraphHtml(contentHtml: string, style?: SheetCellStyle): string {
+  const styledContent = applyCellTextStyle(contentHtml, style);
+  if (style?.horizontalAlign === 'center' || style?.horizontalAlign === 'right') {
+    return `<p style="text-align: ${style.horizontalAlign};">${styledContent}</p>`;
+  }
+  return `<p>${styledContent}</p>`;
 }
 
 /**
  * 将电子表格二维数据与合并信息渲染为 RoboMaster 论坛兼容的 HTML 表格。
  */
 export function renderSheetTable(params: RenderSheetTableParams): string {
-  const { values, merges, rowCount, colCount, forceTableHeader, userCache, truncatedNotice } = params;
+  const { values, merges, rowCount, colCount, forceTableHeader, userCache, truncatedNotice, styleData } = params;
   const { rows, cols } = trimEmptyTrailingBounds(values, merges, rowCount, colCount);
 
   if (rows === 0 || cols === 0) {
@@ -304,7 +395,16 @@ export function renderSheetTable(params: RenderSheetTableParams): string {
     }
   }
 
-  let html = `<table data-new-ship='yes' data-font-node='' data-topic='' style="width: 100%; table-layout: fixed;"><tbody>`;
+  let html = `<table data-new-ship='yes' data-font-node='' data-topic='' style="width: 100%; table-layout: fixed;">`;
+  if (styleData && styleData.colWidths.size > 0) {
+    html += `<colgroup contentEditable="false">`;
+    for (let c = 0; c < cols; c++) {
+      const colWidth = styleData.colWidths.get(c) ?? 90;
+      html += `<col width="${colWidth}"></col>`;
+    }
+    html += `</colgroup>`;
+  }
+  html += `<tbody>`;
   for (let r = 0; r < rows; r++) {
     html += `<tr>`;
     const tag = forceTableHeader && r === 0 ? 'th' : 'td';
@@ -315,8 +415,11 @@ export function renderSheetTable(params: RenderSheetTableParams): string {
       const span = mergeSpanMap.get(`${r},${c}`);
       const rowSpan = span?.rowSpan ?? 1;
       const colSpan = span?.colSpan ?? 1;
+      const cellStyle = styleData?.cellStyles.get(`${r},${c}`);
+      const tdStyle = buildTdStyle(cellStyle);
       const cellContent = formatSheetCellValue(values[r]?.[c], userCache);
-      html += `<${tag} colspan="${colSpan}" rowspan="${rowSpan}" width="auto" style=""><p>${cellContent}</p></${tag}>`;
+      const pHtml = buildParagraphHtml(cellContent, cellStyle);
+      html += `<${tag} colspan="${colSpan}" rowspan="${rowSpan}" width="auto" style="${tdStyle}">${pHtml}</${tag}>`;
     }
     html += `</tr>`;
   }
@@ -327,6 +430,82 @@ export function renderSheetTable(params: RenderSheetTableParams): string {
   }
 
   return html;
+}
+
+export type SheetErrorKind = 'missing_app_scope' | 'no_resource_permission' | 'other';
+
+/**
+ * 分类电子表格读写/导出错误，便于准确提示用户缺少应用权限还是资源权限。
+ */
+export function classifySheetPermissionError(errorOrResp: unknown): SheetErrorKind {
+  const err = errorOrResp as {
+    code?: number;
+    msg?: string;
+    job_status?: number;
+    job_error_msg?: string;
+    message?: string;
+    response?: { status?: number; data?: { code?: number; msg?: string } };
+  };
+  const code = err?.code ?? err?.response?.data?.code;
+  const status = err?.response?.status;
+  const jobStatus = err?.job_status;
+  const msg = String(err?.msg ?? err?.job_error_msg ?? err?.response?.data?.msg ?? err?.message ?? '').toLowerCase();
+
+  if (
+    code === 99991672 ||
+    code === 99991663 ||
+    code === 99991679 ||
+    msg.includes('99991672') ||
+    msg.includes('99991663') ||
+    msg.includes('99991679') ||
+    msg.includes('scope') ||
+    (msg.includes('access denied') && (msg.includes('authority') || msg.includes('privilege') || msg.includes('permission')))
+  ) {
+    return 'missing_app_scope';
+  }
+  if (
+    code === 1069902 ||
+    code === 1310213 ||
+    status === 403 ||
+    jobStatus === 109 ||
+    jobStatus === 110 ||
+    msg.includes('no permission') ||
+    msg.includes('forbidden')
+  ) {
+    return 'no_resource_permission';
+  }
+  return 'other';
+}
+
+/**
+ * 提取精简可读的电子表格错误摘要（最长 120 字符），便于用户直接排查失败原因。
+ */
+export function extractSheetErrorDetail(errorOrResp: unknown): string {
+  const err = errorOrResp as {
+    code?: number;
+    msg?: string;
+    job_status?: number;
+    job_error_msg?: string;
+    message?: string;
+    response?: { status?: number; data?: { code?: number; msg?: string } };
+  };
+  const code = err?.code ?? err?.response?.data?.code ?? err?.job_status;
+  const rawMsg = err?.msg ?? err?.job_error_msg ?? err?.response?.data?.msg ?? err?.message ?? '';
+  const msg = String(rawMsg).replace(/\s+/g, ' ').trim();
+
+  let detail = '';
+  if (code !== undefined && msg) {
+    detail = `[${code}] ${msg}`;
+  } else if (code !== undefined) {
+    detail = `code=${code}`;
+  } else if (msg) {
+    detail = msg;
+  }
+
+  if (detail.length > 120) {
+    return `${detail.slice(0, 117)}...`;
+  }
+  return detail;
 }
 
 /**

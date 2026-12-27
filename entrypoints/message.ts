@@ -33,6 +33,7 @@ export interface ConvertLarkToForumRequest extends MessageRequest {
   advancedFeatures?: boolean;
   convertUserMentions?: boolean; // 是否将 @用户 的 openid 转换为用户名
   forceTableHeader?: boolean; // 是否强制为每个表格设置表头
+  exportSheetStyles?: boolean; // 是否导出电子表格样式（需 drive:export:readonly 或 docs:document:export 权限）
 }
 
 export interface ConvertLarkToForumResponse extends MessageResponse {

@@ -24,6 +24,8 @@
     "@types/react-router-dom": "^5.3.3",
     "@types/spark-md5": "^3.0.5",
     "axios": "^1.11.0",
+    "fast-xml-parser": "^5.12.2",
+    "fflate": "^0.8.4",
     "katex": "^0.16.22",
     "lodash-es": "^4.17.21",
     "react": "^19.1.1",

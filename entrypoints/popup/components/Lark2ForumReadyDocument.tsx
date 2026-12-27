@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { getLarkObject, getTitleFromLarkObject, LarkConvertState, LarkObject } from "@/utils/lark/convert_status.ts";
 import { useLarkStore } from "@/entrypoints/popup/store/lark_store.ts";
-import { Button, Card, Form, Layout, TextArea, Typography } from "@douyinfe/semi-ui";
-import { IconLink } from "@douyinfe/semi-icons";
+import { Button, Card, Form, Layout, TextArea, Tooltip, Typography } from "@douyinfe/semi-ui";
+import { IconInfoCircle, IconLink } from "@douyinfe/semi-icons";
 import { sendMessage } from "webext-bridge/popup";
 import { ConvertLarkToForumResponse, MessageId } from "@/entrypoints/message.ts";
 import { getForumObject } from "@/utils/robomaster/convert.ts";
@@ -85,6 +85,7 @@ export function Lark2ForumReadyDocument() {
     const reuseObjects = values['reuseObjects'] as boolean;
     const convertUserMentions = values['convertUserMentions'] as boolean;
     const forceTableHeader = values['forceTableHeader'] as boolean;
+    const exportSheetStyles = values['exportSheetStyles'] as boolean;
     const resp = await sendMessage<ConvertLarkToForumResponse>(MessageId.ConvertLarkToForum, {
       draft: draft,
       larkObject: { ...larkObject! },
@@ -92,6 +93,7 @@ export function Lark2ForumReadyDocument() {
       reuseObjects: reuseObjects,
       convertUserMentions: convertUserMentions,
       forceTableHeader: forceTableHeader,
+      exportSheetStyles: exportSheetStyles,
     }, 'background')
     if (!resp.success) {
       onError('导入失败', resp.message || '未知错误');
@@ -145,12 +147,21 @@ export function Lark2ForumReadyDocument() {
                       reuseObjects: true,
                       convertUserMentions: true,
                       forceTableHeader: false,
+                      exportSheetStyles: true,
                     }}>
                   <Card>
                     {showDraft && <Form.Switch field={'draft'} label='保持草稿状态' labelPosition='left'/>}
                       <Form.Switch field={'reuseObjects'} label='复用已上传的资源' labelPosition='left'/>
                       <Form.Switch field={'convertUserMentions'} label='将 @用户 转换为用户名' labelPosition='left' style={{ marginTop: '0.5rem' }}/>
                       <Form.Switch field={'forceTableHeader'} label='强制为每个表格设置表头' labelPosition='left' style={{ marginTop: '0.5rem' }}/>
+                      <div style={{ display: 'flex', alignItems: 'center', marginTop: '0.5rem' }}>
+                          <Tooltip content='开启后将通过临时导出 .xlsx 还原内嵌电子表格的字体、颜色、底色、边框与列宽。需为飞书自建应用开通 drive:export:readonly（或 docs:document:export）权限；未开通时将自动降级为无样式表格。'>
+                              <div style={{ display: 'flex', alignItems: 'center' }}>
+                                  <Form.Switch field={'exportSheetStyles'} label='导出电子表格样式' labelPosition='left'/>
+                                  <IconInfoCircle style={{ marginLeft: '0.5rem', cursor: 'help', color: '#666' }}/>
+                              </div>
+                          </Tooltip>
+                      </div>
                   </Card>
                   <Button style={{ marginTop: '1rem' }} htmlType={'submit'}>开始执行</Button>
               </Form>

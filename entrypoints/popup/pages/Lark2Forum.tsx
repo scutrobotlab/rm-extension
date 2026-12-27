@@ -119,6 +119,28 @@ export function Lark2Forum() {
                   />
                   <span>{message.ioProgress}%</span>
               </div>}
+              {message.warnings && message.warnings.length > 0 && (
+                <div
+                  style={{
+                    marginTop: '0.5rem',
+                    paddingTop: '0.5rem',
+                    borderTop: '1px solid rgba(0, 0, 0, 0.06)',
+                    fontSize: '12px',
+                    lineHeight: 1.6,
+                    wordBreak: 'break-word',
+                  }}
+                >
+                  {message.warnings.length === 1 ? (
+                    <div>{message.warnings[0]}</div>
+                  ) : (
+                    <ul style={{ margin: 0, paddingLeft: '1rem' }}>
+                      {message.warnings.map((warning, idx) => (
+                        <li key={idx}>{warning}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
             </>
           }
       />}

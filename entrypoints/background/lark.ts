@@ -94,6 +94,7 @@ interface ConvertLarkToForumTask {
   targetLarkTokenForReference?: string, // 用于标识应该在哪个文档中添加引用（仅用于 wiki 模式）
   convertUserMentions?: boolean, // 是否将 @用户 的 openid 转换为用户名
   forceTableHeader?: boolean, // 是否强制为每个表格设置表头
+  exportSheetStyles?: boolean, // 是否导出电子表格样式
 }
 
 async function convertLarkToForum(req: ConvertLarkToForumRequest) {
@@ -107,6 +108,10 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
 
   try {
     checkCanceled();
+    const allWarnings = new Set<string>();
+    const onWarnings = (warnings: string[]) => {
+      warnings.forEach(w => allWarnings.add(w));
+    };
     const client = await NewLarkClient();
     // 解析目标的论坛文章
     if (req.forumObject.type !== 'wiki-space') {
@@ -118,6 +123,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
         advancedFeatures: req.advancedFeatures,
         convertUserMentions: req.convertUserMentions,
         forceTableHeader: req.forceTableHeader,
+        exportSheetStyles: req.exportSheetStyles,
       } as ConvertLarkToForumTask;
       // 解析来源的飞书文档
       switch (req.larkObject.type) {
@@ -184,6 +190,7 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
         client,
         task,
         updateTaskProgress,
+        onWarnings,
       });
     } else {
       // 知识库整体导入模式
@@ -290,8 +297,10 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
                   targetLarkTokenForReference: targetLarkTokenForReference,
                   convertUserMentions: req.convertUserMentions,
                   forceTableHeader: req.forceTableHeader,
+                  exportSheetStyles: req.exportSheetStyles,
                 },
                 updateTaskProgress,
+                onWarnings,
               });
               finished += 1;
               logger.debug('Overwrite node success:', child.title, currId, parentId, prevId);
@@ -330,8 +339,10 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
                   targetLarkTokenForReference: targetLarkTokenForReference,
                   convertUserMentions: req.convertUserMentions,
                   forceTableHeader: req.forceTableHeader,
+                  exportSheetStyles: req.exportSheetStyles,
                 },
                 updateTaskProgress,
+                onWarnings,
               });
               finished += 1;
               child.forumPostId = newId.toString();
@@ -400,12 +411,21 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
     checkCanceled();
 
     // 全部完成
+    const warningList = Array.from(allWarnings);
     currentConvertState = LarkConvertState.Success;
     await sendMessage<LarkConvertStateChangeResponse>(MessageId.LarkConvertStateChange, {
       state: LarkConvertState.Success,
-      message: {
-        type: 'success', title: '转换成功', description: '飞书文档已成功转换为论坛文章，请刷新页面查看。', progress: 100,
-      },
+      message: warningList.length > 0
+        ? {
+          type: 'warning',
+          title: '转换完成（已降级）',
+          description: '文档已导入，请刷新页面查看。',
+          progress: 100,
+          warnings: warningList,
+        }
+        : {
+          type: 'success', title: '转换成功', description: '飞书文档已成功转换为论坛文章，请刷新页面查看。', progress: 100,
+        },
     }, 'popup')
     // 清除转换状态（延迟清除，让用户看到成功消息）
     setTimeout(() => {
@@ -451,10 +471,11 @@ async function convertLarkToForum(req: ConvertLarkToForumRequest) {
   }
 }
 
-async function convertLarkToForumTask({ client, task, updateTaskProgress }: {
+async function convertLarkToForumTask({ client, task, updateTaskProgress, onWarnings }: {
   client: lark.Client,
   task: ConvertLarkToForumTask,
   updateTaskProgress: (title: string, subProgress: number, io?: { ioLabel: string, ioProgress: number }) => void,
+  onWarnings?: (warnings: string[]) => void,
 }): Promise<number> {
   logger.debug('Convert task:', task);
 
@@ -511,14 +532,19 @@ async function convertLarkToForumTask({ client, task, updateTaskProgress }: {
       source: { data: postData, reuseObjects: task.reuseObjects },
       convertUserMentions: task.convertUserMentions !== false, // 默认开启转换用户名称
       forceTableHeader: task.forceTableHeader === true, // 默认关闭强制表头
+      exportSheetStyles: task.exportSheetStyles !== false, // 默认开启导出电子表格样式
     });
     result = await converter.Convert();
+    if (result.warnings.length > 0) {
+      onWarnings?.(result.warnings);
+    }
   } else {
     result = {
       html: '<p><br></p>',
       headImg: '[]',
       attachments: [],
       fileItems: [],
+      warnings: [],
     } as DocxConvertResult;
     onProgress(1);
   }

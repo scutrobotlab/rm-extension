@@ -40,4 +40,5 @@ export interface LarkConvertMessage {
   subProgress?: number; // 可选的当前文档块进度（仅 wiki 知识库模式）
   ioProgress?: number; // 可选的当前文件 IO 进度（下载/上传，有 IO 时才出现）
   ioProgressLabel?: string; // ioProgress 对应的文件名
+  warnings?: string[]; // 可选的权限/降级提示列表
 }
